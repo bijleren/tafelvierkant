@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3 } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 import { StudentAvatar } from '../../pages/StudentPicker';
@@ -26,6 +26,7 @@ export default function TopNav() {
 
   const isApp = location.pathname === '/app';
   const isHistory = location.pathname === '/history';
+  const isPricing = location.pathname === '/pricing';
 
   function navLinkClass(active: boolean) {
     return `flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-sm font-semibold transition-colors ${
@@ -49,6 +50,11 @@ export default function TopNav() {
           <Link to="/app" className={navLinkClass(isApp)}>
             <Grid3X3 className="w-4 h-4" />
             <span className="hidden sm:inline">Oefenen</span>
+          </Link>
+
+          <Link to="/pricing" className={navLinkClass(isPricing)}>
+            <Tag className="w-4 h-4" />
+            <span className="hidden sm:inline">Prijzen</span>
           </Link>
 
           {activeStudent && (
