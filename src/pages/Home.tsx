@@ -16,6 +16,8 @@ import Confetti from '../components/app/Confetti';
 import SessionSummaryModal from '../components/app/SessionSummaryModal';
 import TafeltestQuestionCard from '../components/app/TafeltestQuestion';
 import TafeltestResults from '../components/app/TafeltestResults';
+import HerkenningExercise from '../components/app/HerkenningExercise';
+import BreukenExercise from '../components/app/BreukenExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -213,7 +215,7 @@ export default function Home() {
         <div className="mt-4 space-y-3">
           <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
             <TableSelector selected={game.selectedTables} onChange={handleTableSelectChange} />
-            {!isTafeltest ? (
+            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' ? (
               <Settings
                 halfTable={game.halfTable}
                 onHalfTable={game.setHalfTable}
@@ -222,7 +224,7 @@ export default function Home() {
                 highlightMode={game.highlightMode}
                 onHighlight={game.setHighlightMode}
               />
-            ) : (
+            ) : isTafeltest ? (
               <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -232,10 +234,20 @@ export default function Home() {
                 />
                 Tweede factor (bijv. 1×2, 5×2 voor tafel van 2)
               </label>
-            )}
+            ) : null}
           </div>
 
           <ExerciseSelector value={game.exerciseType} onChange={handleExerciseChange} />
+
+          {/* ——— Herkenning ——— */}
+          {game.exerciseType === 'herkenning' && (
+            <HerkenningExercise selectedTables={game.selectedTables} />
+          )}
+
+          {/* ——— Breuken ——— */}
+          {game.exerciseType === 'breuken' && (
+            <BreukenExercise />
+          )}
 
           {/* ——— Tafeltest ——— */}
           {isTafeltest && tafeltest.phase === 'asking' && tafeltest.currentQuestion && (
@@ -269,7 +281,7 @@ export default function Home() {
           )}
 
           {/* ——— Square / Quiz / View ——— */}
-          {!isTafeltest && (
+          {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && (
             <>
               {!isQuiz && !isView && (
                 <ModeSelector value={game.gameMode} onChange={game.setGameMode} />
