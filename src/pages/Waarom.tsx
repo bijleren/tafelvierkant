@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Eye, Layers, Zap, BarChart2, Brain, Clock,
-  Target, CheckCircle2, XCircle, Repeat2, TrendingUp
+  Target, CheckCircle2, XCircle, Repeat2, TrendingUp,
+  Divide, Hash, Square, Minimize2, Lightbulb, Accessibility, Users2, GraduationCap
 } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 
@@ -388,6 +389,173 @@ export default function Waarom() {
                 <p className="text-sm font-semibold text-ink-soft leading-relaxed">{w.body}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Wat kun je ermee doen ── */}
+      <section className="max-w-3xl mx-auto px-6 py-14">
+        <SectionLabel><Layers className="w-3.5 h-3.5" /> Vijf toepassingen</SectionLabel>
+        <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
+          Meer dan maaltafels
+        </h2>
+        <p className="text-sm font-semibold text-ink-soft mb-8 max-w-xl">
+          Het tafelvierkant is één model dat meerdere rekenconcepten tegelijk inzichtelijk maakt —
+          niet alleen voor de tafelfeiten, maar ook voor wat eromheen hangt.
+        </p>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[
+            {
+              icon: <Hash className="w-5 h-5" />,
+              label: 'Maaltafels',
+              body: 'De kern: rij × kolom = cel. Het vierkant toont alle 100 producten in één overzicht en maakt de structuur achter de feiten zichtbaar.',
+              color: 'bg-brand-tint border-brand-soft text-brand',
+            },
+            {
+              icon: <Divide className="w-5 h-5" />,
+              label: 'Deeltafels',
+              body: 'Omgekeerd redeneren: welke rij en kolom leiden tot deze cel? 42 in de tabel → rij 6 en kolom 7 → 42 ÷ 6 = 7. Hetzelfde model, omgekeerde richting.',
+              color: 'bg-sky-50 border-sky-200 text-sky-600',
+            },
+            {
+              icon: <Square className="w-5 h-5" />,
+              label: 'Kwadraten',
+              body: 'De diagonaal van het vierkant (1×1, 2×2 … 10×10) bevat alle kwadraten. Leerlingen herkennen ze meteen als het vierkant vertrouwd is.',
+              color: 'bg-amber-50 border-amber-200 text-amber-600',
+            },
+            {
+              icon: <Minimize2 className="w-5 h-5" />,
+              label: 'Vereenvoudigen',
+              body: 'Een breuk als 6/9 vereenvoudigen: zoek de kolom van de GGD (hier: 3). De rijen 2 en 3 geven de vereenvoudigde breuk 2/3. De tabel IS de vereenvoudigingstool.',
+              color: 'bg-emerald-50 border-emerald-200 text-emerald-600',
+            },
+            {
+              icon: <Lightbulb className="w-5 h-5" />,
+              label: 'Inzicht & geheugenbesparend',
+              body: 'Door commutatief rekenen (3×7 = 7×3) hoeft een leerling maar de helft van het vierkant te kennen. Inzicht vervangt de helft van het geheugenwerk.',
+              color: 'bg-violet-50 border-violet-200 text-violet-600',
+            },
+          ].map(item => (
+            <div key={item.label} className={`rounded-2xl border p-5 ${item.color.split(' ').slice(0, 2).join(' ')}`}>
+              <div className="flex items-start gap-3 mb-3">
+                <div className={`w-9 h-9 rounded-xl bg-white border flex items-center justify-center flex-shrink-0 shadow-sm ${item.color.split(' ')[1]} ${item.color.split(' ')[2]}`}>
+                  {item.icon}
+                </div>
+                <h3 className="font-fredoka font-semibold text-base text-ink leading-tight pt-1.5">{item.label}</h3>
+              </div>
+              <p className="text-sm font-semibold text-ink-soft leading-relaxed">{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Didactisch hulpmiddel voor alle leerlingen ── */}
+      <section className="bg-white border-t border-b border-line">
+        <div className="max-w-3xl mx-auto px-6 py-14">
+          <SectionLabel><GraduationCap className="w-3.5 h-3.5" /> Voor elke leerling</SectionLabel>
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
+            Een goed ondersteuningshulpmiddel<br className="hidden sm:block" /> is ook een sterk didactisch middel
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-8 items-start">
+            <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
+              <p>
+                Het tafelvierkant werd ontwikkeld als ondersteuningsmiddel voor leerlingen met dyscalculie of trage verwerkingssnelheid.
+                Maar een hulpmiddel dat <strong className="text-ink">begrip opbouwt</strong> in plaats van antwoorden te verstrekken,
+                is per definitie waardevol voor iedere leerling.
+              </p>
+              <p>
+                Sterk rekenende leerlingen ontdekken via het vierkant patronen die ze bij stampen nooit hadden gevonden:
+                de symmetrie, de kwadraten, hoe deeltafels en maaltafels twee kanten van dezelfde munt zijn.
+                Die inzichten maken rekenen sneller, niet trager.
+              </p>
+              <p>
+                Zwakkere leerlingen krijgen via het vierkant een kapstok waaraan losse feiten hangen — in plaats van
+                een onsamenhangend lijstje dat steeds opnieuw ingestampt moet worden.
+                Begrip is <strong className="text-ink">robuuster dan geheugen</strong>.
+              </p>
+            </div>
+            <div className="space-y-3">
+              {[
+                {
+                  icon: <Users2 className="w-4 h-4" />,
+                  title: 'Klasbrede inzet',
+                  body: 'Gebruik het tafelvierkant klassikaal als introductie — niet alleen als remediëring. Alle leerlingen profiteren van het structuuroverzicht.',
+                },
+                {
+                  icon: <Brain className="w-4 h-4" />,
+                  title: 'Diepere verwerking',
+                  body: 'Actief slepen en herkennen zorgt voor diepere cognitieve verwerking dan passief herhalen of invulbladen.',
+                },
+                {
+                  icon: <TrendingUp className="w-4 h-4" />,
+                  title: 'Zichtbare groei',
+                  body: 'Omdat de data per som wordt bijgehouden, ziet elke leerling zelf welke sommen groeien — dat is motiverend, ongeacht het niveau.',
+                },
+              ].map(item => (
+                <div key={item.title} className="flex items-start gap-4 bg-brand-tint/40 rounded-2xl border border-brand-soft/40 p-4">
+                  <div className="w-8 h-8 rounded-lg bg-white border border-brand-soft flex items-center justify-center text-brand flex-shrink-0 shadow-sm">
+                    {item.icon}
+                  </div>
+                  <div>
+                    <h3 className="font-fredoka font-semibold text-sm text-ink">{item.title}</h3>
+                    <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{item.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Redelijke aanpassing ── */}
+      <section className="max-w-3xl mx-auto px-6 py-14">
+        <div className="bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
+          <div className="bg-sky-50 border-b border-sky-200 px-6 pt-6 pb-5">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-sky-600 flex-shrink-0 shadow-sm">
+                <Accessibility className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-sky-600 uppercase tracking-widest mb-1">Inclusief onderwijs</p>
+                <h2 className="font-fredoka font-bold text-2xl text-ink leading-tight">
+                  Het tafelvierkant als redelijke aanpassing
+                </h2>
+              </div>
+            </div>
+          </div>
+          <div className="px-6 py-6 space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
+            <p>
+              In het kader van <strong className="text-ink">inclusief onderwijs</strong> en het VN-verdrag inzake de rechten van personen met een handicap
+              hebben leerlingen met dyscalculie, een vertraagde verwerkingssnelheid of andere leerproblemen recht op
+              <strong className="text-ink"> redelijke aanpassingen</strong>.
+            </p>
+            <p>
+              Het tafelvierkant kan als redelijke aanpassing worden ingezet bij toetsen en taken waarbij
+              tafels een hulpmiddel zijn — niet het onderwerp van meting.
+              In die context fungeert het vierkant als <strong className="text-ink">compensatiehulpmiddel</strong>:
+              het verlaagt de drempel voor hogere rekenvaardigheden zonder het leerdoel te omzeilen.
+            </p>
+            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-2">
+              <p className="font-bold text-sky-800">Praktische toepassingen als redelijke aanpassing:</p>
+              <ul className="space-y-1.5">
+                {[
+                  'Gebruik het ingevulde tafelvierkant bij toetsen waarbij rekenvaardigheid (niet tafels) getoetst wordt.',
+                  'Bied het vierkant aan als naslagkaart bij brede wiskunde-opdrachten.',
+                  'Combineer het met extra tijd of een calculator voor leerlingen met dyscalculie.',
+                  'Documenteer het gebruik als formele aanpassing in het individueel handelingsplan (IHP) of ontwikkelingsplan (ION).',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sky-700">
+                    <CheckCircle2 className="w-4 h-4 text-sky-500 flex-shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="text-xs text-ink-soft">
+              Wat als redelijke aanpassing geldt, verschilt per school, CLB-dossier en onderwijsniveau.
+              Bespreek de inzet altijd met het zorgteam en ouders.
+            </p>
           </div>
         </div>
       </section>
