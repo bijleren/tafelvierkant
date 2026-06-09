@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 
@@ -23,11 +23,13 @@ interface StudentContextType {
   activeSchool: School | null;
   setActiveSchool: (s: School | null) => void;
   loadingSchools: boolean;
+  refreshSchools: () => void;
 
   students: Student[];
   activeStudent: Student | null;
   setActiveStudent: (s: Student | null) => void;
   loadingStudents: boolean;
+  refreshStudents: () => void;
 }
 
 const StudentContext = createContext<StudentContextType | undefined>(undefined);
@@ -38,12 +40,16 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   const [schools, setSchools] = useState<School[]>([]);
   const [activeSchool, setActiveSchoolState] = useState<School | null>(null);
   const [loadingSchools, setLoadingSchools] = useState(false);
+  const [schoolsVersion, setSchoolsVersion] = useState(0);
 
   const [students, setStudents] = useState<Student[]>([]);
   const [activeStudent, setActiveStudentState] = useState<Student | null>(null);
   const [loadingStudents, setLoadingStudents] = useState(false);
+  const [studentsVersion, setStudentsVersion] = useState(0);
 
-  // Fetch schools when user changes
+  const refreshSchools = useCallback(() => setSchoolsVersion(v => v + 1), []);
+  const refreshStudents = useCallback(() => setStudentsVersion(v => v + 1), []);
+
   useEffect(() => {
     if (!user) {
       setSchools([]);
@@ -71,13 +77,11 @@ export function StudentProvider({ children }: { children: ReactNode }) {
             return true;
           });
         setSchools(list);
-        // Auto-select if only one school
         if (list.length === 1) setActiveSchoolState(list[0]);
         setLoadingSchools(false);
       });
-  }, [user]);
+  }, [user, schoolsVersion]);
 
-  // Fetch students when active school changes
   useEffect(() => {
     setStudents([]);
     setActiveStudentState(null);
@@ -93,7 +97,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
         setStudents(data ?? []);
         setLoadingStudents(false);
       });
-  }, [activeSchool]);
+  }, [activeSchool, studentsVersion]);
 
   function setActiveSchool(s: School | null) {
     setActiveSchoolState(s);
@@ -106,8 +110,8 @@ export function StudentProvider({ children }: { children: ReactNode }) {
 
   return (
     <StudentContext.Provider value={{
-      schools, activeSchool, setActiveSchool, loadingSchools,
-      students, activeStudent, setActiveStudent, loadingStudents,
+      schools, activeSchool, setActiveSchool, loadingSchools, refreshSchools,
+      students, activeStudent, setActiveStudent, loadingStudents, refreshStudents,
     }}>
       {children}
     </StudentContext.Provider>
