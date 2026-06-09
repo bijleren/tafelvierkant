@@ -15,7 +15,7 @@ interface Plan {
 
 const PLANS: Plan[] = [
   {
-    name: 'Gratis',
+    name: 'Oefenen',
     price: '€0',
     description: 'Voor iedereen die gewoon wil oefenen.',
     features: [
@@ -31,17 +31,17 @@ const PLANS: Plan[] = [
   {
     name: 'Account',
     price: '€0',
-    description: 'Gratis account voor leerlingen, ouders en logopedisten.',
+    description: 'Account voor leerlingen, ouders en logopedisten.',
     badge: 'Meest gekozen',
     features: [
-      'Alles uit Gratis',
+      'Alles uit Oefenen',
       'Oefengeschiedenis per leerling',
       'Tafeltest met gedetailleerde analyse',
       'Overzicht per som: snelheid & fouten',
       'Meerdere leerlingen beheren',
       'Koppeling aan school',
     ],
-    cta: { label: 'Gratis registreren', to: '/register', primary: true },
+    cta: { label: 'Registreren', to: '/register', primary: true },
     highlight: true,
   },
   {
@@ -75,7 +75,7 @@ export default function Pricing() {
       <section className="max-w-3xl mx-auto px-6 pt-14 pb-10 text-center">
         <h1 className="font-fredoka font-bold text-4xl sm:text-5xl text-ink mb-3">Eenvoudige prijzen</h1>
         <p className="text-lg font-semibold text-ink-soft max-w-xl mx-auto">
-          Tafelvierkant is gratis te gebruiken. Een account kost niets — en geeft je toegang tot alle analyse-functies.
+          Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.
         </p>
       </section>
 
@@ -149,7 +149,7 @@ export default function Pricing() {
       <section className="bg-white border-t border-b border-line">
         <div className="max-w-3xl mx-auto px-6 py-14">
           <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Voor wie is een account bedoeld?</h2>
-          <p className="text-center text-ink-soft font-semibold text-sm mb-10">Één gratis account, voor iedereen die tafels begeleidt of leert.</p>
+          <p className="text-center text-ink-soft font-semibold text-sm mb-10">Één account, voor iedereen die tafels begeleidt of leert.</p>
           <div className="grid sm:grid-cols-2 gap-5">
             {FOR_WHO.map(w => (
               <div key={w.who} className="flex items-start gap-4 bg-brand-tint/40 rounded-2xl border border-brand-soft/40 p-5">
@@ -171,8 +171,8 @@ export default function Pricing() {
         <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-6">Veelgestelde vragen</h2>
         {[
           {
-            q: 'Is de app echt gratis?',
-            a: 'Ja. Alle oefenvormen zijn volledig gratis beschikbaar, ook met een account. Er is geen premium laag voor individuele gebruikers.',
+            q: 'Wat kost de app?',
+            a: 'Je ontdekt de app 3 weken volledig. Daarna kies je zelf hoeveel je het waard vindt. Er is geen verplichte betaling.',
           },
           {
             q: 'Moet mijn kind een account aanmaken?',
@@ -197,13 +197,13 @@ export default function Pricing() {
       {/* CTA */}
       <section className="max-w-2xl mx-auto px-6 pb-16 text-center">
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">Klaar om te beginnen?</h2>
-        <p className="text-ink-soft font-semibold mb-8">Maak gratis een account aan en start vandaag nog.</p>
+        <p className="text-ink-soft font-semibold mb-8">Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/register"
             className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
           >
-            Gratis registreren <ArrowRight className="w-5 h-5" />
+            Registreren <ArrowRight className="w-5 h-5" />
           </Link>
           <Link
             to="/app"

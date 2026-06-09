@@ -37,7 +37,7 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
           </h2>
           <p className="text-sm font-semibold text-ink-soft mt-1.5 leading-relaxed">
             De Tafeltest slaat resultaten op per leerling en toont gedetailleerde analyses.
-            Daarvoor heb je een gratis account en een leerlingprofiel nodig.
+            Daarvoor heb je een account en een leerlingprofiel nodig.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
             className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-xl transition-colors shadow-sm"
           >
             <UserPlus className="w-4 h-4" />
-            Gratis account aanmaken
+            Account aanmaken
           </Link>
           <Link
             to="/login"
@@ -60,7 +60,7 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
             Inloggen
           </Link>
           <p className="text-center text-xs font-semibold text-ink-soft pt-1">
-            De andere oefenmodi zijn gratis zonder account.
+            Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.
           </p>
         </div>
       </div>

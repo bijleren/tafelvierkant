@@ -58,7 +58,7 @@ const AUDIENCE = [
   {
     icon: <Trophy className="w-5 h-5" />,
     who: 'Iedereen',
-    desc: 'Wil je zelf beter worden in tafels? Maak een gratis account en oefen op je eigen tempo.',
+    desc: 'Wil je zelf beter worden in tafels? Maak een account aan en oefen op je eigen tempo.',
     color: 'bg-amber-50 border-amber-200 text-amber-500',
   },
 ];
@@ -194,11 +194,11 @@ export default function Landing() {
       <section className="max-w-3xl mx-auto px-6 py-16">
         <div className="bg-white border border-line rounded-2xl p-8 text-center shadow-sm">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-ok-bg border border-ok-line rounded-xl mb-4">
-            <span className="text-sm font-bold text-ok-line">100% gratis te gebruiken</span>
+            <span className="text-sm font-bold text-ok-line">Ontdek 3 weken de app</span>
           </div>
-          <h2 className="font-fredoka font-bold text-3xl text-ink mb-2">Gratis voor leerlingen en gezinnen</h2>
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-2">Kies zelf hoeveel je het waard vindt</h2>
           <p className="text-ink-soft font-semibold mb-6 max-w-lg mx-auto">
-            Een account aanmaken kost niets. Scholen en logopedenpraktijken kunnen voor uitgebreid beheer contact opnemen.
+            Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt. Scholen en logopedenpraktijken kunnen voor uitgebreid beheer contact opnemen.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -211,7 +211,7 @@ export default function Landing() {
               to="/register"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold rounded-2xl border border-line transition-all hover:-translate-y-0.5"
             >
-              Gratis registreren
+              Registreren
             </Link>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function Landing() {
             to="/register"
             className="inline-flex items-center gap-2 px-8 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-lg rounded-2xl border border-line shadow-sm transition-all duration-200 hover:-translate-y-0.5"
           >
-            Gratis registreren
+            Registreren
           </Link>
         </div>
       </section>
