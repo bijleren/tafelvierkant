@@ -37,9 +37,9 @@ function AppWrapper({ children }: { children: React.ReactNode }) {
   const { activeSchool, loadingSchools, activeStudent, loadingStudents } = useStudent();
 
   if (loading || (user && loadingSchools)) return <Spinner />;
-  if (user && !activeSchool) return <SchoolPicker />;
+  if (user && !activeSchool) return <><TopNav /><SchoolPicker /></>;
   if (user && loadingStudents) return <Spinner />;
-  if (user && !activeStudent) return <StudentPicker />;
+  if (user && !activeStudent) return <><TopNav /><StudentPicker /></>;
 
   return (
     <>
@@ -56,9 +56,9 @@ function ProtectedWrapper({ children }: { children: React.ReactNode }) {
 
   if (loading || loadingSchools) return <Spinner />;
   if (!user) return <Navigate to="/login" replace />;
-  if (!activeSchool) return <SchoolPicker />;
+  if (!activeSchool) return <><TopNav /><SchoolPicker /></>;
   if (loadingStudents) return <Spinner />;
-  if (!activeStudent) return <StudentPicker />;
+  if (!activeStudent) return <><TopNav /><StudentPicker /></>;
 
   return (
     <>
