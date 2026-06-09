@@ -7,6 +7,7 @@ import Landing from './pages/Landing';
 import Home from './pages/Home';
 import History from './pages/History';
 import Pricing from './pages/Pricing';
+import Waarom from './pages/Waarom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import SchoolPicker from './pages/SchoolPicker';
@@ -78,6 +79,7 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/" element={<LandingWrapper><Landing /></LandingWrapper>} />
             <Route path="/pricing" element={<LandingWrapper><Pricing /></LandingWrapper>} />
+            <Route path="/waarom" element={<LandingWrapper><Waarom /></LandingWrapper>} />
             <Route path="/app" element={<AppWrapper><Home /></AppWrapper>} />
             <Route path="/history" element={<ProtectedWrapper><History /></ProtectedWrapper>} />
           </Routes>

@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import { useStudent } from '../contexts/StudentContext';
 import { StudentAvatar } from './StudentPicker';
 import type { TafeltestQuestion } from '../lib/types';
+import TafeltestHeatmap from '../components/app/TafeltestHeatmap';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -332,6 +333,18 @@ function TafeltestSessionCard({ session }: { session: TafeltestSession }) {
               </div>
             </div>
           )}
+
+          {/* Heatmaps */}
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Goed / Fout</p>
+              <TafeltestHeatmap questions={questions} mode="correctness" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Snelheid</p>
+              <TafeltestHeatmap questions={questions} mode="speed" />
+            </div>
+          </div>
 
           {/* Wrong questions highlight */}
           {wrongQuestions.length > 0 && (

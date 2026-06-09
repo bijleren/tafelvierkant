@@ -1,0 +1,420 @@
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight, Eye, Layers, Zap, BarChart2, Brain, Clock,
+  Target, CheckCircle2, XCircle, Repeat2, TrendingUp
+} from 'lucide-react';
+import LegalLinks from '../components/app/LegalLinks';
+
+// ─── Static demo heatmap ──────────────────────────────────────────────────────
+
+const DEMO_CORRECT: Record<string, boolean> = {
+  '2-2': true, '2-3': true, '2-4': true, '2-5': true, '2-6': true,
+  '2-7': false, '2-8': false, '2-9': false, '2-10': false,
+  '3-2': true, '3-3': true, '3-4': true, '3-5': true,
+  '3-6': false, '3-7': false,
+  '4-2': true, '4-3': true, '4-4': true,
+  '4-5': false, '4-6': false,
+  '5-2': true, '5-3': true, '5-4': false, '5-5': false,
+  '6-2': true, '6-3': false,
+  '7-2': false,
+};
+
+const DEMO_SPEED: Record<string, number> = {
+  '2-2': 1.1, '2-3': 1.4, '2-4': 1.8, '2-5': 2.2, '2-6': 3.1,
+  '3-2': 1.3, '3-3': 1.6, '3-4': 2.0, '3-5': 2.8,
+  '4-2': 1.5, '4-3': 1.9, '4-4': 3.5,
+  '5-2': 1.7, '5-3': 2.4,
+  '6-2': 2.0,
+};
+
+function DemoHeatmap({ mode }: { mode: 'correct' | 'speed' }) {
+  const allSpeeds = Object.values(DEMO_SPEED);
+  const minS = Math.min(...allSpeeds);
+  const maxS = Math.max(...allSpeeds);
+  const range = maxS - minS || 1;
+
+  function lerp(t: number) {
+    const r = Math.round(76 + (217 - 76) * t);
+    const g = Math.round(175 + (102 - 175) * t);
+    const b = Math.round(80 + (63 - 80) * t);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function bg(i: number, j: number) {
+    const key = `${i}-${j}`;
+    if (mode === 'correct') {
+      if (DEMO_CORRECT[key] === true) return '#d6f0d6';
+      if (DEMO_CORRECT[key] === false) return '#f7d9d2';
+      return '#ece7dd';
+    }
+    if (DEMO_CORRECT[key] === false) return '#f7d9d2';
+    const s = DEMO_SPEED[key];
+    if (!s) return '#ece7dd';
+    return lerp((s - minS) / range);
+  }
+
+  function text(i: number, j: number) {
+    const key = `${i}-${j}`;
+    if (mode === 'correct') {
+      if (DEMO_CORRECT[key] === true) return '✓';
+      if (DEMO_CORRECT[key] === false) return '✗';
+      return '';
+    }
+    if (DEMO_CORRECT[key] === false) return '✗';
+    const s = DEMO_SPEED[key];
+    return s ? s.toFixed(1) + 's' : '';
+  }
+
+  function color(i: number, j: number) {
+    const key = `${i}-${j}`;
+    if (mode === 'correct') {
+      if (DEMO_CORRECT[key] === true) return '#2e7d32';
+      if (DEMO_CORRECT[key] === false) return '#c0392b';
+      return '#9a8c70';
+    }
+    if (DEMO_CORRECT[key] === false) return '#c0392b';
+    return '#ffffff';
+  }
+
+  const rows = [2, 3, 4, 5, 6, 7];
+  const cols = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  return (
+    <div className="overflow-x-auto rounded-xl">
+      <table className="border-collapse mx-auto rounded-xl overflow-hidden shadow-sm bg-white text-[11px]">
+        <tbody>
+          <tr>
+            <td className="w-8 h-8 text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-xs">×</td>
+            {cols.map(j => (
+              <td key={j} className="w-8 h-8 text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-xs">{j}</td>
+            ))}
+          </tr>
+          {rows.map(i => (
+            <tr key={i}>
+              <td className="w-8 h-8 text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-xs">{i}</td>
+              {cols.map(j => (
+                <td
+                  key={j}
+                  style={{ backgroundColor: bg(i, j), color: color(i, j) }}
+                  className="w-8 h-8 border border-[#e0d4bb] text-center font-fredoka font-bold leading-none text-[10px]"
+                >
+                  {text(i, j)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {mode === 'speed' && (
+        <div className="mt-2 flex items-center gap-2 justify-center">
+          <span className="text-xs font-semibold text-ink-soft">Snel</span>
+          <div className="h-2 w-24 rounded-full" style={{ background: 'linear-gradient(to right, #4CAF50, #d9663f)' }} />
+          <span className="text-xs font-semibold text-ink-soft">Traag</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Section components ───────────────────────────────────────────────────────
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="inline-flex items-center gap-1.5 text-xs font-bold text-brand uppercase tracking-widest mb-3">
+      {children}
+    </p>
+  );
+}
+
+function FeatureRow({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand flex-shrink-0 shadow-sm mt-0.5">
+        {icon}
+      </div>
+      <div>
+        <h3 className="font-fredoka font-semibold text-lg text-ink leading-tight">{title}</h3>
+        <p className="text-sm font-semibold text-ink-soft mt-1 leading-relaxed">{body}</p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export default function Waarom() {
+  return (
+    <div className="min-h-screen bg-cream">
+
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-[0.05] pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23946B29' stroke-width='1.5'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23946B29' stroke-width='1.5'/%3E%3C/svg%3E")`,
+            backgroundSize: '56px 100px',
+          }}
+        />
+        <div className="relative max-w-3xl mx-auto px-6 pt-16 pb-14 text-center">
+          <SectionLabel><Brain className="w-3.5 h-3.5" /> De pedagogische aanpak</SectionLabel>
+          <h1 className="font-fredoka font-bold text-4xl sm:text-5xl text-ink leading-tight mb-4">
+            Waarom werkt<br />het tafelvierkant?
+          </h1>
+          <p className="text-lg font-semibold text-ink-soft max-w-xl mx-auto leading-relaxed">
+            Tafels leren gaat niet over stampen — het gaat over <span className="text-brand font-bold">inzicht bouwen</span>.
+            Het tafelvierkant legt de structuur bloot, zodat sommen automatisch worden in plaats van gememoriseerd.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Het model ── */}
+      <section className="bg-white border-t border-b border-line">
+        <div className="max-w-3xl mx-auto px-6 py-14">
+          <SectionLabel><Eye className="w-3.5 h-3.5" /> Het model</SectionLabel>
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
+            Een 10×10 rooster dat alles toont
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-8 items-start">
+            <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
+              <p>
+                Het tafelvierkant plaatst alle 100 tafelsommen in één overzicht.
+                In plaats van "de tafel van 3" als een rijtje te herhalen, ziet de leerling
+                <strong className="text-ink"> de samenhang</strong> — hoe 3×4 en 4×3 hetzelfde antwoord geven,
+                hoe de tafels van 5 altijd op 0 of 5 eindigen.
+              </p>
+              <p>
+                Die structuur is niet alleen een trucje. Ze legt een <strong className="text-ink">patroon-netwerk</strong> aan
+                in het werkgeheugen. Eenmaal gezien, hoeft de leerling niet te rekenen — het antwoord
+                is er gewoon.
+              </p>
+              <p>
+                Klassiek stampen werkt voor korte tests, maar klapt in bij tijdsdruk of afleiding.
+                Begrip is robuuster: het blijft overeind als de leerling moe of gestrest is.
+              </p>
+            </div>
+            <div className="bg-cream rounded-2xl border border-line p-5 flex items-center justify-center">
+              <div className="overflow-x-auto rounded-xl">
+                <table className="border-collapse rounded-xl overflow-hidden shadow-sm bg-white text-[10px]">
+                  <tbody>
+                    <tr>
+                      <td className="w-7 h-7 text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-xs">×</td>
+                      {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                        <td key={j} className="w-7 h-7 text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-xs">{j}</td>
+                      ))}
+                    </tr>
+                    {[1,2,3,4,5,6,7,8,9,10].map(i => (
+                      <tr key={i}>
+                        <td className="w-7 h-7 text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-xs">{i}</td>
+                        {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                          <td
+                            key={j}
+                            className="w-7 h-7 border border-[#e0d4bb] text-center font-fredoka font-semibold text-[10px] leading-none"
+                            style={{
+                              backgroundColor: i === j ? '#fef3c7' : (i + j <= 6 ? '#d6f0d6' : '#ece7dd'),
+                              color: '#4a3f2e',
+                            }}
+                          >
+                            {i * j}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Vier modi ── */}
+      <section className="max-w-3xl mx-auto px-6 py-14">
+        <SectionLabel><Layers className="w-3.5 h-3.5" /> Vier niveaus van kennis</SectionLabel>
+        <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
+          Elke modus oefent iets anders
+        </h2>
+        <p className="text-sm font-semibold text-ink-soft mb-8 max-w-xl">
+          Begrip, herkenning en automatisering zijn drie verschillende dingen.
+          De oefenmodi bouwen die vaardigheden in de juiste volgorde op.
+        </p>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          {[
+            {
+              icon: <Eye className="w-5 h-5" />,
+              step: '01',
+              label: 'Tafelvierkant (sleep)',
+              desc: 'De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Dit is constructief leren — je verwerkt de structuur, je stampt ze niet.',
+              color: 'bg-brand-tint border-brand-soft',
+            },
+            {
+              icon: <Target className="w-5 h-5" />,
+              step: '02',
+              label: 'Quiz',
+              desc: 'Herkenning: is dit antwoord goed of fout? Sneller dan invullen, trager dan automatisch weten. Ideaal als brug tussen begrip en automatisering.',
+              color: 'bg-sky-50 border-sky-200',
+            },
+            {
+              icon: <CheckCircle2 className="w-5 h-5" />,
+              step: '03',
+              label: 'Ingevuld bekijken',
+              desc: 'Het volledige tafelvierkant in één oogopslag. Gebruik dit om patronen te bespreken, fouten te situeren, of gewoon om te controleren.',
+              color: 'bg-amber-50 border-amber-200',
+            },
+            {
+              icon: <Zap className="w-5 h-5" />,
+              step: '04',
+              label: 'Tafeltest',
+              desc: 'Typ het antwoord zo snel mogelijk. Dit meet echte automatisering. Als het meer dan 3 seconden duurt, is de som nog niet automatisch.',
+              color: 'bg-emerald-50 border-emerald-200',
+            },
+          ].map(m => (
+            <div key={m.step} className={`rounded-2xl border p-5 ${m.color}`}>
+              <div className="flex items-start gap-3 mb-3">
+                <div className="w-9 h-9 rounded-xl bg-white/70 border border-white flex items-center justify-center text-brand flex-shrink-0 shadow-sm">
+                  {m.icon}
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-brand/60 uppercase tracking-widest">Stap {m.step}</p>
+                  <h3 className="font-fredoka font-semibold text-base text-ink leading-tight">{m.label}</h3>
+                </div>
+              </div>
+              <p className="text-sm font-semibold text-ink-soft leading-relaxed">{m.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Snelheid als maatstaf ── */}
+      <section className="bg-white border-t border-b border-line">
+        <div className="max-w-3xl mx-auto px-6 py-14">
+          <SectionLabel><Clock className="w-3.5 h-3.5" /> Snelheid als maatstaf</SectionLabel>
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
+            Juist is niet genoeg —<br />snel én juist is het doel
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-8 items-start">
+            <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
+              <p>
+                Onderzoek naar automatisering toont consistent: een som is pas echt geautomatiseerd
+                als die binnen <strong className="text-ink">2–3 seconden</strong> beantwoord wordt.
+                Duurt het langer, dan rekent de leerling nog — ook al is het antwoord correct.
+              </p>
+              <p>
+                Rekenen kost werkgeheugen. Bij complexere opgaven (breukberekeningen, tekstopgaven)
+                heeft de leerling datzelfde werkgeheugen nodig voor hogere-orde redenering.
+                Automatisch kennen van tafels <strong className="text-ink">bevrijdt die capaciteit</strong>.
+              </p>
+              <p>
+                De snelheidskaart in de Tafeltest maakt dit zichtbaar: welke sommen gaan vlot,
+                en welke kosten nog moeite? Dat is de basis voor gerichte oefening.
+              </p>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Goed / Fout</p>
+                <DemoHeatmap mode="correct" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Snelheid</p>
+                <DemoHeatmap mode="speed" />
+              </div>
+              <p className="text-[11px] font-semibold text-ink-soft text-center">
+                Dezelfde leerling — dezelfde test. Groen = snel &amp; juist. Rood = fout of traag.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Data-gedreven feedback ── */}
+      <section className="max-w-3xl mx-auto px-6 py-14">
+        <SectionLabel><BarChart2 className="w-3.5 h-3.5" /> Data-gedreven feedback</SectionLabel>
+        <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
+          Niet gokken, maar weten
+        </h2>
+        <p className="text-sm font-semibold text-ink-soft mb-8 max-w-xl">
+          Zonder data herhaal je wat de leerling al kent en sla je over wat moeilijk is.
+          Met data oefen je gericht.
+        </p>
+
+        <div className="space-y-4">
+          <FeatureRow
+            icon={<Target className="w-5 h-5" />}
+            title="Per som: snelheid én nauwkeurigheid"
+            body="Niet alleen hoeveel fout, maar welke sommen fout gaan en hoe lang elke som duurt. Dat zijn twee heel verschillende problemen die een andere aanpak vragen."
+          />
+          <FeatureRow
+            icon={<TrendingUp className="w-5 h-5" />}
+            title="Voortgang over tijd"
+            body="Eén test zegt weinig. Vijf tests over vier weken laat zien of 7×8 verbetert, stabiliseert of blijft haperen. Die trend is wat telt voor begeleiders."
+          />
+          <FeatureRow
+            icon={<Repeat2 className="w-5 h-5" />}
+            title="Exporteerbaar voor rapportage"
+            body="CSV-export van tafeltest-resultaten, inclusief timing per som. Bruikbaar voor oudergesprekken, leerlingdossiers of verslagen."
+          />
+          <FeatureRow
+            icon={<XCircle className="w-5 h-5" />}
+            title="Fouten contextualiseren"
+            body="Was een fout random (tiepfout, haast)? Of structureel (alle sommen van 7 gaan fout)? De data onderscheidt dit — het gevoel van de begeleider vaak niet."
+          />
+        </div>
+      </section>
+
+      {/* ── Voor wie ── */}
+      <section className="bg-white border-t border-b border-line">
+        <div className="max-w-3xl mx-auto px-6 py-14">
+          <SectionLabel><Brain className="w-3.5 h-3.5" /> Voor wie</SectionLabel>
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-8">
+            Ontworpen voor iedereen die begeleidt
+          </h2>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                who: 'Leerkrachten',
+                body: 'Gebruik de Tafeltest als wekelijkse meting. Exporteer resultaten voor rapportages. Zie in één oogopslag welke leerlingen extra aandacht nodig hebben.',
+              },
+              {
+                who: 'Logopedisten',
+                body: 'Nauwkeurige timing per som — ook bij dyscalculie of trage verwerkingssnelheid. Onderbouw je begeleiding met objectieve gegevens.',
+              },
+              {
+                who: 'Ouders',
+                body: 'Oefen thuis met je kind. Geen app te installeren, geen account voor je kind nodig. Jij ziet de voortgang, zij oefenen.',
+              },
+            ].map(w => (
+              <div key={w.who} className="bg-brand-tint/40 rounded-2xl border border-brand-soft/40 p-5">
+                <h3 className="font-fredoka font-semibold text-base text-ink mb-2">{w.who}</h3>
+                <p className="text-sm font-semibold text-ink-soft leading-relaxed">{w.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="max-w-2xl mx-auto px-6 py-16 text-center">
+        <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">Klaar om te starten?</h2>
+        <p className="text-ink-soft font-semibold mb-8">
+          Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/app"
+            className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+          >
+            Start oefenen <ArrowRight className="w-5 h-5" />
+          </Link>
+          <Link
+            to="/register"
+            className="inline-flex items-center gap-2 px-8 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-lg rounded-2xl border border-line shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+          >
+            Account aanmaken
+          </Link>
+        </div>
+      </section>
+
+      <LegalLinks />
+    </div>
+  );
+}
