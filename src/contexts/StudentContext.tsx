@@ -2,9 +2,12 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 
+export type OrganizationType = 'school' | 'family' | 'organisation';
+
 export interface School {
   id: string;
   name: string;
+  organization_type: OrganizationType | null;
 }
 
 export interface Student {
@@ -52,7 +55,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     setLoadingSchools(true);
     supabase
       .from('user_schools')
-      .select('schools(id, name)')
+      .select('schools(id, name, organization_type)')
       .eq('status', 'approved')
       .eq('is_active', true)
       .then(({ data }) => {
