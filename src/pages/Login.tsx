@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { LogIn, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LegalLinks from '../components/app/LegalLinks';
 
@@ -26,9 +26,13 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <span className="font-fredoka font-bold text-4xl text-brand">bijleren</span>
-          <h1 className="mt-3 font-fredoka font-semibold text-2xl text-ink">Welkom terug!</h1>
+
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8 gap-3">
+          <a href="https://bijleren.eu" target="_blank" rel="noopener">
+            <img src="/bijleren.png" alt="bijleren.eu" className="h-14 w-auto" />
+          </a>
+          <h1 className="font-fredoka font-semibold text-2xl text-ink">Welkom terug!</h1>
         </div>
 
         <div className="bg-white rounded-2xl border border-line shadow-sm p-8">
@@ -48,6 +52,7 @@ export default function Login() {
                 onChange={e => setEmail(e.target.value)}
                 required
                 placeholder="naam@school.be"
+                autoComplete="email"
                 className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft"
               />
             </div>
@@ -60,6 +65,7 @@ export default function Login() {
                   onChange={e => setPassword(e.target.value)}
                   required
                   placeholder="••••••••"
+                  autoComplete="current-password"
                   className="w-full px-4 py-3 pr-12 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft"
                 />
                 <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink">
@@ -86,9 +92,15 @@ export default function Login() {
           </p>
         </div>
 
-        <div className="mt-5 text-center">
+        {/* Back + guest links */}
+        <div className="mt-5 flex items-center justify-center gap-6">
+          <Link to="/" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Terug naar de app
+          </Link>
+          <span className="text-ink-soft/30">&bull;</span>
           <Link to="/" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
-            ← Verder zonder account
+            Verder zonder account
           </Link>
         </div>
 

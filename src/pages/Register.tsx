@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import { UserPlus, Eye, EyeOff, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LegalLinks from '../components/app/LegalLinks';
 
@@ -60,9 +60,12 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <span className="font-fredoka font-bold text-4xl text-brand">bijleren</span>
-          <h1 className="mt-3 font-fredoka font-semibold text-2xl text-ink">Account aanmaken</h1>
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8 gap-3">
+          <a href="https://bijleren.eu" target="_blank" rel="noopener">
+            <img src="/bijleren.png" alt="bijleren.eu" className="h-14 w-auto" />
+          </a>
+          <h1 className="font-fredoka font-semibold text-2xl text-ink">Account aanmaken</h1>
         </div>
 
         <div className="bg-white rounded-2xl border border-line shadow-sm p-8">
@@ -166,8 +169,15 @@ export default function Register() {
           </p>
         </div>
 
-        <div className="mt-5 text-center">
-          <Link to="/" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">← Verder zonder account</Link>
+        <div className="mt-5 flex items-center justify-center gap-6">
+          <Link to="/" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Terug naar de app
+          </Link>
+          <span className="text-ink-soft/30">&bull;</span>
+          <Link to="/" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+            Verder zonder account
+          </Link>
         </div>
 
         <LegalLinks />
