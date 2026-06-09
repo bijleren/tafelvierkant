@@ -41,7 +41,7 @@ export default function Register() {
       setError(error.message.includes('already') ? 'Dit e-mailadres is al in gebruik.' : 'Registratie mislukt. Probeer opnieuw.');
     } else {
       setDone(true);
-      setTimeout(() => navigate('/'), 1800);
+      setTimeout(() => navigate('/app'), 1800);
     }
   }
 
@@ -170,12 +170,12 @@ export default function Register() {
         </div>
 
         <div className="mt-5 flex items-center justify-center gap-6">
-          <Link to="/" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+          <Link to="/app" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Terug naar de app
           </Link>
           <span className="text-ink-soft/30">&bull;</span>
-          <Link to="/" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+          <Link to="/app" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
             Verder zonder account
           </Link>
         </div>

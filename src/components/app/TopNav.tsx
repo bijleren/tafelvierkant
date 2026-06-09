@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogIn, LogOut, ChevronDown, Users, School, BarChart2 } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 import { StudentAvatar } from '../../pages/StudentPicker';
@@ -24,32 +24,42 @@ export default function TopNav() {
     ? (user.user_metadata.full_name as string).split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
     : user?.email?.[0]?.toUpperCase() ?? '?';
 
+  const isApp = location.pathname === '/app';
   const isHistory = location.pathname === '/history';
+
+  function navLinkClass(active: boolean) {
+    return `flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-sm font-semibold transition-colors ${
+      active
+        ? 'bg-brand-tint border-brand-soft text-brand'
+        : 'border-line hover:border-brand-soft text-ink-soft hover:text-brand'
+    }`;
+  }
 
   return (
     <nav className="bg-white border-b border-line sticky top-0 z-40 shadow-sm">
       <div className="w-full px-4 py-2.5 flex items-center justify-between gap-4">
+
+        {/* Left: logo + nav links */}
         <div className="flex items-center gap-3">
-          <a href="https://bijleren.eu" target="_blank" rel="noopener" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2 flex-shrink-0">
             <img src="/bijleren.png" alt="bijleren.eu" className="h-8 w-auto" />
             <span className="font-fredoka font-bold text-xl text-ink hidden sm:block">tafelvierkant</span>
-          </a>
+          </Link>
+
+          <Link to="/app" className={navLinkClass(isApp)}>
+            <Grid3X3 className="w-4 h-4" />
+            <span className="hidden sm:inline">Oefenen</span>
+          </Link>
 
           {activeStudent && (
-            <Link
-              to={isHistory ? '/' : '/history'}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-sm font-semibold transition-colors ${
-                isHistory
-                  ? 'bg-brand-tint border-brand-soft text-brand'
-                  : 'border-line hover:border-brand-soft text-ink-soft hover:text-brand'
-              }`}
-            >
+            <Link to="/history" className={navLinkClass(isHistory)}>
               <BarChart2 className="w-4 h-4" />
-              <span className="hidden sm:inline">{isHistory ? 'Oefenen' : 'Geschiedenis'}</span>
+              <span className="hidden sm:inline">Geschiedenis</span>
             </Link>
           )}
         </div>
 
+        {/* Right: account */}
         {user ? (
           <div className="relative" ref={ref}>
             <button
@@ -85,14 +95,12 @@ export default function TopNav() {
 
             {open && (
               <div className="absolute right-0 top-[calc(100%+8px)] w-64 bg-white border border-line rounded-xl shadow-lg overflow-hidden z-50">
-                {/* Account */}
                 <div className="px-4 py-3 border-b border-line bg-brand-tint">
                   <p className="font-bold text-xs text-ink-soft uppercase tracking-wide mb-0.5">Account</p>
                   <p className="font-bold text-sm text-ink truncate">{user.user_metadata?.full_name ?? '—'}</p>
                   <p className="text-xs text-ink-soft truncate">{user.email}</p>
                 </div>
 
-                {/* Active context */}
                 {(activeSchool || activeStudent) && (
                   <div className="px-4 py-2.5 border-b border-line space-y-2">
                     {activeSchool && (
@@ -120,7 +128,6 @@ export default function TopNav() {
                   </div>
                 )}
 
-                {/* Switch student */}
                 <button
                   onClick={() => { setActiveStudent(null); setOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors border-b border-line"
@@ -129,7 +136,6 @@ export default function TopNav() {
                   Wissel leerling
                 </button>
 
-                {/* Switch school */}
                 <button
                   onClick={() => { setActiveSchool(null); setOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors border-b border-line"
