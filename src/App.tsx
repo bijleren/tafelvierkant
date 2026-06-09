@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { StudentProvider, useStudent } from './contexts/StudentContext';
+import { LicenseProvider } from './contexts/LicenseContext';
 import TopNav from './components/app/TopNav';
 import CookieBanner from './components/app/CookieBanner';
 import Landing from './pages/Landing';
@@ -12,6 +13,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import SchoolPicker from './pages/SchoolPicker';
 import StudentPicker from './pages/StudentPicker';
+import Renew from './pages/Renew';
+import RenewSuccess from './pages/RenewSuccess';
 
 // Spinner shared between wrappers
 function Spinner() {
@@ -74,16 +77,21 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <StudentProvider>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/" element={<LandingWrapper><Landing /></LandingWrapper>} />
-            <Route path="/pricing" element={<LandingWrapper><Pricing /></LandingWrapper>} />
-            <Route path="/waarom" element={<LandingWrapper><Waarom /></LandingWrapper>} />
-            <Route path="/app" element={<AppWrapper><Home /></AppWrapper>} />
-            <Route path="/history" element={<ProtectedWrapper><History /></ProtectedWrapper>} />
-          </Routes>
-          <CookieBanner />
+          <LicenseProvider>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/" element={<LandingWrapper><Landing /></LandingWrapper>} />
+              <Route path="/pricing" element={<LandingWrapper><Pricing /></LandingWrapper>} />
+              <Route path="/waarom" element={<LandingWrapper><Waarom /></LandingWrapper>} />
+              <Route path="/app" element={<AppWrapper><Home /></AppWrapper>} />
+              <Route path="/history" element={<ProtectedWrapper><History /></ProtectedWrapper>} />
+              <Route path="/renew" element={<LandingWrapper><Renew /></LandingWrapper>} />
+              <Route path="/renew/success" element={<LandingWrapper><RenewSuccess /></LandingWrapper>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <CookieBanner />
+          </LicenseProvider>
         </StudentProvider>
       </AuthProvider>
     </BrowserRouter>

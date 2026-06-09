@@ -1,16 +1,36 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
+import { useLicense, type LicenseStatusCode } from '../../contexts/LicenseContext';
 import { StudentAvatar } from '../../pages/StudentPicker';
+
+function LicenseBadge({ status }: { status: LicenseStatusCode | null }) {
+  if (!status || status === 'active') return null;
+  const map: Record<string, { label: string; cls: string }> = {
+    trial:   { label: 'Proef',    cls: 'bg-amber-100 text-amber-700 border-amber-200' },
+    grace:   { label: 'Verlopen', cls: 'bg-orange-100 text-orange-700 border-orange-200' },
+    expired: { label: 'Verlopen', cls: 'bg-wrong-bg text-wrong-line border-wrong-line' },
+    none:    { label: 'Geen lic.', cls: 'bg-wrong-bg text-wrong-line border-wrong-line' },
+  };
+  const cfg = map[status];
+  if (!cfg) return null;
+  return (
+    <span className={`text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md border ${cfg.cls}`}>
+      {cfg.label}
+    </span>
+  );
+}
 
 export default function TopNav() {
   const { user, signOut } = useAuth();
   const { activeStudent, setActiveStudent, activeSchool, setActiveSchool } = useStudent();
+  const { licenseStatus } = useLicense();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const licStatus = licenseStatus?.status ?? null;
 
   useEffect(() => {
     function handler(e: MouseEvent) {
@@ -155,6 +175,16 @@ export default function TopNav() {
                   <School className="w-4 h-4 text-ink-soft" />
                   Wissel school
                 </button>
+
+                <Link
+                  to="/renew"
+                  onClick={() => setOpen(false)}
+                  className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors border-b border-line"
+                >
+                  <RefreshCw className="w-4 h-4 text-ink-soft" />
+                  <span className="flex-1">Licentie</span>
+                  <LicenseBadge status={licStatus} />
+                </Link>
 
                 <button
                   onClick={() => { signOut(); setOpen(false); }}
