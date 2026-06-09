@@ -1,0 +1,219 @@
+import type { TafeltestQuestion } from './types';
+
+// ─── helpers ───────────────────────────────────────────────────────────────
+
+function lerpColor(t: number): string {
+  const r = Math.round(76 + (217 - 76) * t);
+  const g = Math.round(175 + (102 - 175) * t);
+  const b = Math.round(80 + (63 - 80) * t);
+  return `rgb(${r},${g},${b})`;
+}
+
+function triggerDownload(url: string, filename: string) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── heatmap canvas export ──────────────────────────────────────────────────
+
+const CELL = 44;         // px per cell
+const HEADER = 44;       // row/col header size
+const COLS = 10;
+const ROWS = 10;
+const FONT = 'bold 14px "Nunito", sans-serif';
+const HEADER_BG = '#946B29';
+const HEADER_TEXT = '#ffffff';
+
+function drawHeatmap(
+  questions: TafeltestQuestion[],
+  mode: 'correctness' | 'speed',
+  title: string,
+): HTMLCanvasElement {
+  const qMap = new Map<string, TafeltestQuestion>();
+  questions.forEach(q => qMap.set(`${q.row}-${q.col}`, q));
+
+  const timings = questions
+    .filter(q => q.correct === true && q.elapsedMs !== null)
+    .map(q => q.elapsedMs as number);
+  const minMs = timings.length > 0 ? Math.min(...timings) : 0;
+  const maxMs = timings.length > 0 ? Math.max(...timings) : 1;
+  const range = maxMs - minMs || 1;
+
+  const TITLE_H = 40;
+  const LEGEND_H = mode === 'speed' ? 36 : 0;
+  const W = HEADER + COLS * CELL;
+  const H = TITLE_H + HEADER + ROWS * CELL + LEGEND_H + 12;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;   // 2× for retina
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
+
+  // White background
+  ctx.fillStyle = '#fffdf7';
+  ctx.fillRect(0, 0, W, H);
+
+  // Title
+  ctx.fillStyle = '#3a2e14';
+  ctx.font = `bold 16px "Nunito", sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(title, 8, TITLE_H / 2);
+
+  const OX = 0;
+  const OY = TITLE_H;
+
+  function drawCell(x: number, y: number, bg: string, text: string, textColor: string, small = false) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+    ctx.strokeStyle = '#d4c4a0';
+    ctx.lineWidth = 0.5;
+    ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+    if (text) {
+      ctx.fillStyle = textColor;
+      ctx.font = small ? `bold 11px "Nunito", sans-serif` : FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + CELL / 2, y + CELL / 2);
+    }
+  }
+
+  // Corner cell
+  ctx.fillStyle = HEADER_BG;
+  ctx.fillRect(OX + 0.5, OY + 0.5, HEADER - 1, HEADER - 1);
+  ctx.strokeStyle = '#7a5520';
+  ctx.lineWidth = 0.5;
+  ctx.strokeRect(OX + 0.5, OY + 0.5, HEADER - 1, HEADER - 1);
+  ctx.fillStyle = HEADER_TEXT;
+  ctx.font = FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('×', OX + HEADER / 2, OY + HEADER / 2);
+
+  // Column headers
+  for (let j = 1; j <= COLS; j++) {
+    const x = OX + HEADER + (j - 1) * CELL;
+    drawCell(x, OY, HEADER_BG, String(j), HEADER_TEXT);
+  }
+
+  // Rows
+  for (let i = 1; i <= ROWS; i++) {
+    const y = OY + HEADER + (i - 1) * CELL;
+    // Row header
+    drawCell(OX, y, HEADER_BG, String(i), HEADER_TEXT);
+
+    for (let j = 1; j <= COLS; j++) {
+      const x = OX + HEADER + (j - 1) * CELL;
+      const q = qMap.get(`${i}-${j}`);
+
+      let bg = '#ece7dd';
+      let text = '';
+      let color = '#9a8c70';
+      let small = false;
+
+      if (q && q.correct !== null) {
+        if (mode === 'correctness') {
+          bg = q.correct ? '#d6f0d6' : '#f7d9d2';
+          text = q.correct ? '✓' : '✗';
+          color = q.correct ? '#2e7d32' : '#c0392b';
+        } else {
+          if (!q.correct || q.elapsedMs === null) {
+            bg = '#f7d9d2';
+            text = '✗';
+            color = '#c0392b';
+          } else {
+            const t = (q.elapsedMs - minMs) / range;
+            bg = lerpColor(Math.min(1, Math.max(0, t)));
+            text = (q.elapsedMs / 1000).toFixed(1) + 's';
+            color = '#ffffff';
+            small = true;
+          }
+        }
+      }
+
+      drawCell(x, y, bg, text, color, small);
+    }
+  }
+
+  // Speed legend
+  if (mode === 'speed' && timings.length > 0) {
+    const ly = OY + HEADER + ROWS * CELL + 10;
+    const lx = OX + 8;
+    ctx.fillStyle = '#6b5b3e';
+    ctx.font = `bold 11px "Nunito", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Snel', lx, ly + 8);
+
+    const gx = lx + 36;
+    const gw = 120;
+    const grad = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+    grad.addColorStop(0, '#4CAF50');
+    grad.addColorStop(1, '#d9663f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(gx, ly + 2, gw, 12);
+
+    ctx.fillStyle = '#6b5b3e';
+    ctx.textAlign = 'left';
+    ctx.fillText('Traag', gx + gw + 6, ly + 8);
+
+    const fastest = (minMs / 1000).toFixed(1) + 's';
+    const slowest = (maxMs / 1000).toFixed(1) + 's';
+    ctx.fillStyle = '#9a8c70';
+    ctx.font = `10px "Nunito", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(fastest, gx, ly + 22);
+    ctx.textAlign = 'right';
+    ctx.fillText(slowest, gx + gw, ly + 22);
+  }
+
+  return canvas;
+}
+
+export function exportHeatmapPng(
+  questions: TafeltestQuestion[],
+  mode: 'correctness' | 'speed',
+) {
+  const title = mode === 'correctness' ? 'Goed / Fout' : 'Snelheid';
+  const canvas = drawHeatmap(questions, mode, title);
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    triggerDownload(url, `tafeltest-${mode === 'correctness' ? 'goed-fout' : 'snelheid'}.png`);
+  }, 'image/png');
+}
+
+// ─── CSV report export ──────────────────────────────────────────────────────
+
+function fmt(ms: number | null): string {
+  if (ms === null) return '';
+  return (ms / 1000).toFixed(2);
+}
+
+export function exportReportCsv(questions: TafeltestQuestion[], elapsedMs: number) {
+  const totalSec = Math.floor(elapsedMs / 1000);
+  const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+
+  const lines: string[] = [
+    `Tafeltest rapport – ${new Date().toLocaleDateString('nl-BE')} ${new Date().toLocaleTimeString('nl-BE')}`,
+    `Totale tijd:;${mm}:${ss}`,
+    ``,
+    `Som;Correct antwoord;Jouw antwoord;Goed?;Tijd (s)`,
+  ];
+
+  questions.forEach(q => {
+    lines.push(
+      `${q.row} x ${q.col};${q.answer};${q.typed ?? ''};${q.correct === true ? 'Ja' : q.correct === false ? 'Nee' : ''};${fmt(q.elapsedMs)}`,
+    );
+  });
+
+  const csv = lines.join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, 'tafeltest-rapport.csv');
+}
