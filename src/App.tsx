@@ -10,6 +10,40 @@ import Register from './pages/Register';
 import SchoolPicker from './pages/SchoolPicker';
 import StudentPicker from './pages/StudentPicker';
 
+// For / — accessible to guests; shows pickers for logged-in users who haven't finished setup
+function HomeApp({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const { activeSchool, loadingSchools, activeStudent, loadingStudents } = useStudent();
+
+  if (loading || (user && loadingSchools)) {
+    return (
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (user && !activeSchool) return <SchoolPicker />;
+
+  if (user && loadingStudents) {
+    return (
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (user && !activeStudent) return <StudentPicker />;
+
+  return (
+    <>
+      {user && activeStudent && <TopNav />}
+      {children}
+    </>
+  );
+}
+
+// For /history — requires full auth
 function ProtectedApp({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const { activeSchool, loadingSchools, activeStudent, loadingStudents } = useStudent();
@@ -51,7 +85,7 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/" element={<ProtectedApp><Home /></ProtectedApp>} />
+            <Route path="/" element={<HomeApp><Home /></HomeApp>} />
             <Route path="/history" element={<ProtectedApp><History /></ProtectedApp>} />
           </Routes>
           <CookieBanner />

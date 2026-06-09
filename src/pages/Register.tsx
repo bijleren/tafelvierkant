@@ -7,11 +7,15 @@ import LegalLinks from '../components/app/LegalLinks';
 export default function Register() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [newsletter, setNewsletter] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -21,8 +25,17 @@ export default function Register() {
     setError('');
     if (password !== confirm) { setError('De wachtwoorden komen niet overeen.'); return; }
     if (password.length < 6) { setError('Wachtwoord moet minstens 6 tekens bevatten.'); return; }
+    if (!acceptPrivacy || !acceptTerms) {
+      setError('Je moet akkoord gaan met het privacybeleid en de algemene voorwaarden.');
+      return;
+    }
     setLoading(true);
-    const { error } = await signUp(email, password, fullName);
+    const fullName = [firstName, lastName].filter(Boolean).join(' ');
+    const { error } = await signUp(email, password, fullName, {
+      firstName,
+      lastName,
+      newsletterOptIn: newsletter,
+    });
     setLoading(false);
     if (error) {
       setError(error.message.includes('already') ? 'Dit e-mailadres is al in gebruik.' : 'Registratie mislukt. Probeer opnieuw.');
@@ -61,20 +74,35 @@ export default function Register() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-bold text-ink mb-1.5">Naam</label>
-              <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} required placeholder="Jouw naam"
-                className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-bold text-ink mb-1.5">
+                  Voornaam <span className="font-normal text-ink-soft text-xs">(optioneel)</span>
+                </label>
+                <input type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="Voornaam"
+                  autoComplete="given-name"
+                  className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-ink mb-1.5">
+                  Achternaam <span className="font-normal text-ink-soft text-xs">(optioneel)</span>
+                </label>
+                <input type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Achternaam"
+                  autoComplete="family-name"
+                  className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
+              </div>
             </div>
             <div>
               <label className="block text-sm font-bold text-ink mb-1.5">E-mailadres</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="naam@school.be"
+                autoComplete="email"
                 className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
             </div>
             <div>
               <label className="block text-sm font-bold text-ink mb-1.5">Wachtwoord</label>
               <div className="relative">
                 <input type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required placeholder="Min. 6 tekens"
+                  autoComplete="new-password"
                   className="w-full px-4 py-3 pr-12 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
                 <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink">
                   {showPw ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -84,7 +112,42 @@ export default function Register() {
             <div>
               <label className="block text-sm font-bold text-ink mb-1.5">Bevestig wachtwoord</label>
               <input type={showPw ? 'text' : 'password'} value={confirm} onChange={e => setConfirm(e.target.value)} required placeholder="Herhaal wachtwoord"
+                autoComplete="new-password"
                 className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
+            </div>
+
+            {/* Consent checkboxes */}
+            <div className="space-y-3 pt-1">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" checked={acceptPrivacy} onChange={e => setAcceptPrivacy(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-brand flex-shrink-0" />
+                <span className="text-sm text-ink leading-snug">
+                  Ik heb het{' '}
+                  <a href="https://bijleren.eu/privacy" target="_blank" rel="noopener" className="text-brand hover:text-brand-dark font-bold underline">
+                    privacybeleid
+                  </a>{' '}
+                  gelezen en ga ermee akkoord.{' '}
+                  <span className="text-wrong-line">*</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-brand flex-shrink-0" />
+                <span className="text-sm text-ink leading-snug">
+                  Ik ga akkoord met de{' '}
+                  <a href="https://bijleren.eu/voorwaarden" target="_blank" rel="noopener" className="text-brand hover:text-brand-dark font-bold underline">
+                    algemene voorwaarden
+                  </a>.{' '}
+                  <span className="text-wrong-line">*</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" checked={newsletter} onChange={e => setNewsletter(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-brand flex-shrink-0" />
+                <span className="text-sm text-ink-soft leading-snug">
+                  Houd me op de hoogte van nieuwe functies en tips via e-mail (optioneel).
+                </span>
+              </label>
             </div>
 
             <button type="submit" disabled={loading}

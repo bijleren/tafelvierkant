@@ -7,7 +7,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName: string, extra?: { firstName?: string; lastName?: string; newsletterOptIn?: boolean }) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -38,11 +38,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   }
 
-  async function signUp(email: string, password: string, fullName: string) {
+  async function signUp(email: string, password: string, fullName: string, extra?: { firstName?: string; lastName?: string; newsletterOptIn?: boolean }) {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } },
+      options: {
+        data: {
+          full_name: fullName || undefined,
+          first_name: extra?.firstName || undefined,
+          last_name: extra?.lastName || undefined,
+          newsletter_opt_in: extra?.newsletterOptIn ?? false,
+        },
+      },
     });
     return { error: error as Error | null };
   }
