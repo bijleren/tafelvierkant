@@ -37,7 +37,7 @@ function HomeApp({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {user && activeStudent && <TopNav />}
+      <TopNav />
       {children}
     </>
   );
