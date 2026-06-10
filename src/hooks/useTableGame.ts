@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import type { ExerciseType, GameMode, HalfTablePosition, CellState, QuizItem } from '../lib/types';
+import type { ExerciseType, GameMode, HalfTablePosition, CellState, QuizItem, SelectionMode, AnswerRange } from '../lib/types';
+import { ANSWER_RANGES } from '../lib/types';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -13,12 +14,21 @@ function shuffle<T>(arr: T[]): T[] {
 function cellIsActive(
   row: number, col: number,
   tables: number[], halfTable: boolean, halfPos: HalfTablePosition,
+  selectionMode: SelectionMode, selectedAnswerRanges: AnswerRange[],
 ): boolean {
-  if (tables.length === 0) return false;
   if (halfTable) {
     if (halfPos === 'top-left' && row > col) return false;
     if (halfPos === 'bottom-right' && row < col) return false;
   }
+  if (selectionMode === 'answers') {
+    if (selectedAnswerRanges.length === 0) return false;
+    const product = row * col;
+    return selectedAnswerRanges.some(rangeKey => {
+      const range = ANSWER_RANGES.find(r => r.key === rangeKey);
+      return range ? product >= range.min && product <= range.max : false;
+    });
+  }
+  if (tables.length === 0) return false;
   return tables.includes(row) || tables.includes(col);
 }
 
@@ -34,6 +44,8 @@ export interface TimerBridge {
 
 export function useTableGame() {
   const [selectedTables, setSelectedTables] = useState<number[]>([1,2,3,4,5,6,7,8,9,10]);
+  const [selectionMode, setSelectionMode] = useState<SelectionMode>('tables');
+  const [selectedAnswerRanges, setSelectedAnswerRanges] = useState<AnswerRange[]>(['1-20', '21-50', '51-100']);
   const [halfTable, setHalfTable] = useState(false);
   const [halfPos, setHalfPos] = useState<HalfTablePosition>('top-left');
   const [highlightMode, setHighlightMode] = useState(false);
@@ -54,13 +66,13 @@ export function useTableGame() {
     const map = new Map<string, CellState>();
     for (let r = 1; r <= 10; r++) {
       for (let c = 1; c <= 10; c++) {
-        if (cellIsActive(r, c, selectedTables, halfTable, halfPos)) {
+        if (cellIsActive(r, c, selectedTables, halfTable, halfPos, selectionMode, selectedAnswerRanges)) {
           map.set(`${r}-${c}`, { row: r, col: c, correct: r * c, placedValue: null, locked: false });
         }
       }
     }
     return map;
-  }, [selectedTables, halfTable, halfPos]);
+  }, [selectedTables, halfTable, halfPos, selectionMode, selectedAnswerRanges]);
 
   const buildBank = useCallback((map: Map<string, CellState>) => {
     const vals: number[] = [];
@@ -110,11 +122,11 @@ export function useTableGame() {
   }, [exerciseType, initSquare, initQuiz, initView]);
 
   // Re-initialise when config changes
-  useEffect(() => { reset(); }, [selectedTables, halfTable, halfPos, exerciseType, gameMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { reset(); }, [selectedTables, halfTable, halfPos, exerciseType, gameMode, selectionMode, selectedAnswerRanges]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isActive = useCallback(
-    (row: number, col: number) => cellIsActive(row, col, selectedTables, halfTable, halfPos),
-    [selectedTables, halfTable, halfPos],
+    (row: number, col: number) => cellIsActive(row, col, selectedTables, halfTable, halfPos, selectionMode, selectedAnswerRanges),
+    [selectedTables, halfTable, halfPos, selectionMode, selectedAnswerRanges],
   );
 
   // ——— Square: place tile ———
@@ -236,6 +248,8 @@ export function useTableGame() {
 
   return {
     selectedTables, setSelectedTables,
+    selectionMode, setSelectionMode,
+    selectedAnswerRanges, setSelectedAnswerRanges,
     halfTable, setHalfTable,
     halfPos, setHalfPos,
     highlightMode, setHighlightMode,

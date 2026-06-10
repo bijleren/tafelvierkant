@@ -23,7 +23,8 @@ import { useConfetti } from '../hooks/useConfetti';
 import { saveExerciseTablesquareSession, saveTafeltestSession, type SessionSnapshot } from '../hooks/useSessionSave';
 import { useTafeltest } from '../hooks/useTafeltest';
 import { useStudent } from '../contexts/StudentContext';
-import type { ExerciseType } from '../lib/types';
+import type { ExerciseType, AnswerRange } from '../lib/types';
+import { ANSWER_RANGES } from '../lib/types';
 
 type AppPhase = 'pick' | 'configure' | 'running';
 
@@ -282,11 +283,24 @@ export default function Home() {
     />
   );
 
+  // Tables for herkenning: when in answers mode, derive tables whose products overlap selected ranges
+  const herkenningTables = game.selectionMode === 'answers'
+    ? ALL_TABLES.filter(t => ALL_TABLES.some(r => {
+        const product = r * t;
+        return game.selectedAnswerRanges.some(k => {
+          const range = ANSWER_RANGES.find(x => x.key === k);
+          return range ? product >= range.min && product <= range.max : false;
+        });
+      }))
+    : game.selectedTables;
+
   // ── Tables label for running header ───────────────────────────────────────
   const tablesLabel =
-    game.selectedTables.length === 10 ? 'Alle tafels'
-    : game.selectedTables.length === 0 ? '—'
-    : `Tafels ${game.selectedTables.join(', ')}`;
+    game.selectionMode === 'answers'
+      ? (game.selectedAnswerRanges.length === 0 ? '—' : game.selectedAnswerRanges.map(k => ANSWER_RANGES.find(r => r.key === k)?.label).join(', '))
+      : game.selectedTables.length === 10 ? 'Alle tafels'
+      : game.selectedTables.length === 0 ? '—'
+      : `Tafels ${game.selectedTables.join(', ')}`;
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -321,36 +335,92 @@ export default function Home() {
             {/* Exercise type dropdown */}
             <ExerciseSelector mode="dropdown" value={game.exerciseType} onChange={handleExerciseChange} />
 
-            {/* Table picker — hidden for breuken (not used) */}
+            {/* Selection mode + picker — hidden for breuken */}
             {game.exerciseType !== 'breuken' && (
-              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
-                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Welke tafels?</p>
-                <div className="grid grid-cols-5 gap-2 mb-3">
-                  {ALL_TABLES.map(n => (
-                    <label
-                      key={n}
-                      className={`flex items-center justify-center gap-1.5 text-sm font-bold rounded-xl px-2 py-2.5 cursor-pointer transition-colors select-none border ${
-                        game.selectedTables.includes(n)
-                          ? 'bg-brand border-brand text-white'
-                          : 'bg-brand-tint border-brand-soft/40 text-ink hover:bg-brand-soft/30'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={game.selectedTables.includes(n)}
-                        onChange={() => toggleTable(n)}
-                        className="sr-only"
-                      />
-                      {n}
-                    </label>
-                  ))}
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
+
+                {/* Toggle: tafels vs antwoorden */}
+                <div className="flex rounded-xl border border-line overflow-hidden">
+                  <button
+                    onClick={() => game.setSelectionMode('tables')}
+                    className={`flex-1 py-2 text-sm font-bold transition-colors ${
+                      game.selectionMode === 'tables'
+                        ? 'bg-brand text-white'
+                        : 'bg-white text-ink-soft hover:bg-brand-tint'
+                    }`}
+                  >
+                    Op tafel
+                  </button>
+                  <button
+                    onClick={() => game.setSelectionMode('answers')}
+                    className={`flex-1 py-2 text-sm font-bold transition-colors border-l border-line ${
+                      game.selectionMode === 'answers'
+                        ? 'bg-brand text-white'
+                        : 'bg-white text-ink-soft hover:bg-brand-tint'
+                    }`}
+                  >
+                    Op antwoord
+                  </button>
                 </div>
-                <button
-                  onClick={toggleAllTables}
-                  className="w-full py-2 bg-white border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-lg hover:bg-brand-tint transition-colors"
-                >
-                  {game.selectedTables.length === 10 ? 'Alles uit' : 'Alles aan'}
-                </button>
+
+                {/* Tables selector */}
+                {game.selectionMode === 'tables' && (
+                  <>
+                    <div className="grid grid-cols-5 gap-2">
+                      {ALL_TABLES.map(n => (
+                        <label
+                          key={n}
+                          className={`flex items-center justify-center text-sm font-bold rounded-xl px-2 py-2.5 cursor-pointer transition-colors select-none border ${
+                            game.selectedTables.includes(n)
+                              ? 'bg-brand border-brand text-white'
+                              : 'bg-brand-tint border-brand-soft/40 text-ink hover:bg-brand-soft/30'
+                          }`}
+                        >
+                          <input type="checkbox" checked={game.selectedTables.includes(n)} onChange={() => toggleTable(n)} className="sr-only" />
+                          {n}
+                        </label>
+                      ))}
+                    </div>
+                    <button
+                      onClick={toggleAllTables}
+                      className="w-full py-2 bg-white border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-lg hover:bg-brand-tint transition-colors"
+                    >
+                      {game.selectedTables.length === 10 ? 'Alles uit' : 'Alles aan'}
+                    </button>
+                  </>
+                )}
+
+                {/* Answer ranges selector */}
+                {game.selectionMode === 'answers' && (
+                  <div className="flex gap-2">
+                    {ANSWER_RANGES.map(range => {
+                      const active = game.selectedAnswerRanges.includes(range.key as AnswerRange);
+                      return (
+                        <label
+                          key={range.key}
+                          className={`flex-1 flex items-center justify-center py-3 rounded-xl border text-sm font-bold cursor-pointer transition-colors select-none ${
+                            active
+                              ? 'bg-brand border-brand text-white'
+                              : 'bg-brand-tint border-brand-soft/40 text-ink hover:bg-brand-soft/30'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() => {
+                              const k = range.key as AnswerRange;
+                              game.setSelectedAnswerRanges(prev =>
+                                prev.includes(k) ? prev.filter(r => r !== k) : [...prev, k]
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                          {range.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -401,16 +471,23 @@ export default function Home() {
             {/* Start button */}
             <button
               onClick={handleStart}
-              disabled={game.exerciseType !== 'breuken' && game.selectedTables.length === 0}
+              disabled={game.exerciseType !== 'breuken' && (
+                game.selectionMode === 'tables' ? game.selectedTables.length === 0 : game.selectedAnswerRanges.length === 0
+              )}
               className="w-full flex items-center justify-center gap-2.5 py-4 bg-brand hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-white font-fredoka font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
             >
               <Play className="w-5 h-5 fill-current" />
               Start oefening
             </button>
 
-            {game.exerciseType !== 'breuken' && game.selectedTables.length === 0 && (
+            {game.exerciseType !== 'breuken' && game.selectionMode === 'tables' && game.selectedTables.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
                 Selecteer minimaal één tafel om te starten.
+              </p>
+            )}
+            {game.exerciseType !== 'breuken' && game.selectionMode === 'answers' && game.selectedAnswerRanges.length === 0 && (
+              <p className="text-center text-xs font-semibold text-ink-soft">
+                Selecteer minimaal één antwoordbereik om te starten.
               </p>
             )}
           </div>
@@ -441,7 +518,7 @@ export default function Home() {
 
             {/* ── Herkenning ── */}
             {game.exerciseType === 'herkenning' && (
-              <HerkenningExercise selectedTables={game.selectedTables} />
+              <HerkenningExercise selectedTables={herkenningTables} />
             )}
 
             {/* ── Breuken ── */}

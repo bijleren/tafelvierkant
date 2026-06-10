@@ -1,6 +1,14 @@
 export type ExerciseType = 'square' | 'quiz' | 'view' | 'tafeltest' | 'herkenning' | 'breuken';
 export type GameMode = 1 | 2 | 3;
 export type HalfTablePosition = 'top-left' | 'bottom-right';
+export type SelectionMode = 'tables' | 'answers';
+export type AnswerRange = '1-20' | '21-50' | '51-100';
+
+export const ANSWER_RANGES: { key: AnswerRange; label: string; min: number; max: number }[] = [
+  { key: '1-20',   label: '1 – 20',   min: 1,  max: 20  },
+  { key: '21-50',  label: '21 – 50',  min: 21, max: 50  },
+  { key: '51-100', label: '51 – 100', min: 51, max: 100 },
+];
 
 export interface CellState {
   row: number;
