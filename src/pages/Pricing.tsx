@@ -1,216 +1,373 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowRight, School, Users, UserCheck, Zap } from 'lucide-react';
+import {
+  ArrowRight, CheckCircle2, School, Heart, RefreshCw,
+  Shield, ChevronRight, Star, Sparkles, Building2, Home,
+} from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 
-interface Plan {
-  name: string;
-  price: string;
-  period?: string;
-  badge?: string;
-  description: string;
-  features: string[];
-  cta: { label: string; to: string; primary: boolean };
-  highlight?: boolean;
-}
+// ─── Price tiers ──────────────────────────────────────────────────────────────
 
-const PLANS: Plan[] = [
+const TIERS = [
   {
-    name: 'Oefenen',
-    price: '€0',
-    description: 'Voor iedereen die gewoon wil oefenen.',
-    features: [
-      'Tafelvierkant (sleep & tik)',
-      'Quiz-modus',
-      'Bekijk ingevulde tabel',
-      'Tafeltest (zonder opgeslagen resultaten)',
-      'Alle tafels van 1 t/m 10',
-      'Werkt op tablet en desktop',
-    ],
-    cta: { label: 'Nu starten', to: '/app', primary: false },
+    name: 'Solidair',
+    amount: 0,
+    label: '€0',
+    desc: 'Voor wie nu niet kan bijdragen',
+    color: 'bg-white border-line',
+    textColor: 'text-ink-soft',
   },
   {
-    name: 'Account',
-    price: '€0',
-    description: 'Account voor leerlingen, ouders en logopedisten.',
-    badge: 'Meest gekozen',
-    features: [
-      'Alles uit Oefenen',
-      'Oefengeschiedenis per leerling',
-      'Tafeltest met gedetailleerde analyse',
-      'Overzicht per som: snelheid & fouten',
-      'Meerdere leerlingen beheren',
-      'Koppeling aan school',
-    ],
-    cta: { label: 'Registreren', to: '/register', primary: true },
-    highlight: true,
+    name: 'Steun',
+    amount: 7.5,
+    label: '€7,50',
+    desc: 'Kleine bijdrage, dekt een deel van de hostingkosten',
+    color: 'bg-white border-line',
+    textColor: 'text-ink-soft',
   },
   {
-    name: 'School',
-    price: 'Op aanvraag',
-    description: 'Voor scholen met meerdere klassen en leerkrachten.',
-    features: [
-      'Alles uit Account',
-      'Centraal leerlingenbeheer per klas',
-      'Meerdere leerkrachten per school',
-      'Export van tafeltest-resultaten',
-      'Prioritaire ondersteuning',
-      'Eén aanspreekpunt voor de school',
-    ],
-    cta: { label: 'Contact opnemen', to: 'mailto:info@bijleren.eu', primary: false },
+    name: 'Budget',
+    amount: 15,
+    label: '€15',
+    desc: 'Basisexploitatie van het platform',
+    color: 'bg-white border-line',
+    textColor: 'text-ink-soft',
+  },
+  {
+    name: 'Basis',
+    amount: 25,
+    label: '€25',
+    desc: 'Aanbevolen bijdrage, hiermee blijft het project groeien',
+    color: 'bg-brand-tint border-brand-soft',
+    textColor: 'text-brand',
+    recommended: true,
+  },
+  {
+    name: 'Groei',
+    amount: 45,
+    label: '€45',
+    desc: 'Steunt nieuwe functies en uitbreidingen',
+    color: 'bg-white border-line',
+    textColor: 'text-ink-soft',
+  },
+  {
+    name: 'Ambassadeur',
+    amount: 90,
+    label: '€90',
+    desc: 'Maakt het mogelijk om anderen mee te dragen',
+    color: 'bg-white border-line',
+    textColor: 'text-ink-soft',
   },
 ];
 
-const FOR_WHO = [
-  { icon: <UserCheck className="w-5 h-5" />, who: 'Leerlingen', desc: 'Oefen zelfstandig de tafels, zie je eigen groei terug.' },
-  { icon: <Users className="w-5 h-5" />, who: 'Ouders', desc: 'Volg de voortgang van je kind thuis, zonder extra apps.' },
-  { icon: <School className="w-5 h-5" />, who: 'Leerkrachten', desc: 'Beheer je klas, volg elke leerling en exporteer resultaten.' },
-  { icon: <Zap className="w-5 h-5" />, who: 'Logopedisten', desc: 'Gestructureerde oefening met nauwkeurige tijds- en foutendata.' },
+// ─── Features ────────────────────────────────────────────────────────────────
+
+const FEATURES = [
+  'Fonetiek en woordenschat — klankgekoppelde oefeningen, lichaamsbewegingen, en de unieke aanpak die ook werkt bij dyslexie',
+  'Onbeperkte oefeningen in 6 taaldomeinen, aangepast aan het tempo van elk kind',
+  'Voortgangsrapportages per kind, met inzicht voor ouders en leerkrachten',
+  'Eigen woordenlijsten aanmaken, delen en koppelen aan oefeningen',
+  'Leerkracht- en coachingstools — ook bruikbaar voor logopedisten en bijlesgevers',
+  'Altijd de laatste versie en de nieuwe tools — elke uitbreiding die we toevoegen, krijg je automatisch',
 ];
+
+// ─── PWYW reasons ────────────────────────────────────────────────────────────
+
+const PWYW_REASONS = [
+  {
+    title: 'Geen drempel.',
+    body: 'Een gezin met een krap budget en een gezin met meer ademruimte krijgen exact dezelfde toegang. Niemand wordt buitengesloten omdat de prijs te hoog ligt.',
+  },
+  {
+    title: 'Solidariteit ingebouwd.',
+    body: 'Wie meer geeft, draagt mee voor wie minder kan. Dat is niet een leuk extraatje — dat is hoe het platform overeind blijft.',
+  },
+  {
+    title: 'Wij blijven scherp.',
+    body: 'Als je elke 90 dagen opnieuw beslist, kunnen wij niet op autopilot zitten. We moeten het waard maken — telkens weer.',
+  },
+  {
+    title: 'Vertrouwen, geen contract.',
+    body: 'Geen automatische incasso, geen lange opzegtermijnen, geen abonnementsval. Jij bepaalt of we de moeite waard zijn.',
+  },
+];
+
+// ─── Trust signals ────────────────────────────────────────────────────────────
+
+const TRUST = [
+  { icon: '🔒', text: 'Geen advertenties, geen dataverkoop' },
+  { icon: '🇧🇪', text: 'Belgische ontwikkeling door Bijleren BV (Leuven)' },
+  { icon: '✅', text: 'Volledig GDPR-conform — leerlingengegevens blijven privé' },
+  { icon: '👪', text: 'Eén abonnement voor het hele gezin of de hele organisatie' },
+  { icon: '📩', text: 'Vragen? Mail ons via info@bijleren.eu' },
+];
+
+// ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function Pricing() {
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-cream font-nunito">
 
-      {/* Hero */}
+      {/* ── Hero ── */}
       <section className="max-w-3xl mx-auto px-6 pt-14 pb-10 text-center">
-        <h1 className="font-fredoka font-bold text-4xl sm:text-5xl text-ink mb-3">Eenvoudige prijzen</h1>
-        <p className="text-lg font-semibold text-ink-soft max-w-xl mx-auto">
-          Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.
+        <div className="inline-flex items-center gap-2 bg-brand-tint border border-brand-soft rounded-full px-4 py-1.5 mb-5">
+          <Heart className="w-3.5 h-3.5 text-brand" />
+          <span className="text-xs font-bold text-brand uppercase tracking-wide">Pay What You Want</span>
+        </div>
+        <h1 className="font-fredoka font-bold text-4xl sm:text-5xl text-ink mb-4 leading-tight">
+          90 dagen toegang —<br className="hidden sm:block" /> jij kiest de prijs
+        </h1>
+        <p className="text-lg font-semibold text-ink-soft max-w-2xl mx-auto leading-relaxed">
+          Eén bijdrage = 90 dagen volledige toegang voor je hele gezin of de hele organisatie.
+          Geen prijs per gebruiker, geen extra licentiekosten per kind of medewerker —
+          wie tot je gezin of organisatie behoort, kan mee.
         </p>
       </section>
 
-      {/* Plans */}
-      <section className="max-w-4xl mx-auto px-6 pb-16">
-        <div className="grid sm:grid-cols-3 gap-5">
-          {PLANS.map(plan => (
+      {/* ── Price tiers ── */}
+      <section className="max-w-4xl mx-auto px-6 pb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {TIERS.map(tier => (
             <div
-              key={plan.name}
-              className={`relative bg-white rounded-2xl border p-6 flex flex-col ${
-                plan.highlight
-                  ? 'border-brand shadow-lg ring-2 ring-brand/20'
-                  : 'border-line shadow-sm'
-              }`}
+              key={tier.name}
+              className={`relative rounded-2xl border p-4 flex flex-col gap-1.5 transition-shadow hover:shadow-md ${tier.color} ${tier.recommended ? 'ring-2 ring-brand shadow-md' : ''}`}
             >
-              {plan.badge && (
+              {tier.recommended && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="bg-brand text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
-                    {plan.badge}
+                  <span className="bg-brand text-white text-[10px] font-bold px-3 py-1 rounded-full shadow flex items-center gap-1">
+                    <Star className="w-2.5 h-2.5" /> Aanbevolen
                   </span>
                 </div>
               )}
+              <div className={`font-fredoka font-bold text-2xl ${tier.recommended ? 'text-brand' : 'text-ink'}`}>{tier.label}</div>
+              <div className={`font-fredoka font-semibold text-sm ${tier.recommended ? 'text-brand' : 'text-ink'}`}>{tier.name}</div>
+              <p className="text-xs font-semibold text-ink-soft leading-snug">{tier.desc}</p>
+            </div>
+          ))}
+        </div>
 
-              <div className="mb-5">
-                <h2 className="font-fredoka font-semibold text-xl text-ink">{plan.name}</h2>
-                <div className="flex items-baseline gap-1 mt-1 mb-2">
-                  <span className="font-fredoka font-bold text-3xl text-ink">{plan.price}</span>
-                  {plan.period && <span className="text-sm font-semibold text-ink-soft">{plan.period}</span>}
-                </div>
-                <p className="text-sm font-semibold text-ink-soft leading-relaxed">{plan.description}</p>
+        {/* CTA row */}
+        <div className="mt-5 flex flex-col sm:flex-row items-center gap-3">
+          <Link
+            to="/register"
+            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-2xl shadow transition-all hover:-translate-y-0.5"
+          >
+            Probeer 90 dagen <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/app"
+            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-2xl border border-line shadow-sm transition-all hover:-translate-y-0.5"
+          >
+            Eerst uitproberen <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <p className="text-center text-xs font-semibold text-ink-soft mt-3">
+          Is zelfs het minimumbedrag te veel?{' '}
+          <a href="mailto:info@bijleren.eu" className="text-brand underline hover:text-brand-dark">
+            Neem contact op voor ons solidariteitsprogramma.
+          </a>
+        </p>
+      </section>
+
+      {/* ── For who: families & orgs vs schools ── */}
+      <section className="max-w-4xl mx-auto px-6 py-10">
+        <div className="grid sm:grid-cols-2 gap-5">
+          {/* Families & orgs */}
+          <div className="bg-white border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center flex-shrink-0">
+                <Home className="w-5 h-5 text-brand" />
               </div>
+              <div>
+                <h2 className="font-fredoka font-semibold text-base text-ink">Gezinnen & organisaties</h2>
+                <p className="text-xs font-semibold text-ink-soft">Dezelfde formule, voor iedereen</p>
+              </div>
+            </div>
+            <p className="text-sm font-semibold text-ink-soft leading-relaxed">
+              Dezelfde formule werkt voor gezinnen én voor organisaties — denk aan <strong className="text-ink">vzw's, na-schoolse clubs, logopedie-praktijken, bibliotheken, kinderopvang of opvoedingsondersteuning</strong>. Alle kernfuncties zijn inbegrepen, ongeacht het bedrag dat je kiest.
+            </p>
+            <Link to="/register" className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:text-brand-dark transition-colors">
+              Registreren <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
 
-              <ul className="space-y-2.5 mb-6 flex-1">
-                {plan.features.map(f => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm font-semibold text-ink">
-                    <CheckCircle2 className="w-4 h-4 text-ok-line flex-shrink-0 mt-0.5" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
+          {/* Schools */}
+          <div className="bg-white border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0">
+                <School className="w-5 h-5 text-amber-600" />
+              </div>
+              <div>
+                <h2 className="font-fredoka font-semibold text-base text-ink">Scholen</h2>
+                <p className="text-xs font-semibold text-ink-soft">Aparte formule, op aanvraag</p>
+              </div>
+            </div>
+            <p className="text-sm font-semibold text-ink-soft leading-relaxed">
+              Scholen werken via een aparte formule, <strong className="text-ink">op basis van het aantal leerlingen</strong>. Dit omvat centraal leerlingenbeheer per klas, meerdere leerkrachten, export van resultaten en één vast aanspreekpunt.
+            </p>
+            <a href="mailto:info@bijleren.eu" className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 hover:text-amber-800 transition-colors">
+              Contact voor een offerte <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      </section>
 
-              {plan.cta.to.startsWith('mailto:') ? (
-                <a
-                  href={plan.cta.to}
-                  className={`w-full py-3 rounded-xl font-fredoka font-semibold text-center transition-colors ${
-                    plan.cta.primary
-                      ? 'bg-brand hover:bg-brand-dark text-white'
-                      : 'bg-white hover:bg-brand-tint text-ink border border-line'
-                  }`}
-                >
-                  {plan.cta.label}
-                </a>
-              ) : (
-                <Link
-                  to={plan.cta.to}
-                  className={`w-full py-3 rounded-xl font-fredoka font-semibold text-center transition-colors block ${
-                    plan.cta.primary
-                      ? 'bg-brand hover:bg-brand-dark text-white'
-                      : 'bg-white hover:bg-brand-tint text-ink border border-line'
-                  }`}
-                >
-                  {plan.cta.label}
-                </Link>
-              )}
+      {/* ── What's included ── */}
+      <section className="bg-white border-t border-b border-line">
+        <div className="max-w-3xl mx-auto px-6 py-12">
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-5 h-5 text-brand" />
+            <h2 className="font-fredoka font-semibold text-2xl text-ink">Wat zit er allemaal in?</h2>
+          </div>
+          <p className="text-sm font-semibold text-ink-soft mb-7">
+            Alle kernfuncties zijn inbegrepen — ongeacht het bedrag dat je kiest.
+          </p>
+          <ul className="space-y-3">
+            {FEATURES.map(f => (
+              <li key={f} className="flex items-start gap-3">
+                <CheckCircle2 className="w-4 h-4 text-ok-line flex-shrink-0 mt-1" />
+                <span className="text-sm font-semibold text-ink leading-relaxed">{f}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── Why PWYW ── */}
+      <section className="max-w-4xl mx-auto px-6 py-12">
+        <h2 className="font-fredoka font-semibold text-2xl text-ink mb-2">Waarom Pay-What-You-Want?</h2>
+        <p className="text-sm font-semibold text-ink-soft mb-7 max-w-2xl leading-relaxed">
+          De meeste platformen vragen één vaste prijs. Wij vragen jou om eerlijk te kiezen wat het je waard is.
+          Dat is bewust. Het verandert de relatie tussen ons en jouw gezin of organisatie op vier manieren:
+        </p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {PWYW_REASONS.map((r, i) => (
+            <div key={i} className="bg-white border border-line rounded-2xl p-5 shadow-sm">
+              <h3 className="font-fredoka font-semibold text-base text-ink mb-1">{r.title}</h3>
+              <p className="text-sm font-semibold text-ink-soft leading-relaxed">{r.body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* For who */}
+      {/* ── Why 90 days ── */}
       <section className="bg-white border-t border-b border-line">
-        <div className="max-w-3xl mx-auto px-6 py-14">
-          <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Voor wie is een account bedoeld?</h2>
-          <p className="text-center text-ink-soft font-semibold text-sm mb-10">Één account, voor iedereen die tafels begeleidt of leert.</p>
-          <div className="grid sm:grid-cols-2 gap-5">
-            {FOR_WHO.map(w => (
-              <div key={w.who} className="flex items-start gap-4 bg-brand-tint/40 rounded-2xl border border-brand-soft/40 p-5">
-                <div className="w-10 h-10 rounded-xl bg-white border border-brand-soft flex items-center justify-center text-brand flex-shrink-0 shadow-sm">
-                  {w.icon}
-                </div>
-                <div>
-                  <h3 className="font-fredoka font-semibold text-base text-ink">{w.who}</h3>
-                  <p className="text-sm font-semibold text-ink-soft mt-0.5 leading-relaxed">{w.desc}</p>
-                </div>
+        <div className="max-w-3xl mx-auto px-6 py-12">
+          <div className="flex items-center gap-2 mb-2">
+            <RefreshCw className="w-5 h-5 text-brand" />
+            <h2 className="font-fredoka font-semibold text-2xl text-ink">Waarom elke 90 dagen verlengen?</h2>
+          </div>
+          <p className="text-sm font-semibold text-ink-soft mb-5 leading-relaxed">
+            De keuze voor 90 dagen is geen factureringstruc — het is de kern van ons model.
+            Een abonnement waar je je voor inschrijft en dan vergeet, is precies wat we niet willen zijn.
+          </p>
+          <div className="space-y-4 mb-6">
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-brand-tint border border-brand-soft flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-brand">1</span>
               </div>
-            ))}
+              <div>
+                <p className="text-sm font-bold text-ink">Het houdt ons verantwoordelijk.</p>
+                <p className="text-sm font-semibold text-ink-soft leading-relaxed">Als we stoppen met leveren, stop jij met betalen. Geen verstopte automatische verlenging die je vergeet op te zeggen.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-brand-tint border border-brand-soft flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-brand">2</span>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-ink">Het houdt jou bewust.</p>
+                <p className="text-sm font-semibold text-ink-soft leading-relaxed">Je kiest actief voor het platform — niet uit gewoonte, maar omdat je kind, je leerlingen of je deelnemers er nog steeds vooruitgang in maken.</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-brand-tint border border-brand-soft rounded-2xl p-5 text-sm font-semibold text-ink-soft leading-relaxed">
+            We sturen je een vriendelijke herinnering voordat je periode eindigt, zodat je rustig kan beslissen.
+            Wil je niet verlengen? Dan stopt de toegang gewoon — geen telefoongesprek met een retentieteam,
+            geen "wachten op een opzegbevestiging". Je gegevens blijven veilig bewaard, mocht je later terugkomen.
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="max-w-2xl mx-auto px-6 py-14 space-y-6">
-        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-6">Veelgestelde vragen</h2>
-        {[
-          {
-            q: 'Wat kost de app?',
-            a: 'Je ontdekt de app 3 weken volledig. Daarna kies je zelf hoeveel je het waard vindt. Er is geen verplichte betaling.',
-          },
-          {
-            q: 'Moet mijn kind een account aanmaken?',
-            a: 'Nee. Kinderen hoeven zelf geen account te hebben. Een leerkracht of ouder maakt een account aan en voegt leerlingen toe.',
-          },
-          {
-            q: 'Wat kost de schoolversie?',
-            a: 'De prijs voor scholen hangt af van het aantal leerlingen en klassen. Neem contact op via info@bijleren.eu voor een offerte.',
-          },
-          {
-            q: 'Werkt de app op een tablet?',
-            a: 'Ja, de app is volledig responsief en werkt op tablets, laptops en desktopcomputers.',
-          },
-        ].map(({ q, a }) => (
-          <div key={q} className="bg-white border border-line rounded-2xl p-5">
-            <h3 className="font-fredoka font-semibold text-base text-ink mb-1.5">{q}</h3>
-            <p className="text-sm font-semibold text-ink-soft leading-relaxed">{a}</p>
-          </div>
-        ))}
+      {/* ── Trust & safety ── */}
+      <section className="max-w-3xl mx-auto px-6 py-10">
+        <div className="flex items-center gap-2 mb-5">
+          <Shield className="w-5 h-5 text-brand" />
+          <h2 className="font-fredoka font-semibold text-xl text-ink">Veilig en eerlijk</h2>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {TRUST.map((t, i) => (
+            <div key={i} className="flex items-start gap-3 bg-white border border-line rounded-xl px-4 py-3">
+              <span className="text-lg leading-none flex-shrink-0 mt-0.5">{t.icon}</span>
+              <span className="text-sm font-semibold text-ink-soft leading-snug">{t.text}</span>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* CTA */}
-      <section className="max-w-2xl mx-auto px-6 pb-16 text-center">
-        <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">Klaar om te beginnen?</h2>
-        <p className="text-ink-soft font-semibold mb-8">Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.</p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/register"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
-          >
-            Registreren <ArrowRight className="w-5 h-5" />
-          </Link>
-          <Link
-            to="/app"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-lg rounded-2xl border border-line shadow-sm transition-all duration-200 hover:-translate-y-0.5"
-          >
-            Probeer eerst
-          </Link>
+      {/* ── Personal note ── */}
+      <section className="max-w-3xl mx-auto px-6 pb-12">
+        <div className="bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
+          <div className="bg-brand-tint border-b border-brand-soft px-6 py-4 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center flex-shrink-0">
+              <Heart className="w-4 h-4 text-white" />
+            </div>
+            <div>
+              <p className="font-fredoka font-semibold text-base text-ink">Een persoonlijke noot</p>
+              <p className="text-xs font-semibold text-ink-soft">— Lucas & het Bijleren-team</p>
+            </div>
+          </div>
+          <div className="px-6 py-6 space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
+            <p>
+              Achter Bijleer zit geen anoniem techbedrijf. Het is gemaakt door een klein Belgisch team —
+              leerkrachten, ontwikkelaars, logopedisten, ouders — dat al jaren dag in dag uit werkt aan
+              oefenmateriaal dat écht het verschil maakt voor kinderen.
+            </p>
+            <p>
+              Elke oefening, elke klank-bewegingskoppeling, elke voortgangsgrafiek heeft tientallen herwerkingen
+              achter de rug. We testen met echte leerlingen, vragen feedback aan leerkrachten en logopedisten,
+              en bouwen verder op wetenschappelijke inzichten over hoe kinderen leren lezen en schrijven.
+              Het is geen project van zes maanden — het is een ambacht waar we al jaren elke dag tijd, energie en zorg in steken.
+            </p>
+            <p>
+              We geloven sterk in open leren. Kennis hoort niet weggesloten achter een dure paywall.
+              Een kind dat thuis geen budget heeft voor extra ondersteuning verdient exact dezelfde kansen
+              als een kind uit een gezin dat het wel ruim heeft. Daarom werkt dit platform op basis van vertrouwen,
+              eerlijkheid en betaalbaarheid — niet op basis van schaarste.
+            </p>
+            <p>
+              Heb je ideeën, materiaal, of een specifieke uitdaging waarvoor je gerichte oefeningen zoekt?
+              Werk gerust met ons mee — leerkrachten, logopedisten, onderzoekers, vzw's, ouders.
+              Laat van je horen via{' '}
+              <a href="mailto:info@bijleren.eu" className="text-brand underline hover:text-brand-dark">info@bijleren.eu</a>.
+              De mooiste verbeteringen komen van mensen die in de praktijk staan.
+            </p>
+            <p className="text-ink font-bold">Dankjewel om er deel van uit te maken.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="bg-white border-t border-line">
+        <div className="max-w-2xl mx-auto px-6 py-12 text-center">
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-2">Klaar om te beginnen?</h2>
+          <p className="text-sm font-semibold text-ink-soft mb-7">
+            Probeer de app uit en kies daarna wat het je waard is. Geen verplichtingen.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to="/register"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+            >
+              Registreren <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link
+              to="/app"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-lg rounded-2xl border border-line shadow-sm transition-all hover:-translate-y-0.5"
+            >
+              Eerst uitproberen
+            </Link>
+          </div>
         </div>
       </section>
 
