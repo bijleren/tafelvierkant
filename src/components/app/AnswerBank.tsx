@@ -23,7 +23,7 @@ function DraggableTile({ tile, selected, onClick }: { tile: Tile; selected: bool
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), opacity: isDragging ? 0 : 1 }}
+      style={{ transform: CSS.Translate.toString(transform), opacity: isDragging ? 0 : 1, touchAction: 'none' }}
       {...listeners}
       {...attributes}
       onClick={onClick}

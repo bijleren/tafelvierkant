@@ -90,6 +90,13 @@ export default function Home() {
     };
   });
 
+  // Auto-select first remaining tile after placing one
+  useEffect(() => {
+    if (game.exerciseType === 'square' && selectedTileId === null && game.bank.length > 0) {
+      setSelectedTileId(game.bank[0].id);
+    }
+  }, [game.bank, game.exerciseType]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ── Stop / session save ───────────────────────────────────────────────────
 
   const handleStop = useCallback(() => {

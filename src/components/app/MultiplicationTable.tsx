@@ -25,7 +25,7 @@ function PlacedTile({
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform) }}
+      style={{ transform: CSS.Translate.toString(transform), touchAction: 'none' }}
       {...(draggable ? { ...listeners, ...attributes } : {})}
       className={`
         flex items-center justify-center w-[34px] h-[34px] rounded-lg select-none shadow-sm

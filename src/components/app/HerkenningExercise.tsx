@@ -127,6 +127,8 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
 
 interface Props { selectedTables: number[] }
 
+const ALL_BUTTONS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
 export default function HerkenningExercise({ selectedTables }: Props) {
   const [question, setQuestion] = useState<Question>(() => generateQuestion(selectedTables));
   const [phase, setPhase] = useState<Phase>('asking');
@@ -146,12 +148,8 @@ export default function HerkenningExercise({ selectedTables }: Props) {
 
   // Start countdown on correct answer
   useEffect(() => {
-    if (phase === 'answered' && isCorrect) {
-      setCountdown(3);
-    }
-    if (phase === 'asking') {
-      setCountdown(null);
-    }
+    if (phase === 'answered' && isCorrect) setCountdown(3);
+    if (phase === 'asking') setCountdown(null);
   }, [phase, isCorrect]);
 
   // Tick countdown
@@ -169,11 +167,8 @@ export default function HerkenningExercise({ selectedTables }: Props) {
     setScore(s => ({ correct: s.correct + (question.validTables.has(t) ? 1 : 0), total: s.total + 1 }));
   }
 
-  // Button grid rows: [2,3,4], [5,6,7], [8,9,10]
-  const TABLE_BUTTONS = [[2, 3, 4], [5, 6, 7], [8, 9, 10]];
-
   function btnCls(t: number): string {
-    let base = 'w-full h-[30px] rounded-md border font-fredoka font-bold text-sm transition-all select-none ';
+    const base = 'flex-1 h-9 rounded-xl border font-fredoka font-bold text-base transition-all select-none ';
     if (phase === 'answered') {
       if (question.validTables.has(t)) return base + 'bg-green-100 border-green-400 text-green-700 shadow-sm';
       if (t === chosen) return base + 'bg-red-100 border-red-400 text-red-700';
@@ -193,71 +188,73 @@ export default function HerkenningExercise({ selectedTables }: Props) {
         )}
       </div>
 
-      {/* ── Compact exercise card ── */}
+      {/* ── Exercise card: 2 rows ── */}
       <div className="bg-white border border-line rounded-2xl shadow-sm px-3 py-2.5 space-y-2">
-        <div className="flex items-center gap-3">
 
-          {/* LEFT: number chips stacked */}
-          <div className="flex flex-col gap-[3px] flex-shrink-0">
+        {/* Row 1: chips + question/feedback */}
+        <div className="flex items-center gap-2.5 min-h-[2.5rem]">
+          {/* Number chips horizontal */}
+          <div className="flex gap-1.5 flex-shrink-0">
             {question.products.map((p, i) => (
               <div
                 key={i}
-                className="w-9 h-[30px] rounded-lg border-2 border-brand-soft bg-brand-tint flex items-center justify-center shadow-sm flex-shrink-0"
+                className="w-10 h-9 rounded-lg border-2 border-brand-soft bg-brand-tint flex items-center justify-center shadow-sm flex-shrink-0"
               >
                 <span className="font-fredoka font-bold text-lg text-ink leading-none">{p}</span>
               </div>
             ))}
           </div>
 
-          {/* MIDDLE: 3×3 table buttons */}
-          <div className="flex-1 flex flex-col gap-[3px]">
-            {TABLE_BUTTONS.map((row, ri) => (
-              <div key={ri} className="flex gap-[3px]">
-                {row.map(t => (
-                  <button key={t} onClick={() => handleTableClick(t)} disabled={phase === 'answered'} className={btnCls(t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-
-          {/* RIGHT: action buttons */}
-          <div className="flex flex-col gap-1.5 flex-shrink-0">
-            {phase === 'answered' && (
-              <button
-                onClick={nextQuestion}
-                className={`flex items-center justify-center gap-1 px-3 py-1.5 text-white font-fredoka font-semibold text-sm rounded-xl transition-all whitespace-nowrap ${
-                  countdown !== null
-                    ? 'bg-ok-line hover:bg-green-700'
-                    : 'bg-brand hover:bg-brand-dark'
-                }`}
-              >
-                {countdown !== null ? (
-                  <><ChevronRight className="w-3 h-3" /> {countdown}</>
-                ) : (
-                  <><ChevronRight className="w-3 h-3" /> Volgende</>
-                )}
-              </button>
+          {/* Instruction / feedback */}
+          <div className="flex-1 min-w-0">
+            {phase === 'asking' ? (
+              <p className="text-sm font-semibold text-ink-soft leading-snug">
+                Bij welke tafel pas{question.products.length > 1 ? 'sen' : 't'} dit?
+              </p>
+            ) : (
+              <p className={`text-sm font-bold leading-snug ${isCorrect ? 'text-ok-line' : 'text-wrong-line'}`}>
+                {isCorrect
+                  ? `Tafel ${chosen}.${validList.length > 1 ? ` Ook: ${validList.filter(v => v !== chosen).join(', ')}.` : ''}`
+                  : `Nee. Juist${validList.length > 1 ? 'e tafels' : 'e tafel'}: ${validList.join(', ')}.`
+                }
+              </p>
             )}
-            <button
-              onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
-              className="flex items-center justify-center gap-1 px-3 py-1.5 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
-            >
-              <RefreshCw className="w-3 h-3" /> Nieuw
-            </button>
           </div>
         </div>
 
-        {/* Feedback row — full width, answered phase */}
-        {phase === 'answered' && (
-          <div className={`text-xs font-bold leading-snug px-1 ${isCorrect ? 'text-ok-line' : 'text-wrong-line'}`}>
-            {isCorrect
-              ? `Correct! Tafel ${chosen}.${validList.length > 1 ? ` Ook: ${validList.filter(v => v !== chosen).join(', ')}.` : ''}`
-              : `Nee. Juiste tafel${validList.length > 1 ? 's' : ''}: ${validList.join(', ')}.`
-            }
-          </div>
-        )}
+        {/* Row 2: all 9 answer buttons + Nieuw/Volgende */}
+        <div className="flex items-center gap-1.5">
+          {ALL_BUTTONS.map(t => (
+            <button
+              key={t}
+              onClick={() => handleTableClick(t)}
+              disabled={phase === 'answered'}
+              className={btnCls(t)}
+            >
+              {t}
+            </button>
+          ))}
+
+          {/* Nieuw / Volgende */}
+          {phase === 'answered' ? (
+            <button
+              onClick={nextQuestion}
+              className={`flex-shrink-0 flex items-center justify-center gap-1 px-3 h-9 text-white font-fredoka font-semibold text-sm rounded-xl transition-all whitespace-nowrap ${
+                countdown !== null ? 'bg-ok-line hover:bg-green-700' : 'bg-brand hover:bg-brand-dark'
+              }`}
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+              {countdown !== null ? countdown : 'Volgende'}
+            </button>
+          ) : (
+            <button
+              onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
+              className="flex-shrink-0 flex items-center justify-center gap-1 px-3 h-9 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
+            >
+              <RefreshCw className="w-3 h-3" /> Nieuw
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ── Multiplication table ── */}
