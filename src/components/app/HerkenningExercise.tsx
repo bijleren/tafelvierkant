@@ -74,30 +74,23 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
     const product = row * col;
     const isProductCell = productSet.has(product);
 
-    if (phase !== 'answered') {
-      return isDiag ? '#f3e9d6' : '#ffffff';
-    }
+    if (phase !== 'answered') return isDiag ? '#f3e9d6' : '#ffffff';
 
     const isValidCol = validTables.has(col);
     const isChosenWrongCol = chosen !== null && !validTables.has(chosen) && col === chosen;
 
     if (isValidCol) {
-      if (isProductCell) return '#d6f0d6'; // bright green: product confirmed in this table
-      return isDiag ? '#f3e9d6' : '#edf7ed'; // light green tint for valid column
+      if (isProductCell) return '#d6f0d6';
+      return isDiag ? '#f3e9d6' : '#edf7ed';
     }
-    if (isChosenWrongCol) {
-      return isDiag ? '#f3e9d6' : '#fee2e2'; // light red for wrong column
-    }
-    // Dim everything else
+    if (isChosenWrongCol) return isDiag ? '#f3e9d6' : '#fee2e2';
     return isDiag ? '#d8cbb0' : '#ece7dd';
   }
 
   function cellTextColor(row: number, col: number): string {
     if (phase !== 'answered') return '#4a3f2e';
-    const isValidCol = validTables.has(col);
-    const isChosenWrongCol = chosen !== null && !validTables.has(chosen) && col === chosen;
-    if (isValidCol) return '#2e5c2e';
-    if (isChosenWrongCol) return '#991b1b';
+    if (validTables.has(col)) return '#2e5c2e';
+    if (chosen !== null && !validTables.has(chosen) && col === chosen) return '#991b1b';
     return '#9a8c70';
   }
 
@@ -167,132 +160,107 @@ export default function HerkenningExercise({ selectedTables }: Props) {
     if (phase !== 'asking') return;
     setChosen(t);
     setPhase('answered');
-    const isCorrect = question.validTables.has(t);
-    setScore(s => ({ correct: s.correct + (isCorrect ? 1 : 0), total: s.total + 1 }));
+    setScore(s => ({ correct: s.correct + (question.validTables.has(t) ? 1 : 0), total: s.total + 1 }));
   }
 
   const isCorrect = chosen !== null && question.validTables.has(chosen);
   const validList = [...question.validTables].sort((a, b) => a - b);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
+
       {/* Score */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">
-          Herkenning
-        </p>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Herkenning</p>
         {score.total > 0 && (
-          <p className="text-xs font-semibold text-ink-soft">
-            {score.correct}/{score.total} goed
-          </p>
+          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} goed</p>
         )}
       </div>
 
-      {/* Question card */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-5 space-y-5">
+      {/* Compact card */}
+      <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3 space-y-3">
 
-        {/* Numbers to recognise */}
-        <div className="text-center">
-          <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">
-            In welke tafel(s) passen al deze getallen?
-          </p>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
-            {question.products.map((p, i) => (
-              <div
-                key={i}
-                className="w-16 h-16 rounded-2xl border-2 border-brand-soft bg-brand-tint flex items-center justify-center shadow-sm"
-              >
-                <span className="font-fredoka font-bold text-3xl text-ink">{p}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Table buttons */}
-        <div>
-          <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2 text-center">
-            Klik de tafel
-          </p>
-          <div className="grid grid-cols-9 gap-1.5">
-            {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(t => {
-              let cls = 'w-full aspect-square rounded-xl border font-fredoka font-bold text-base transition-all ';
-              if (phase === 'answered') {
-                if (question.validTables.has(t)) {
-                  cls += 'bg-green-100 border-green-400 text-green-700 shadow-sm';
-                } else if (t === chosen) {
-                  cls += 'bg-red-100 border-red-400 text-red-700';
-                } else {
-                  cls += 'bg-white border-line text-ink-soft opacity-40';
-                }
-              } else {
-                cls += 'bg-white border-line text-ink hover:border-brand hover:bg-brand-tint active:scale-95 cursor-pointer';
-              }
-              return (
-                <button
-                  key={t}
-                  onClick={() => handleTableClick(t)}
-                  disabled={phase === 'answered'}
-                  className={cls}
-                >
-                  {t}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Feedback */}
-        {phase === 'answered' && (
-          <div className={`rounded-xl px-4 py-3 border flex items-start gap-3 ${
-            isCorrect
-              ? 'bg-ok-bg border-ok-line'
-              : 'bg-wrong-bg border-wrong-line'
-          }`}>
-            {isCorrect
-              ? <CheckCircle2 className="w-5 h-5 text-ok-line flex-shrink-0 mt-0.5" />
-              : <XCircle className="w-5 h-5 text-wrong-line flex-shrink-0 mt-0.5" />
-            }
-            <div className="text-sm font-semibold leading-relaxed">
-              {isCorrect ? (
-                <span className="text-ok-line">
-                  Correct! Tafel {chosen} bevat {question.products.join(', ')}.
-                  {validList.length > 1 && ` Ook goed: tafel${validList.filter(v => v !== chosen).map(v => ' ' + v).join(',')}.`}
-                </span>
-              ) : (
-                <span className="text-wrong-line">
-                  Tafel {chosen} bevat niet al deze getallen.{' '}
-                  Juiste tafels: {validList.join(', ')}.
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex gap-2 pt-1">
-          {phase === 'answered' && (
-            <button
-              onClick={nextQuestion}
-              className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-xl transition-colors"
+        {/* Numbers row */}
+        <div className="flex items-center justify-center gap-3 flex-wrap">
+          {question.products.map((p, i) => (
+            <div
+              key={i}
+              className="w-12 h-12 rounded-xl border-2 border-brand-soft bg-brand-tint flex items-center justify-center shadow-sm"
             >
-              Volgende vraag <ChevronRight className="w-4 h-4" />
-            </button>
+              <span className="font-fredoka font-bold text-2xl text-ink">{p}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Instruction OR inline feedback — same slot */}
+        <div className="min-h-[20px] flex items-center justify-center">
+          {phase === 'asking' ? (
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center">
+              In welke tafel(s) passen al deze getallen?
+            </p>
+          ) : (
+            <div className={`flex items-center gap-1.5 text-sm font-bold ${isCorrect ? 'text-ok-line' : 'text-wrong-line'}`}>
+              {isCorrect
+                ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                : <XCircle className="w-4 h-4 flex-shrink-0" />
+              }
+              <span>
+                {isCorrect
+                  ? `Correct! Tafel ${chosen}.${validList.length > 1 ? ` Ook: ${validList.filter(v => v !== chosen).join(', ')}.` : ''}`
+                  : `Nee. Juiste tafel${validList.length > 1 ? 's' : ''}: ${validList.join(', ')}.`
+                }
+              </span>
+            </div>
           )}
-          <button
-            onClick={() => {
-              setScore({ correct: 0, total: 0 });
-              nextQuestion();
-            }}
-            title="Opnieuw beginnen"
-            className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
-            {phase === 'asking' && <span>Nieuw</span>}
-          </button>
+        </div>
+
+        {/* Table buttons 2–10 */}
+        <div className="grid grid-cols-9 gap-1.5">
+          {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(t => {
+            let cls = 'w-full aspect-square rounded-xl border font-fredoka font-bold text-base transition-all ';
+            if (phase === 'answered') {
+              if (question.validTables.has(t)) cls += 'bg-green-100 border-green-400 text-green-700 shadow-sm';
+              else if (t === chosen) cls += 'bg-red-100 border-red-400 text-red-700';
+              else cls += 'bg-white border-line text-ink-soft opacity-40';
+            } else {
+              cls += 'bg-white border-line text-ink hover:border-brand hover:bg-brand-tint active:scale-95 cursor-pointer';
+            }
+            return (
+              <button
+                key={t}
+                onClick={() => handleTableClick(t)}
+                disabled={phase === 'answered'}
+                className={cls}
+              >
+                {t}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Table with feedback */}
+      {/* Action row: Nieuw left, Volgende right */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
+          className="flex items-center gap-1.5 px-3 py-2 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Nieuw
+        </button>
+
+        {phase === 'answered' && (
+          <button
+            onClick={nextQuestion}
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
+          >
+            Volgende oefening
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Multiplication table */}
       <RecognitionTable
         phase={phase}
         chosen={chosen}
