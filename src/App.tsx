@@ -4,6 +4,7 @@ import { StudentProvider, useStudent } from './contexts/StudentContext';
 import { LicenseProvider } from './contexts/LicenseContext';
 import TopNav from './components/app/TopNav';
 import CookieBanner from './components/app/CookieBanner';
+import FullscreenButton from './components/app/FullscreenButton';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
 import History from './pages/History';
@@ -95,6 +96,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <CookieBanner />
+            <FullscreenButton />
           </LicenseProvider>
         </StudentProvider>
       </AuthProvider>
