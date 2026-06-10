@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect, useRef, FormEvent } from 'react';
 import { RefreshCw, ChevronRight, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
-import NumPad from './NumPad';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -19,8 +18,8 @@ interface FractionQuestion {
 function generateQuestion(): FractionQuestion {
   for (let attempt = 0; attempt < 100; attempt++) {
     const k = 2 + Math.floor(Math.random() * 8);
-    let n = 1 + Math.floor(Math.random() * 9);
-    let m = 2 + Math.floor(Math.random() * 9);
+    const n = 1 + Math.floor(Math.random() * 9);
+    const m = 2 + Math.floor(Math.random() * 9);
     if (n >= m) continue;
     if (gcd(n, m) !== 1) continue;
     const num = n * k;
@@ -41,31 +40,60 @@ function validFactors(num: number, den: number): Set<number> {
 
 // ─── Fraction display ─────────────────────────────────────────────────────────
 
-function FractionDisplay({ num, den, dim = false }: { num: number; den: number; dim?: boolean }) {
+function Fraction({ num, den, dim = false }: { num: number; den: number; dim?: boolean }) {
   return (
-    <div className={`inline-flex flex-col items-center gap-0.5 transition-opacity ${dim ? 'opacity-40' : ''}`}>
-      <span className="font-fredoka font-bold text-4xl text-ink leading-none">{num}</span>
-      <div className="w-9 h-[3px] bg-ink rounded-full" />
-      <span className="font-fredoka font-bold text-4xl text-ink leading-none">{den}</span>
+    <div className={`inline-flex flex-col items-center gap-[3px] transition-opacity flex-shrink-0 ${dim ? 'opacity-35' : ''}`}>
+      <span className="font-fredoka font-bold text-3xl text-ink leading-none">{num}</span>
+      <div className="w-8 h-[3px] bg-ink rounded-full" />
+      <span className="font-fredoka font-bold text-3xl text-ink leading-none">{den}</span>
     </div>
   );
 }
 
-// ─── Fraction input display ───────────────────────────────────────────────────
+// ─── Input box ────────────────────────────────────────────────────────────────
 
-function FractionInputBox({
-  value, active, onClick,
-}: { value: string; active: boolean; onClick: () => void }) {
+function InputBox({ value, active, onClick }: { value: string; active: boolean; onClick: () => void }) {
   return (
     <div
       onClick={onClick}
-      className={`w-12 h-12 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-all font-fredoka font-bold text-2xl
-        ${active
-          ? 'border-brand bg-brand-tint ring-2 ring-brand-soft text-ink'
-          : 'border-line bg-white text-ink-soft hover:border-brand-soft'
-        }`}
+      className={`w-10 h-10 rounded-lg border-2 flex items-center justify-center cursor-pointer select-none transition-all font-fredoka font-bold text-xl leading-none flex-shrink-0
+        ${active ? 'border-brand bg-brand-tint ring-2 ring-brand/30 text-ink' : 'border-line bg-white text-ink-soft hover:border-brand-soft'}`}
     >
-      {value || <span className="text-ink-soft/40 text-xl">?</span>}
+      {value || <span className="text-ink-soft/40 text-base">?</span>}
+    </div>
+  );
+}
+
+// ─── Compact numpad (2 rows of 5 + backspace) ─────────────────────────────────
+
+function CompactNumPad({ value, onChange, maxLength = 2 }: {
+  value: string;
+  onChange: (v: string) => void;
+  maxLength?: number;
+}) {
+  function press(d: string) {
+    if (value.length < maxLength) onChange(value + d);
+  }
+  const btnCls = 'flex-1 h-[30px] rounded-md border border-line bg-white font-fredoka font-semibold text-sm text-ink hover:bg-brand-tint hover:border-brand active:scale-95 transition-all select-none';
+  return (
+    <div className="flex-1 flex flex-col gap-[3px] min-w-0">
+      <div className="flex gap-[3px]">
+        {['0','1','2','3','4'].map(d => (
+          <button key={d} type="button" onClick={() => press(d)} className={btnCls}>{d}</button>
+        ))}
+      </div>
+      <div className="flex gap-[3px]">
+        {['5','6','7','8','9'].map(d => (
+          <button key={d} type="button" onClick={() => press(d)} className={btnCls}>{d}</button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => onChange(value.slice(0, -1))}
+        className="h-[18px] rounded-md border border-line bg-white text-[11px] text-ink-soft hover:bg-red-50 hover:border-red-300 hover:text-red-500 active:scale-95 transition-all select-none"
+      >
+        ⌫
+      </button>
     </div>
   );
 }
@@ -85,8 +113,7 @@ interface FractionTableProps {
 
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-const TABLE_PX = 418; // 11 cols × 38 px
+const TABLE_PX = 418;
 
 function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onColClick }: FractionTableProps) {
   const hCol = phase !== 'pickFactor' ? chosenFactor : null;
@@ -104,70 +131,62 @@ function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onC
     return () => obs.disconnect();
   }, []);
 
-  function colHeaderBg(col: number): string {
+  function colHeaderBg(col: number) {
     if (hCol === col) return '#16a34a';
     if (factorError.has(col)) return '#dc2626';
     return '#946B29';
   }
-
-  function rowHeaderBg(row: number): string {
+  function rowHeaderBg(row: number) {
     if (hCol !== null && (row === resultN || row === resultD)) return '#16a34a';
     return '#946B29';
   }
-
-  function cellBg(row: number, col: number): string {
-    const isDiag = row === col;
+  function cellBg(row: number, col: number) {
+    const d = row === col;
     if (hCol !== null && col === hCol) {
       if (row === resultN || row === resultD) return '#d6f0d6';
-      return isDiag ? '#c8e6c9' : '#e8f5e9';
+      return d ? '#c8e6c9' : '#e8f5e9';
     }
-    return isDiag ? '#f3e9d6' : '#ffffff';
+    return d ? '#f3e9d6' : '#ffffff';
   }
-
-  function cellTextColor(row: number, col: number): string {
+  function cellColor(row: number, col: number) {
     if (hCol !== null && col === hCol) {
       if (row === resultN || row === resultD) return '#166534';
       return '#2e7d32';
     }
     return '#4a3f2e';
   }
-
-  function cellWeight(row: number, col: number): string {
-    if (hCol !== null && col === hCol && (row === resultN || row === resultD)) return 'font-bold';
-    return 'font-semibold';
+  function cellBold(row: number, col: number) {
+    return hCol !== null && col === hCol && (row === resultN || row === resultD) ? 'font-bold' : 'font-semibold';
   }
 
   return (
     <div ref={containerRef} className="w-full flex justify-center">
       <div style={{ zoom: zoom as number }}>
-      <table className="border-collapse shadow-sm rounded-2xl overflow-hidden" style={{ width: TABLE_PX }}>
-        <tbody>
-          <tr>
-            <td style={{ backgroundColor: '#946B29' }}
-              className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">×</td>
-            {COLS.map(j => (
-              <td key={j}
-                style={{ backgroundColor: colHeaderBg(j), transition: 'background-color 0.25s' }}
-                onClick={() => isPickable && onColClick?.(j)}
-                className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none ${isPickable ? 'cursor-pointer hover:opacity-75 transition-opacity' : 'cursor-default'}`}
-                title={isPickable ? `Tafel van ${j}` : undefined}
-              >{j}</td>
-            ))}
-          </tr>
-          {ROWS.map(i => (
-            <tr key={i}>
-              <td style={{ backgroundColor: rowHeaderBg(i), transition: 'background-color 0.25s' }}
-                className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">{i}</td>
+        <table className="border-collapse shadow-sm rounded-2xl overflow-hidden" style={{ width: TABLE_PX }}>
+          <tbody>
+            <tr>
+              <td style={{ backgroundColor: '#946B29' }} className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">×</td>
               {COLS.map(j => (
                 <td key={j}
-                  style={{ backgroundColor: cellBg(i, j), color: cellTextColor(i, j), transition: 'background-color 0.25s' }}
-                  className={`w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka text-sm leading-none ${cellWeight(i, j)}`}
-                >{i * j}</td>
+                  style={{ backgroundColor: colHeaderBg(j), transition: 'background-color 0.25s' }}
+                  onClick={() => isPickable && onColClick?.(j)}
+                  className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none ${isPickable ? 'cursor-pointer hover:opacity-75 transition-opacity' : ''}`}
+                >{j}</td>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+            {ROWS.map(i => (
+              <tr key={i}>
+                <td style={{ backgroundColor: rowHeaderBg(i), transition: 'background-color 0.25s' }} className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">{i}</td>
+                {COLS.map(j => (
+                  <td key={j}
+                    style={{ backgroundColor: cellBg(i, j), color: cellColor(i, j), transition: 'background-color 0.25s' }}
+                    className={`w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka text-sm leading-none ${cellBold(i, j)}`}
+                  >{i * j}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -215,16 +234,14 @@ export default function BreukenExercise() {
   function handleNumPadChange(v: string) {
     if (activeField === 'num') {
       setInputN(v);
-      // Auto-advance to denominator after entering a non-"1" single digit
       if (v.length === 1 && v !== '1') setActiveField('den');
-      // Also advance after 2 digits (covers "10")
       if (v.length === 2) setActiveField('den');
     } else {
       setInputD(v);
     }
   }
 
-  function handleFractionSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (resultN === null || resultD === null) return;
     const correct = parseInt(inputN) === resultN && parseInt(inputD) === resultD;
@@ -237,10 +254,12 @@ export default function BreukenExercise() {
   const isEnter = phase === 'enterFraction';
   const isDone = phase === 'done';
 
+  const numpadValue = activeField === 'num' ? inputN : inputD;
+
   return (
     <div className="space-y-2">
 
-      {/* Score bar */}
+      {/* Score header */}
       <div className="flex items-center justify-between px-1">
         <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuken vereenvoudigen</p>
         {score.total > 0 && (
@@ -248,111 +267,91 @@ export default function BreukenExercise() {
         )}
       </div>
 
-      {/* Card: fraction row + inline Controleer / feedback */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
-        <form onSubmit={handleFractionSubmit}>
-          <div className="flex items-center gap-3">
+      {/* ── Compact exercise card ── */}
+      <form onSubmit={handleSubmit}>
+        <div className="bg-white border border-line rounded-2xl shadow-sm px-3 py-2.5 flex items-center gap-3">
 
-            {/* Original fraction */}
-            <div className="flex-shrink-0">
-              <FractionDisplay num={question.num} den={question.den} dim={isDone} />
-            </div>
+          {/* LEFT: fraction area */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Fraction num={question.num} den={question.den} dim={isDone} />
 
-            {/* Division arrow + input boxes or result */}
             {(isEnter || isDone) && chosenFactor !== null && resultN !== null && resultD !== null && (
               <>
-                <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
+                {/* ÷k arrow */}
+                <div className="flex flex-col items-center flex-shrink-0" style={{ gap: 1 }}>
                   <span className="text-[9px] font-bold text-brand leading-none">÷{chosenFactor}</span>
-                  <ArrowRight className="w-4 h-4 text-brand" />
+                  <ArrowRight className="w-3.5 h-3.5 text-brand" />
                   <span className="text-[9px] font-bold text-brand leading-none">÷{chosenFactor}</span>
                 </div>
 
+                {/* Input boxes or result */}
                 {isEnter && (
-                  <div className="inline-flex flex-col items-center gap-1 flex-shrink-0">
-                    <FractionInputBox
-                      value={inputN}
-                      active={activeField === 'num'}
-                      onClick={() => setActiveField('num')}
-                    />
-                    <div className="w-12 h-[3px] bg-ink rounded-full" />
-                    <FractionInputBox
-                      value={inputD}
-                      active={activeField === 'den'}
-                      onClick={() => setActiveField('den')}
-                    />
+                  <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                    <InputBox value={inputN} active={activeField === 'num'} onClick={() => setActiveField('num')} />
+                    <div className="w-10 h-[3px] bg-ink rounded-full" />
+                    <InputBox value={inputD} active={activeField === 'den'} onClick={() => setActiveField('den')} />
                   </div>
                 )}
-
-                {isDone && <FractionDisplay num={resultN} den={resultD} />}
+                {isDone && <Fraction num={resultN} den={resultD} />}
               </>
             )}
+          </div>
 
-            <div className="flex-1" />
+          {/* MIDDLE: numpad (enterFraction) | instruction (pickFactor) | feedback (done) */}
+          {isEnter && (
+            <CompactNumPad value={numpadValue} onChange={handleNumPadChange} maxLength={2} />
+          )}
 
-            {/* Controleer (enterFraction) or feedback (done) */}
+          {isPick && (
+            <p className="flex-1 text-[11px] font-bold text-brand text-center leading-tight px-1">
+              {factorError.size > 0
+                ? <><span className="text-wrong-line">Tafel {[...factorError].join(', ')} werkt niet.</span> Klik een ander kolomnummer.</>
+                : 'Klik een kolomnummer boven de tabel.'
+              }
+            </p>
+          )}
+
+          {isDone && (
+            <div className={`flex-1 flex items-center gap-1.5 text-sm font-bold ${!fractionError ? 'text-ok-line' : 'text-wrong-line'}`}>
+              {!fractionError
+                ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Correct!</>
+                : <><XCircle className="w-4 h-4 flex-shrink-0" /> Was {resultN}/{resultD}</>
+              }
+            </div>
+          )}
+
+          {/* RIGHT: action buttons column */}
+          <div className="flex flex-col gap-1.5 flex-shrink-0">
             {isEnter && (
               <button
                 type="submit"
                 disabled={!inputN || !inputD}
-                className="flex-shrink-0 px-4 py-2.5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
+                className="px-3 py-1.5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-sm rounded-xl transition-colors whitespace-nowrap"
               >
                 Controleer
               </button>
             )}
-
             {isDone && (
-              <div className={`flex-shrink-0 flex items-center gap-1.5 text-sm font-bold ${!fractionError ? 'text-ok-line' : 'text-wrong-line'}`}>
-                {!fractionError
-                  ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                  : <XCircle className="w-4 h-4 flex-shrink-0" />
-                }
-                <span>{!fractionError ? 'Correct!' : `= ${resultN}/${resultD}`}</span>
-              </div>
+              <button
+                type="button"
+                onClick={nextQuestion}
+                className="flex items-center gap-1 px-3 py-1.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors whitespace-nowrap"
+              >
+                Volgende <ChevronRight className="w-3 h-3" />
+              </button>
             )}
+            <button
+              type="button"
+              onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
+              className="flex items-center justify-center gap-1 px-3 py-1.5 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
+            >
+              <RefreshCw className="w-3 h-3" /> Nieuw
+            </button>
           </div>
-        </form>
+        </div>
+      </form>
 
-        {/* Factor error */}
-        {factorError.size > 0 && isPick && (
-          <p className="mt-2 text-xs font-semibold text-wrong-line text-center">
-            Tafel {[...factorError].join(', ')} {factorError.size === 1 ? 'is' : 'zijn'} geen gemeenschappelijke deler.
-          </p>
-        )}
-      </div>
-
-      {/* NumPad — only during enterFraction */}
-      {isEnter && (
-        <NumPad
-          value={activeField === 'num' ? inputN : inputD}
-          onChange={handleNumPadChange}
-          maxLength={2}
-        />
-      )}
-
-      {/* Action row: Nieuw left, Volgende right */}
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Nieuw
-        </button>
-
-        {isDone && (
-          <button
-            type="button"
-            onClick={nextQuestion}
-            className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
-          >
-            Volgende breuk
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
-      {/* Table */}
+      {/* ── Table ── */}
       <FractionTable
         phase={phase}
         chosenFactor={chosenFactor}
@@ -361,20 +360,6 @@ export default function BreukenExercise() {
         factorError={factorError}
         onColClick={handleColClick}
       />
-
-      {/* Context instruction */}
-      <div className={`rounded-xl px-4 py-2.5 border text-center text-xs font-bold transition-colors ${
-        isPick
-          ? 'bg-brand-tint border-brand-soft text-brand'
-          : isEnter
-          ? 'bg-green-50 border-green-200 text-green-700'
-          : 'bg-white border-line text-ink-soft'
-      }`}>
-        {isPick && 'Klik een kolomnummer boven de tabel om die tafel te gebruiken voor vereenvoudiging.'}
-        {isEnter && chosenFactor !== null && resultN !== null && resultD !== null &&
-          `Kolom ${chosenFactor} is groen. De rijen ${resultN} en ${resultD} (links) geven de vereenvoudigde breuk.`}
-        {isDone && 'Klik "Volgende breuk" voor een nieuwe oefening.'}
-      </div>
     </div>
   );
 }
