@@ -62,11 +62,7 @@ const TIERS = [
 // ─── Features ────────────────────────────────────────────────────────────────
 
 const FEATURES = [
-  'Fonetiek en woordenschat — klankgekoppelde oefeningen, lichaamsbewegingen, en de unieke aanpak die ook werkt bij dyslexie',
-  'Onbeperkte oefeningen in 6 taaldomeinen, aangepast aan het tempo van elk kind',
-  'Voortgangsrapportages per kind, met inzicht voor ouders en leerkrachten',
-  'Eigen woordenlijsten aanmaken, delen en koppelen aan oefeningen',
-  'Leerkracht- en coachingstools — ook bruikbaar voor logopedisten en bijlesgevers',
+  'Toegang tot alle bijleer-apps voor ouders',
   'Altijd de laatste versie en de nieuwe tools — elke uitbreiding die we toevoegen, krijg je automatisch',
 ];
 
