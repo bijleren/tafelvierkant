@@ -1,18 +1,23 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, X, UserPlus, LogIn, ClipboardList } from 'lucide-react';
+import {
+  Lock, X, UserPlus, LogIn, ClipboardList,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check,
+} from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 
-const OPTIONS: { value: ExerciseType; label: string; desc: string; locked?: true }[] = [
-  { value: 'square',     label: 'Tafelvierkant', desc: 'Sleep de tegels' },
-  { value: 'quiz',       label: 'Quiz',           desc: 'Tik het juiste vakje' },
-  { value: 'view',       label: 'Ingevuld',       desc: 'Bekijk de tabel' },
-  { value: 'tafeltest',  label: 'Tafeltest',      desc: 'Typ het antwoord', locked: true },
-  { value: 'herkenning', label: 'Herkenning',     desc: 'Welke tafel hoort dit?' },
-  { value: 'breuken',    label: 'Breuken',        desc: 'Vereenvoudig de breuk' },
-];
+const OPTIONS = [
+  { value: 'square'    as ExerciseType, label: 'Tafelvierkant',    desc: 'Sleep de tegels op de juiste plek',      icon: LayoutGrid },
+  { value: 'quiz'      as ExerciseType, label: 'Quiz',             desc: 'Tik het juiste vakje aan',               icon: HelpCircle },
+  { value: 'view'      as ExerciseType, label: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant',         icon: Eye },
+  { value: 'tafeltest' as ExerciseType, label: 'Tafeltest',        desc: 'Typ het antwoord zo snel mogelijk',      icon: ClipboardList, locked: true },
+  { value: 'herkenning'as ExerciseType, label: 'Herkenning',       desc: 'Welke tafel hoort dit getal bij?',       icon: Search },
+  { value: 'breuken'   as ExerciseType, label: 'Breuken',          desc: 'Vereenvoudig breuken met de tabel',      icon: Divide },
+] as const;
+
+// ─── Guest modal ──────────────────────────────────────────────────────────────
 
 function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
   return (
@@ -67,54 +72,125 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export default function ExerciseSelector({ value, onChange }: { value: ExerciseType; onChange: (v: ExerciseType) => void }) {
+// ─── Component ────────────────────────────────────────────────────────────────
+
+interface Props {
+  mode: 'pick' | 'dropdown';
+  value: ExerciseType;
+  onChange: (v: ExerciseType) => void;
+}
+
+export default function ExerciseSelector({ mode, value, onChange }: Props) {
   const { user } = useAuth();
   const { activeStudent } = useStudent();
   const [showGuestModal, setShowGuestModal] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const canTafeltest = !!(user && activeStudent);
 
-  return (
-    <>
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-        {OPTIONS.map(opt => {
-          const locked = opt.locked && !canTafeltest;
-          const active = value === opt.value;
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    if (dropdownOpen) document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [dropdownOpen]);
 
-          if (locked) {
+  function handleSelect(opt: typeof OPTIONS[number]) {
+    if (opt.locked && !canTafeltest) { setShowGuestModal(true); return; }
+    onChange(opt.value);
+    setDropdownOpen(false);
+  }
+
+  // ── Pick mode: big cards ──────────────────────────────────────────────────
+
+  if (mode === 'pick') {
+    return (
+      <>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {OPTIONS.map(opt => {
+            const locked = opt.locked && !canTafeltest;
+            const Icon = opt.icon;
             return (
               <button
                 key={opt.value}
-                onClick={() => setShowGuestModal(true)}
-                className="py-3 px-2 rounded-xl border border-line text-center transition-all bg-white hover:border-brand-soft hover:bg-brand-tint/50 relative"
-                title="Account vereist voor de Tafeltest"
+                onClick={() => locked ? setShowGuestModal(true) : onChange(opt.value)}
+                className="relative flex flex-col items-start gap-3 p-4 bg-white border border-line rounded-2xl shadow-sm hover:border-brand-soft hover:bg-brand-tint/30 hover:shadow-md transition-all text-left group"
               >
-                <div className="font-fredoka font-semibold text-[13px] leading-tight text-ink-soft flex items-center justify-center gap-1">
-                  {opt.label}
-                  <Lock className="w-3 h-3 text-ink-soft/60" />
+                {locked && (
+                  <Lock className="absolute top-3 right-3 w-3.5 h-3.5 text-ink-soft/40" />
+                )}
+                <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
+                  <Icon className="w-5 h-5" />
                 </div>
-                <div className="text-[10px] font-semibold mt-0.5 text-ink-soft/60">{opt.desc}</div>
+                <div>
+                  <p className="font-fredoka font-semibold text-base text-ink leading-tight">{opt.label}</p>
+                  <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
+                </div>
               </button>
             );
-          }
+          })}
+        </div>
+        {showGuestModal && <TafeltestGuestModal onClose={() => setShowGuestModal(false)} />}
+      </>
+    );
+  }
 
-          return (
-            <button
-              key={opt.value}
-              onClick={() => onChange(opt.value)}
-              className={`py-3 px-2 rounded-xl border text-center transition-all ${
-                active
-                  ? 'bg-brand-dark border-brand-dark text-white shadow-sm'
-                  : 'bg-white border-line text-ink hover:border-brand-soft hover:bg-brand-tint/50'
-              }`}
-            >
-              <div className="font-fredoka font-semibold text-[13px] leading-tight">{opt.label}</div>
-              <div className={`text-[10px] font-semibold mt-0.5 ${active ? 'text-white/80' : 'text-ink-soft'}`}>{opt.desc}</div>
-            </button>
-          );
-        })}
+  // ── Dropdown mode: compact selector ──────────────────────────────────────
+
+  const selectedOpt = OPTIONS.find(o => o.value === value);
+  const SelectedIcon = selectedOpt?.icon ?? LayoutGrid;
+
+  return (
+    <>
+      <div className="relative" ref={dropdownRef}>
+        <button
+          onClick={() => setDropdownOpen(v => !v)}
+          className="w-full flex items-center gap-3 px-4 py-3 bg-white border border-line rounded-xl hover:border-brand-soft transition-colors text-left"
+        >
+          <div className="w-7 h-7 rounded-lg bg-brand-tint border border-brand-soft flex items-center justify-center text-brand flex-shrink-0">
+            <SelectedIcon className="w-3.5 h-3.5" />
+          </div>
+          <span className="flex-1 font-fredoka font-semibold text-ink">{selectedOpt?.label}</span>
+          <ChevronDown className={`w-4 h-4 text-ink-soft flex-shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+        </button>
+
+        {dropdownOpen && (
+          <div className="absolute left-0 top-[calc(100%+6px)] w-full bg-white border border-line rounded-xl shadow-xl z-20 overflow-hidden">
+            {OPTIONS.map(opt => {
+              const locked = opt.locked && !canTafeltest;
+              const Icon = opt.icon;
+              const isSelected = value === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  onClick={() => handleSelect(opt)}
+                  className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors border-b border-line/50 last:border-0 ${
+                    isSelected ? 'bg-brand-tint' : 'hover:bg-brand-tint/40'
+                  }`}
+                >
+                  <div className={`w-7 h-7 rounded-lg border flex items-center justify-center flex-shrink-0 ${
+                    isSelected ? 'bg-brand border-brand text-white' : 'bg-brand-tint border-brand-soft text-brand'
+                  }`}>
+                    <Icon className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className={`font-fredoka font-semibold text-sm leading-tight ${isSelected ? 'text-brand' : 'text-ink'}`}>
+                      {opt.label}
+                    </p>
+                    <p className="text-[11px] font-semibold text-ink-soft">{opt.desc}</p>
+                  </div>
+                  {locked && <Lock className="w-3.5 h-3.5 text-ink-soft/40 flex-shrink-0" />}
+                  {isSelected && !locked && <Check className="w-3.5 h-3.5 text-brand flex-shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
-
       {showGuestModal && <TafeltestGuestModal onClose={() => setShowGuestModal(false)} />}
     </>
   );

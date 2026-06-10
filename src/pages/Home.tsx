@@ -1,10 +1,9 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { Square } from 'lucide-react';
+import { Square, StopCircle, ChevronLeft, Play } from 'lucide-react';
 
-import TableSelector from '../components/app/TableSelector';
-import Settings from '../components/app/Settings';
 import ExerciseSelector from '../components/app/ExerciseSelector';
+import Settings from '../components/app/Settings';
 import ModeSelector from '../components/app/ModeSelector';
 import QuizBar from '../components/app/QuizBar';
 import AnswerBank, { TileVisual } from '../components/app/AnswerBank';
@@ -24,6 +23,20 @@ import { useConfetti } from '../hooks/useConfetti';
 import { saveExerciseTablesquareSession, saveTafeltestSession, type SessionSnapshot } from '../hooks/useSessionSave';
 import { useTafeltest } from '../hooks/useTafeltest';
 import { useStudent } from '../contexts/StudentContext';
+import type { ExerciseType } from '../lib/types';
+
+type AppPhase = 'pick' | 'configure' | 'running';
+
+const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const EXERCISE_LABELS: Record<ExerciseType, string> = {
+  square: 'Tafelvierkant',
+  quiz: 'Quiz',
+  view: 'Ingevuld bekijken',
+  tafeltest: 'Tafeltest',
+  herkenning: 'Herkenning',
+  breuken: 'Breuken',
+};
 
 export default function Home() {
   const { activeStudent, activeSchool } = useStudent();
@@ -32,6 +45,7 @@ export default function Home() {
   const game = useTableGame();
   const tafeltest = useTafeltest();
 
+  const [appPhase, setAppPhase] = useState<AppPhase>('pick');
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
@@ -64,24 +78,6 @@ export default function Home() {
     mistakeCount: game.mistakeCount,
   };
 
-  const handleStop = useCallback(() => {
-    timer.stop();
-    setStopSnapshot({ ...snapshotRef.current });
-  }, [timer]);
-
-  const handleConfirmStop = useCallback(async () => {
-    if (stopSnapshot) {
-      await saveExerciseTablesquareSession(stopSnapshot, false);
-    }
-    setStopSnapshot(null);
-    game.reset();
-  }, [stopSnapshot, game]);
-
-  const handleCancelStop = useCallback(() => {
-    setStopSnapshot(null);
-    timer.start();
-  }, [timer]);
-
   useEffect(() => {
     game.bridge.current = {
       start: timer.start,
@@ -94,7 +90,39 @@ export default function Home() {
     };
   });
 
-  function handleExerciseChange(et: typeof game.exerciseType) {
+  // ── Stop / session save ───────────────────────────────────────────────────
+
+  const handleStop = useCallback(() => {
+    timer.stop();
+    setStopSnapshot({ ...snapshotRef.current });
+  }, [timer]);
+
+  const handleConfirmStop = useCallback(async () => {
+    if (stopSnapshot) {
+      await saveExerciseTablesquareSession(stopSnapshot, false);
+    }
+    setStopSnapshot(null);
+    game.reset();
+    setAppPhase('configure');
+  }, [stopSnapshot, game]);
+
+  const handleCancelStop = useCallback(() => {
+    setStopSnapshot(null);
+    timer.start();
+  }, [timer]);
+
+  // ── Phase transitions ─────────────────────────────────────────────────────
+
+  function handlePickExercise(et: ExerciseType) {
+    game.setExerciseType(et);
+    if (et === 'tafeltest') {
+      tafeltest.handleTablesChange(game.selectedTables);
+      timer.reset();
+    }
+    setAppPhase('configure');
+  }
+
+  function handleExerciseChange(et: ExerciseType) {
     game.setExerciseType(et);
     if (et === 'tafeltest') {
       tafeltest.handleTablesChange(game.selectedTables);
@@ -102,10 +130,58 @@ export default function Home() {
     }
   }
 
-  function handleTableSelectChange(tables: number[]) {
-    game.setSelectedTables(tables);
-    if (isTafeltest) tafeltest.handleTablesChange(tables);
+  function handleStart() {
+    game.reset();
+    if (isTafeltest) {
+      tafeltest.handleTablesChange(game.selectedTables);
+      timer.reset();
+    }
+    setAppPhase('running');
   }
+
+  function handleStopRunning() {
+    const et = game.exerciseType;
+    if (et === 'herkenning' || et === 'breuken') {
+      setAppPhase('configure');
+      return;
+    }
+    if (et === 'tafeltest') {
+      tafeltest.reset();
+      timer.reset();
+      setAppPhase('configure');
+      return;
+    }
+    handleStop();
+  }
+
+  function handleTafeltestRetry() {
+    timer.reset();
+    tafeltest.reset();
+  }
+
+  function handleTafeltestBack() {
+    timer.reset();
+    tafeltest.reset();
+    setAppPhase('configure');
+  }
+
+  // ── Table selection ───────────────────────────────────────────────────────
+
+  function toggleTable(n: number) {
+    const next = game.selectedTables.includes(n)
+      ? game.selectedTables.filter(t => t !== n)
+      : [...game.selectedTables, n].sort((a, b) => a - b);
+    game.setSelectedTables(next);
+    if (isTafeltest) tafeltest.handleTablesChange(next);
+  }
+
+  function toggleAllTables() {
+    const next = game.selectedTables.length === 10 ? [] : ALL_TABLES;
+    game.setSelectedTables(next);
+    if (isTafeltest) tafeltest.handleTablesChange(next);
+  }
+
+  // ── Drag & drop ───────────────────────────────────────────────────────────
 
   function handleTafeltestSubmit() {
     tafeltest.submitAnswer(
@@ -125,11 +201,6 @@ export default function Home() {
       },
     );
     timer.start();
-  }
-
-  function handleTafeltestRetry() {
-    timer.reset();
-    tafeltest.reset();
   }
 
   const sensors = useSensors(
@@ -153,10 +224,8 @@ export default function Home() {
     setDraggingValue(null);
     const { active, over } = event;
     if (!over) return;
-
     const dragId = String(active.id);
     const targetKey = String(over.id);
-
     if (dragId.startsWith('placed|')) {
       const [, cellKey] = dragId.split('|');
       const cell = game.cells.get(cellKey);
@@ -206,155 +275,294 @@ export default function Home() {
     />
   );
 
+  // ── Tables label for running header ───────────────────────────────────────
+  const tablesLabel =
+    game.selectedTables.length === 10 ? 'Alle tafels'
+    : game.selectedTables.length === 0 ? '—'
+    : `Tafels ${game.selectedTables.join(', ')}`;
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
   return (
     <div className="min-h-screen bg-cream pb-14">
       <div className="max-w-[680px] mx-auto px-4">
-        <div className="mt-4 space-y-3">
-          <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
-            <TableSelector selected={game.selectedTables} onChange={handleTableSelectChange} />
-            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' ? (
-              <Settings
-                halfTable={game.halfTable}
-                onHalfTable={game.setHalfTable}
-                halfPos={game.halfPos}
-                onHalfPos={game.setHalfPos}
-                highlightMode={game.highlightMode}
-                onHighlight={game.setHighlightMode}
-              />
-            ) : isTafeltest ? (
-              <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={tafeltest.tableSecondFactor}
-                  onChange={e => tafeltest.handleSecondFactorChange(e.target.checked)}
-                  className="w-4 h-4 accent-brand"
-                />
-                Tweede factor (bijv. 1×2, 5×2 voor tafel van 2)
-              </label>
-            ) : null}
+
+        {/* ══ PICK PHASE ══ */}
+        {appPhase === 'pick' && (
+          <div className="pt-8 space-y-4">
+            <div className="text-center">
+              <h2 className="font-fredoka font-bold text-2xl text-ink">Kies een oefening</h2>
+              <p className="text-sm font-semibold text-ink-soft mt-1">Selecteer het type om te beginnen</p>
+            </div>
+            <ExerciseSelector mode="pick" value={game.exerciseType} onChange={handlePickExercise} />
           </div>
+        )}
 
-          <ExerciseSelector value={game.exerciseType} onChange={handleExerciseChange} />
+        {/* ══ CONFIGURE PHASE ══ */}
+        {appPhase === 'configure' && (
+          <div className="pt-6 space-y-3">
 
-          {/* ——— Herkenning ——— */}
-          {game.exerciseType === 'herkenning' && (
-            <HerkenningExercise selectedTables={game.selectedTables} />
-          )}
+            {/* Back to pick */}
+            <button
+              onClick={() => setAppPhase('pick')}
+              className="flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-brand transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Andere oefening
+            </button>
 
-          {/* ——— Breuken ——— */}
-          {game.exerciseType === 'breuken' && (
-            <BreukenExercise />
-          )}
+            {/* Exercise type dropdown */}
+            <ExerciseSelector mode="dropdown" value={game.exerciseType} onChange={handleExerciseChange} />
 
-          {/* ——— Tafeltest ——— */}
-          {isTafeltest && tafeltest.phase === 'asking' && tafeltest.currentQuestion && (
-            <>
-              <TafeltestQuestionCard
-                question={tafeltest.currentQuestion}
-                currentIndex={tafeltest.currentIndex}
-                totalCount={tafeltest.totalCount}
-                inputValue={tafeltest.inputValue}
-                showTable={tafeltest.showTable}
-                onInputChange={tafeltest.handleInputChange}
-                onSubmit={handleTafeltestSubmit}
-                onToggleTable={() => tafeltest.setShowTable(v => !v)}
-                tableNode={tafeltestTableNode}
-              />
-              <TimerStats
-                timeStr={timer.timeStr}
-                avg={timer.avg}
-                done={tafeltest.answeredCount}
-                total={tafeltest.totalCount}
-              />
-            </>
-          )}
+            {/* Table picker — hidden for breuken (not used) */}
+            {game.exerciseType !== 'breuken' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Welke tafels?</p>
+                <div className="grid grid-cols-5 gap-2 mb-3">
+                  {ALL_TABLES.map(n => (
+                    <label
+                      key={n}
+                      className={`flex items-center justify-center gap-1.5 text-sm font-bold rounded-xl px-2 py-2.5 cursor-pointer transition-colors select-none border ${
+                        game.selectedTables.includes(n)
+                          ? 'bg-brand border-brand text-white'
+                          : 'bg-brand-tint border-brand-soft/40 text-ink hover:bg-brand-soft/30'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={game.selectedTables.includes(n)}
+                        onChange={() => toggleTable(n)}
+                        className="sr-only"
+                      />
+                      {n}
+                    </label>
+                  ))}
+                </div>
+                <button
+                  onClick={toggleAllTables}
+                  className="w-full py-2 bg-white border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-lg hover:bg-brand-tint transition-colors"
+                >
+                  {game.selectedTables.length === 10 ? 'Alles uit' : 'Alles aan'}
+                </button>
+              </div>
+            )}
 
-          {isTafeltest && tafeltest.phase === 'done' && (
-            <TafeltestResults
-              questions={tafeltest.questions}
-              elapsedMs={timer.elapsed}
-              onRetry={handleTafeltestRetry}
-            />
-          )}
-
-          {/* ——— Square / Quiz / View ——— */}
-          {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && (
-            <>
-              {!isQuiz && !isView && (
+            {/* Per-type settings */}
+            {game.exerciseType === 'square' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Opties</p>
                 <ModeSelector value={game.gameMode} onChange={game.setGameMode} />
-              )}
-
-              {isQuiz && (
-                <QuizBar
-                  current={game.quizCurrent}
-                  poolSize={game.quizPool.length}
-                  showAll={game.quizShowAll}
-                  onShowAll={v => { game.setQuizShowAll(v); game.reset(); }}
-                  onReset={game.reset}
+                <Settings
+                  halfTable={game.halfTable}
+                  onHalfTable={game.setHalfTable}
+                  halfPos={game.halfPos}
+                  onHalfPos={game.setHalfPos}
+                  highlightMode={game.highlightMode}
+                  onHighlight={game.setHighlightMode}
                 />
-              )}
+              </div>
+            )}
 
-              <DndContext sensors={sensors} autoScroll={false} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-                {!isQuiz && !isView && (
-                  <AnswerBank
-                    tiles={game.bank}
-                    selectedId={selectedTileId}
-                    onSelect={setSelectedTileId}
+            {game.exerciseType === 'quiz' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+                <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={game.quizShowAll}
+                    onChange={e => game.setQuizShowAll(e.target.checked)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  Start met alle vakjes zichtbaar
+                </label>
+              </div>
+            )}
+
+            {isTafeltest && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+                <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={tafeltest.tableSecondFactor}
+                    onChange={e => tafeltest.handleSecondFactorChange(e.target.checked)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  Tweede factor (bijv. 1×2, 5×2 voor tafel van 2)
+                </label>
+              </div>
+            )}
+
+            {/* Start button */}
+            <button
+              onClick={handleStart}
+              disabled={game.exerciseType !== 'breuken' && game.selectedTables.length === 0}
+              className="w-full flex items-center justify-center gap-2.5 py-4 bg-brand hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-white font-fredoka font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+            >
+              <Play className="w-5 h-5 fill-current" />
+              Start oefening
+            </button>
+
+            {game.exerciseType !== 'breuken' && game.selectedTables.length === 0 && (
+              <p className="text-center text-xs font-semibold text-ink-soft">
+                Selecteer minimaal één tafel om te starten.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ══ RUNNING PHASE ══ */}
+        {appPhase === 'running' && (
+          <div className="pt-4 space-y-3">
+
+            {/* Compact running header */}
+            <div className="flex items-center justify-between bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 min-w-0">
+                <span className="font-fredoka font-bold text-base text-ink truncate">
+                  {EXERCISE_LABELS[game.exerciseType]}
+                </span>
+                {game.exerciseType !== 'breuken' && (
+                  <span className="text-xs font-bold text-ink-soft truncate">{tablesLabel}</span>
+                )}
+              </div>
+              <button
+                onClick={handleStopRunning}
+                className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0 ml-3"
+              >
+                <StopCircle className="w-4 h-4" />
+                Stop
+              </button>
+            </div>
+
+            {/* ── Herkenning ── */}
+            {game.exerciseType === 'herkenning' && (
+              <HerkenningExercise selectedTables={game.selectedTables} />
+            )}
+
+            {/* ── Breuken ── */}
+            {game.exerciseType === 'breuken' && (
+              <BreukenExercise />
+            )}
+
+            {/* ── Tafeltest ── */}
+            {isTafeltest && tafeltest.phase === 'asking' && tafeltest.currentQuestion && (
+              <>
+                <TafeltestQuestionCard
+                  question={tafeltest.currentQuestion}
+                  currentIndex={tafeltest.currentIndex}
+                  totalCount={tafeltest.totalCount}
+                  inputValue={tafeltest.inputValue}
+                  showTable={tafeltest.showTable}
+                  onInputChange={tafeltest.handleInputChange}
+                  onSubmit={handleTafeltestSubmit}
+                  onToggleTable={() => tafeltest.setShowTable(v => !v)}
+                  tableNode={tafeltestTableNode}
+                />
+                <TimerStats
+                  timeStr={timer.timeStr}
+                  avg={timer.avg}
+                  done={tafeltest.answeredCount}
+                  total={tafeltest.totalCount}
+                />
+              </>
+            )}
+
+            {isTafeltest && tafeltest.phase === 'done' && (
+              <>
+                <TafeltestResults
+                  questions={tafeltest.questions}
+                  elapsedMs={timer.elapsed}
+                  onRetry={handleTafeltestRetry}
+                />
+                <button
+                  onClick={handleTafeltestBack}
+                  className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint border border-line text-ink font-fredoka font-semibold text-base rounded-2xl transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Terug naar configuratie
+                </button>
+              </>
+            )}
+
+            {/* ── Square / Quiz / View ── */}
+            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && (
+              <>
+                {isQuiz && (
+                  <QuizBar
+                    current={game.quizCurrent}
+                    poolSize={game.quizPool.length}
+                    showAll={game.quizShowAll}
+                    onShowAll={v => { game.setQuizShowAll(v); game.reset(); }}
+                    onReset={game.reset}
                   />
                 )}
 
-                <MultiplicationTable
-                  cells={game.cells}
-                  isActive={game.isActive}
-                  exerciseType={game.exerciseType}
-                  gameMode={game.gameMode}
-                  cellFeedback={game.cellFeedback}
-                  contextVisible={game.contextVisible}
-                  quizPool={game.quizPool}
-                  quizShowAll={game.quizShowAll}
-                  highlightMode={game.highlightMode}
-                  onCellClick={handleCellClick}
-                />
-                <DragOverlay dropAnimation={null}>
-                  {draggingValue !== null && <TileVisual value={draggingValue} />}
-                </DragOverlay>
-              </DndContext>
+                {!isQuiz && !isView && (
+                  <ModeSelector value={game.gameMode} onChange={game.setGameMode} />
+                )}
 
-              <Actions
-                exerciseType={game.exerciseType}
-                gameMode={game.gameMode}
-                contextVisible={game.contextVisible}
-                timerStarted={timerStarted}
-                onValidate={game.validateAll}
-                onToggleContext={() => game.setContextVisible(v => !v)}
-                onReset={game.reset}
-                onStop={handleStop}
-              />
-
-              {(isQuiz || isView) && (
-                <div className="flex justify-center gap-2.5 flex-wrap">
-                  <button
-                    onClick={game.reset}
-                    className="px-5 py-2.5 bg-white border border-line text-brand-dark font-fredoka font-semibold text-[15px] rounded-xl shadow-sm hover:bg-brand-tint transition-colors"
-                  >
-                    Opnieuw
-                  </button>
-                  {isQuiz && timerStarted && (
-                    <button
-                      onClick={handleStop}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-red-50 border border-red-200 text-red-600 font-fredoka font-semibold text-[15px] rounded-xl shadow-sm hover:bg-red-100 transition-colors"
-                    >
-                      <Square className="w-3.5 h-3.5 fill-current" />
-                      Stop
-                    </button>
+                <DndContext sensors={sensors} autoScroll={false} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+                  {!isQuiz && !isView && (
+                    <AnswerBank
+                      tiles={game.bank}
+                      selectedId={selectedTileId}
+                      onSelect={setSelectedTileId}
+                    />
                   )}
-                </div>
-              )}
 
-              <TimerStats timeStr={timer.timeStr} avg={timer.avg} done={doneCount} total={totalCount} />
-            </>
-          )}
-        </div>
+                  <MultiplicationTable
+                    cells={game.cells}
+                    isActive={game.isActive}
+                    exerciseType={game.exerciseType}
+                    gameMode={game.gameMode}
+                    cellFeedback={game.cellFeedback}
+                    contextVisible={game.contextVisible}
+                    quizPool={game.quizPool}
+                    quizShowAll={game.quizShowAll}
+                    highlightMode={game.highlightMode}
+                    onCellClick={handleCellClick}
+                  />
+                  <DragOverlay dropAnimation={null}>
+                    {draggingValue !== null && <TileVisual value={draggingValue} />}
+                  </DragOverlay>
+                </DndContext>
+
+                {!isQuiz && !isView && (
+                  <Actions
+                    exerciseType={game.exerciseType}
+                    gameMode={game.gameMode}
+                    contextVisible={game.contextVisible}
+                    timerStarted={timerStarted}
+                    onValidate={game.validateAll}
+                    onToggleContext={() => game.setContextVisible(v => !v)}
+                    onReset={game.reset}
+                    onStop={handleStop}
+                  />
+                )}
+
+                {(isQuiz || isView) && (
+                  <div className="flex justify-center gap-2.5 flex-wrap">
+                    <button
+                      onClick={game.reset}
+                      className="px-5 py-2.5 bg-white border border-line text-brand-dark font-fredoka font-semibold text-[15px] rounded-xl shadow-sm hover:bg-brand-tint transition-colors"
+                    >
+                      Opnieuw
+                    </button>
+                    {isQuiz && timerStarted && (
+                      <button
+                        onClick={handleStop}
+                        className="flex items-center gap-2 px-5 py-2.5 bg-red-50 border border-red-200 text-red-600 font-fredoka font-semibold text-[15px] rounded-xl shadow-sm hover:bg-red-100 transition-colors"
+                      >
+                        <Square className="w-3.5 h-3.5 fill-current" />
+                        Stop
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <TimerStats timeStr={timer.timeStr} avg={timer.avg} done={doneCount} total={totalCount} />
+              </>
+            )}
+          </div>
+        )}
 
         <footer className="mt-8 pt-4 border-t border-line text-center text-[13px] font-semibold text-ink-soft">
           een app van{' '}
