@@ -2,7 +2,6 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { Square } from 'lucide-react';
 
-import AppHeader from '../components/app/AppHeader';
 import TableSelector from '../components/app/TableSelector';
 import Settings from '../components/app/Settings';
 import ExerciseSelector from '../components/app/ExerciseSelector';
@@ -210,8 +209,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-cream pb-14">
       <div className="max-w-[680px] mx-auto px-4">
-        <AppHeader />
-
         <div className="mt-4 space-y-3">
           <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
             <TableSelector selected={game.selectedTables} onChange={handleTableSelectChange} />
