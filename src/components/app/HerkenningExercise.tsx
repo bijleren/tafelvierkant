@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { RefreshCw, ChevronRight, CheckCircle2, XCircle } from 'lucide-react';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -50,8 +50,22 @@ interface TableProps {
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+const TABLE_PX = 418; // 11 cols × 38 px
+
 function RecognitionTable({ phase, chosen, validTables, products }: TableProps) {
   const productSet = new Set(products);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setZoom(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
   const answeredCorrectly = phase === 'answered' && chosen !== null && validTables.has(chosen);
 
   function colHeaderBg(col: number): string {
@@ -95,8 +109,9 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl">
-      <table className="border-collapse mx-auto shadow-sm rounded-2xl overflow-hidden">
+    <div ref={containerRef} className="w-full flex justify-center">
+      <div style={{ zoom: zoom as number }}>
+      <table className="border-collapse shadow-sm rounded-2xl overflow-hidden" style={{ width: TABLE_PX }}>
         <tbody>
           <tr>
             <td
@@ -134,6 +149,7 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

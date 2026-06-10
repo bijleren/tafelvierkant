@@ -1,4 +1,4 @@
-import { useState, useCallback, FormEvent } from 'react';
+import { useState, useCallback, useEffect, useRef, FormEvent } from 'react';
 import { RefreshCw, ChevronRight, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import NumPad from './NumPad';
 
@@ -86,9 +86,23 @@ interface FractionTableProps {
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+const TABLE_PX = 418; // 11 cols × 38 px
+
 function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onColClick }: FractionTableProps) {
   const hCol = phase !== 'pickFactor' ? chosenFactor : null;
   const isPickable = phase === 'pickFactor';
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setZoom(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   function colHeaderBg(col: number): string {
     if (hCol === col) return '#16a34a';
@@ -124,8 +138,9 @@ function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onC
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl">
-      <table className="border-collapse mx-auto shadow-sm rounded-2xl overflow-hidden">
+    <div ref={containerRef} className="w-full flex justify-center">
+      <div style={{ zoom: zoom as number }}>
+      <table className="border-collapse shadow-sm rounded-2xl overflow-hidden" style={{ width: TABLE_PX }}>
         <tbody>
           <tr>
             <td style={{ backgroundColor: '#946B29' }}
@@ -153,6 +168,7 @@ function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onC
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

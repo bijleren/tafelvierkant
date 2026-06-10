@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useDroppable, useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import type { CellState, ExerciseType, GameMode } from '../../lib/types';
 import { CELL_COLORS } from '../../lib/types';
 
-// A tile placed inside a cell — draggable in modes 2+
+const TABLE_PX = 462; // 11 cols × 42 px
+
+// ─── PlacedTile ───────────────────────────────────────────────────────────────
+
 function PlacedTile({
   dragId, value, draggable, feedback,
 }: {
@@ -19,7 +22,6 @@ function PlacedTile({
       <div className="flex items-center justify-center w-[34px] h-[34px] rounded-lg border-2 border-dashed border-brand-soft bg-brand-tint opacity-60" />
     );
   }
-
   return (
     <div
       ref={setNodeRef}
@@ -27,8 +29,7 @@ function PlacedTile({
       {...(draggable ? { ...listeners, ...attributes } : {})}
       className={`
         flex items-center justify-center w-[34px] h-[34px] rounded-lg select-none shadow-sm
-        font-fredoka font-semibold text-[15px] leading-none
-        bg-brand-dark text-white
+        font-fredoka font-semibold text-[15px] leading-none bg-brand-dark text-white
         ${draggable ? 'cursor-grab active:cursor-grabbing' : ''}
         ${feedback === 'correct' ? 'ring-2 ring-ok-line' : feedback === 'wrong' ? 'ring-2 ring-wrong-line' : ''}
       `}
@@ -38,10 +39,11 @@ function PlacedTile({
   );
 }
 
-// A single droppable table cell
+// ─── TableCell ────────────────────────────────────────────────────────────────
+
 function TableCell({
   cellKey, cell, feedback, exerciseType, gameMode, quizDone, quizShowAll, onCellClick,
-  highlightAxis,
+  highlightAxis, onMouseEnter, onMouseLeave,
 }: {
   cellKey: string;
   cell: CellState;
@@ -52,6 +54,8 @@ function TableCell({
   quizShowAll: boolean;
   onCellClick: (key: string) => void;
   highlightAxis: boolean;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }) {
   const { isOver, setNodeRef } = useDroppable({ id: cellKey });
 
@@ -72,11 +76,10 @@ function TableCell({
     <td
       ref={setNodeRef}
       onClick={() => onCellClick(cellKey)}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       style={{ backgroundColor: bg, transition: 'background-color 0.2s ease' }}
-      className={`
-        w-[42px] h-[42px] p-0 border border-[#e0d4bb] text-center
-        ${isQuiz && !quizDone ? 'cursor-pointer' : ''}
-      `}
+      className={`w-[42px] h-[42px] p-0 border border-[#e0d4bb] text-center ${isQuiz && !quizDone ? 'cursor-pointer' : ''}`}
     >
       <div className="flex items-center justify-center w-full h-full">
         {showAnswer ? (
@@ -96,7 +99,8 @@ function TableCell({
   );
 }
 
-// Inactive cell (not in selected tables)
+// ─── InactiveCell ─────────────────────────────────────────────────────────────
+
 function InactiveCell({ row, col, show, correct }: { row: number; col: number; show: boolean; correct: number }) {
   const isDiag = row === col;
   return (
@@ -112,6 +116,8 @@ function InactiveCell({ row, col, show, correct }: { row: number; col: number; s
     </td>
   );
 }
+
+// ─── Main component ───────────────────────────────────────────────────────────
 
 interface Props {
   cells: Map<string, CellState>;
@@ -132,56 +138,65 @@ export default function MultiplicationTable({
 }: Props) {
   const [hoverRow, setHoverRow] = useState<number | null>(null);
   const [hoverCol, setHoverCol] = useState<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setZoom(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const doneCells = new Set(quizPool.filter(p => p.done).flatMap(p => [`${p.row}-${p.col}`, `${p.col}-${p.row}`]));
 
   return (
-    <div className="overflow-x-auto rounded-2xl">
-      <table className="border-collapse mx-auto shadow-sm rounded-2xl overflow-hidden bg-white">
-        <tbody>
-          {/* Header row */}
-          <tr>
-            <td className="w-[42px] h-[42px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-base">×</td>
-            {[1,2,3,4,5,6,7,8,9,10].map(j => (
-              <td
-                key={j}
-                className={`w-[42px] h-[42px] text-center border border-[#e0d4bb] font-fredoka font-bold text-base text-white transition-colors ${
-                  highlightMode && hoverCol === j ? 'bg-brand-dark' : 'bg-brand'
-                }`}
-              >
-                {j}
-              </td>
-            ))}
-          </tr>
+    <div ref={containerRef} className="w-full flex justify-center">
+      {/* zoom scales ALL children (cells, tiles, text) uniformly */}
+      <div style={{ zoom: zoom as number }}>
+        <table className="border-collapse shadow-sm rounded-2xl overflow-hidden bg-white" style={{ width: TABLE_PX }}>
+          <tbody>
+            {/* Header row */}
+            <tr>
+              <td className="w-[42px] h-[42px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-base">×</td>
+              {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                <td
+                  key={j}
+                  className={`w-[42px] h-[42px] text-center border border-[#e0d4bb] font-fredoka font-bold text-base text-white transition-colors ${
+                    highlightMode && hoverCol === j ? 'bg-brand-dark' : 'bg-brand'
+                  }`}
+                >
+                  {j}
+                </td>
+              ))}
+            </tr>
 
-          {[1,2,3,4,5,6,7,8,9,10].map(i => (
-            <tr key={i}>
-              <td
-                className={`w-[42px] h-[42px] text-center border border-[#e0d4bb] font-fredoka font-bold text-base text-white transition-colors ${
-                  highlightMode && hoverRow === i ? 'bg-brand-dark' : 'bg-brand'
-                }`}
-              >
-                {i}
-              </td>
-              {[1,2,3,4,5,6,7,8,9,10].map(j => {
-                const key = `${i}-${j}`;
-                const active = isActive(i, j);
+            {[1,2,3,4,5,6,7,8,9,10].map(i => (
+              <tr key={i}>
+                <td
+                  className={`w-[42px] h-[42px] text-center border border-[#e0d4bb] font-fredoka font-bold text-base text-white transition-colors ${
+                    highlightMode && hoverRow === i ? 'bg-brand-dark' : 'bg-brand'
+                  }`}
+                >
+                  {i}
+                </td>
+                {[1,2,3,4,5,6,7,8,9,10].map(j => {
+                  const key = `${i}-${j}`;
+                  const active = isActive(i, j);
 
-                if (!active) {
-                  return <InactiveCell key={key} row={i} col={j} show={contextVisible} correct={i * j} />;
-                }
+                  if (!active) {
+                    return <InactiveCell key={key} row={i} col={j} show={contextVisible} correct={i * j} />;
+                  }
 
-                const cell = cells.get(key);
-                if (!cell) return <td key={key} className="w-[42px] h-[42px] border border-[#e0d4bb]" />;
+                  const cell = cells.get(key);
+                  if (!cell) return <td key={key} className="w-[42px] h-[42px] border border-[#e0d4bb]" />;
 
-                return (
-                  <td
-                    key={key}
-                    className="p-0"
-                    onMouseEnter={() => { setHoverRow(i); setHoverCol(j); }}
-                    onMouseLeave={() => { if (hoverRow === i) setHoverRow(null); if (hoverCol === j) setHoverCol(null); }}
-                  >
+                  return (
                     <TableCell
+                      key={key}
                       cellKey={key}
                       cell={cell}
                       feedback={cellFeedback.get(key) ?? null}
@@ -191,14 +206,16 @@ export default function MultiplicationTable({
                       quizShowAll={quizShowAll}
                       onCellClick={onCellClick}
                       highlightAxis={highlightMode && (hoverRow === i || hoverCol === j)}
+                      onMouseEnter={() => { setHoverRow(i); setHoverCol(j); }}
+                      onMouseLeave={() => { if (hoverRow === i) setHoverRow(null); if (hoverCol === j) setHoverCol(null); }}
                     />
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
