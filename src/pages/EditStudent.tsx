@@ -1,6 +1,9 @@
-import { useEffect, useState, FormEvent } from 'react';
+import {
+  useEffect, useState, useRef, useCallback,
+  FormEvent, PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Save, Trash2, AlertCircle } from 'lucide-react';
+import { ChevronLeft, Save, Trash2, AlertCircle, Camera, Upload, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useStudent } from '../contexts/StudentContext';
 import { StudentAvatar } from './StudentPicker';
@@ -11,6 +14,11 @@ const STUDENT_COLORS = [
   '#8B5CF6', '#EC4899', '#14B8A6', '#F97316',
   '#946B29',
 ];
+
+const CROP_SIZE = 200; // output JPEG px
+const VIEWPORT = 240; // visible circle px in UI
+
+// ─── Small shared atoms ───────────────────────────────────────────────────────
 
 function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (
@@ -37,19 +45,235 @@ function Input({ value, onChange, placeholder, required, autoFocus }: {
   );
 }
 
+// ─── Crop modal ───────────────────────────────────────────────────────────────
+
+interface CropModalProps {
+  src: string;
+  onConfirm: (blob: Blob) => void;
+  onCancel: () => void;
+}
+
+function CropModal({ src, onConfirm, onCancel }: CropModalProps) {
+  // Natural image dimensions
+  const [naturalW, setNaturalW] = useState(1);
+  const [naturalH, setNaturalH] = useState(1);
+
+  // Current zoom (scale of natural image relative to viewport)
+  const [zoom, setZoom] = useState(1);
+  // Offset of image center relative to viewport center (in viewport px)
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+  const imgRef = useRef<HTMLImageElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const lastPos = useRef({ x: 0, y: 0 });
+
+  // When image loads, auto-fit to cover the viewport
+  const handleLoad = useCallback(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    setNaturalW(img.naturalWidth);
+    setNaturalH(img.naturalHeight);
+    const cover = Math.max(VIEWPORT / img.naturalWidth, VIEWPORT / img.naturalHeight);
+    setZoom(cover);
+    setOffset({ x: 0, y: 0 });
+  }, []);
+
+  // Clamp offset so image always covers the circular viewport
+  const clampOffset = useCallback((ox: number, oy: number, z: number) => {
+    const hw = (naturalW * z) / 2;
+    const hh = (naturalH * z) / 2;
+    const hv = VIEWPORT / 2;
+    const maxX = Math.max(0, hw - hv);
+    const maxY = Math.max(0, hh - hv);
+    return { x: Math.max(-maxX, Math.min(maxX, ox)), y: Math.max(-maxY, Math.min(maxY, oy)) };
+  }, [naturalW, naturalH]);
+
+  // Pointer drag
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragging.current = true;
+    lastPos.current = { x: e.clientX, y: e.clientY };
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragging.current) return;
+    const dx = e.clientX - lastPos.current.x;
+    const dy = e.clientY - lastPos.current.y;
+    lastPos.current = { x: e.clientX, y: e.clientY };
+    setOffset(prev => clampOffset(prev.x + dx, prev.y + dy, zoom));
+  };
+  const onPointerUp = () => { dragging.current = false; };
+
+  // Scroll to zoom
+  const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const delta = -e.deltaY * 0.001;
+    setZoom(prev => {
+      const minZoom = Math.max(VIEWPORT / naturalW, VIEWPORT / naturalH);
+      const next = Math.max(minZoom, Math.min(prev + delta * prev, 5));
+      setOffset(o => clampOffset(o.x, o.y, next));
+      return next;
+    });
+  };
+
+  const adjustZoom = (factor: number) => {
+    setZoom(prev => {
+      const minZoom = Math.max(VIEWPORT / naturalW, VIEWPORT / naturalH);
+      const next = Math.max(minZoom, Math.min(prev * factor, 5));
+      setOffset(o => clampOffset(o.x, o.y, next));
+      return next;
+    });
+  };
+
+  // Render cropped result to canvas and return blob
+  const handleConfirm = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = CROP_SIZE;
+    canvas.height = CROP_SIZE;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || !imgRef.current) return;
+
+    // Map from viewport space to image space
+    const scale = CROP_SIZE / VIEWPORT;
+    // Center of crop in natural image px
+    const cx = naturalW / 2 - offset.x / zoom;
+    const cy = naturalH / 2 - offset.y / zoom;
+    const halfCropNatural = (VIEWPORT / 2) / zoom; // half of viewport in natural px
+
+    ctx.drawImage(
+      imgRef.current,
+      cx - halfCropNatural, cy - halfCropNatural,
+      halfCropNatural * 2, halfCropNatural * 2,
+      0, 0,
+      CROP_SIZE * scale, CROP_SIZE * scale,
+    );
+
+    canvas.toBlob(blob => {
+      if (blob) onConfirm(blob);
+    }, 'image/jpeg', 0.88);
+  };
+
+  const imgW = naturalW * zoom;
+  const imgH = naturalH * zoom;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+          <h2 className="font-fredoka font-bold text-lg text-ink">Profielfoto bijsnijden</h2>
+          <button onClick={onCancel} className="p-1.5 rounded-lg hover:bg-brand-tint text-ink-soft hover:text-brand transition-colors">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="px-5 py-5 space-y-4">
+          <p className="text-xs font-semibold text-ink-soft text-center">
+            Sleep de foto om bij te snijden. Scroll of gebruik de knoppen om in te zoomen.
+          </p>
+
+          {/* Circular viewport */}
+          <div className="flex justify-center">
+            <div
+              className="relative overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
+              style={{ width: VIEWPORT, height: VIEWPORT, borderRadius: '50%', boxShadow: '0 0 0 3px var(--color-brand-soft, #c4a96e), 0 4px 24px rgba(0,0,0,0.18)' }}
+              ref={containerRef}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onWheel={onWheel}
+            >
+              <img
+                ref={imgRef}
+                src={src}
+                alt="crop"
+                onLoad={handleLoad}
+                draggable={false}
+                style={{
+                  position: 'absolute',
+                  width: imgW,
+                  height: imgH,
+                  left: VIEWPORT / 2 - imgW / 2 + offset.x,
+                  top: VIEWPORT / 2 - imgH / 2 + offset.y,
+                  pointerEvents: 'none',
+                  userSelect: 'none',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Zoom controls */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => adjustZoom(0.85)}
+              className="p-2 rounded-xl bg-white border border-line text-ink-soft hover:text-brand hover:border-brand-soft hover:bg-brand-tint transition-colors"
+            >
+              <ZoomOut className="w-4 h-4" />
+            </button>
+            <div className="flex-1 max-w-[120px] h-1.5 bg-line rounded-full relative">
+              <div
+                className="absolute inset-y-0 left-0 bg-brand rounded-full"
+                style={{ width: `${Math.min(100, ((zoom - Math.max(VIEWPORT / naturalW, VIEWPORT / naturalH)) / (5 - Math.max(VIEWPORT / naturalW, VIEWPORT / naturalH))) * 100)}%` }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => adjustZoom(1.18)}
+              className="p-2 rounded-xl bg-white border border-line text-ink-soft hover:text-brand hover:border-brand-soft hover:bg-brand-tint transition-colors"
+            >
+              <ZoomIn className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="flex-1 py-2.5 bg-white border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-xl hover:bg-brand-tint transition-colors"
+            >
+              Annuleer
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirm}
+              className="flex-1 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
+            >
+              Bijsnijden &amp; opslaan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main page ────────────────────────────────────────────────────────────────
+
 export default function EditStudent() {
   const { studentId } = useParams<{ studentId: string }>();
   const navigate = useNavigate();
-  const { refreshStudents, activeStudent, setActiveStudent } = useStudent();
+  const { refreshStudents, activeStudent, setActiveStudent, activeSchool } = useStudent();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [color, setColor] = useState(STUDENT_COLORS[0]);
+  const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Photo upload state
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!studentId) return;
@@ -63,6 +287,7 @@ export default function EditStudent() {
         setFirstName(data.first_name ?? '');
         setLastName(data.last_name ?? '');
         setColor(data.color ?? STUDENT_COLORS[0]);
+        setProfilePictureUrl(data.profile_picture_url ?? null);
         setLoading(false);
       });
   }, [studentId, navigate]);
@@ -72,7 +297,87 @@ export default function EditStudent() {
     first_name: firstName || 'V',
     last_name: lastName || 'N',
     color,
-    profile_picture_url: null,
+    profile_picture_url: profilePictureUrl,
+  };
+
+  // Pick file → open crop modal
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setPhotoError('Alleen JPEG, PNG of WebP toegestaan.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setPhotoError('Bestand is te groot (max 10 MB).');
+      return;
+    }
+    setPhotoError('');
+    const reader = new FileReader();
+    reader.onload = ev => { if (ev.target?.result) setCropSrc(ev.target.result as string); };
+    reader.readAsDataURL(file);
+    // Reset so same file can be re-picked
+    e.target.value = '';
+  };
+
+  // After crop → upload to Storage → PATCH students row
+  const handleCropConfirm = async (blob: Blob) => {
+    if (!studentId || !activeSchool) return;
+    setCropSrc(null);
+    setUploadingPhoto(true);
+    setPhotoError('');
+
+    const ts = Date.now();
+    const ext = 'jpg';
+    const path = `${activeSchool.id}/${studentId}_profile_${ts}.${ext}`;
+
+    const { error: storageErr } = await supabase.storage
+      .from('student-files')
+      .upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+
+    if (storageErr) {
+      setPhotoError('Uploaden mislukt. Probeer opnieuw.');
+      setUploadingPhoto(false);
+      return;
+    }
+
+    const { data: urlData } = supabase.storage.from('student-files').getPublicUrl(path);
+    const publicUrl = urlData.publicUrl;
+
+    const { error: patchErr } = await supabase
+      .from('students')
+      .update({ profile_picture_url: publicUrl })
+      .eq('id', studentId);
+
+    if (patchErr) {
+      setPhotoError('Foto opslaan mislukt. Probeer opnieuw.');
+      setUploadingPhoto(false);
+      return;
+    }
+
+    setProfilePictureUrl(publicUrl);
+    if (activeStudent?.id === studentId) {
+      setActiveStudent({ ...activeStudent, profile_picture_url: publicUrl });
+    }
+    refreshStudents();
+    setUploadingPhoto(false);
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!studentId) return;
+    setUploadingPhoto(true);
+    const { error: err } = await supabase
+      .from('students')
+      .update({ profile_picture_url: null })
+      .eq('id', studentId);
+    if (!err) {
+      setProfilePictureUrl(null);
+      if (activeStudent?.id === studentId) {
+        setActiveStudent({ ...activeStudent!, profile_picture_url: null });
+      }
+      refreshStudents();
+    }
+    setUploadingPhoto(false);
   };
 
   async function handleSave(e: FormEvent) {
@@ -92,7 +397,6 @@ export default function EditStudent() {
       return;
     }
 
-    // If this was the active student, update context
     if (activeStudent?.id === studentId) {
       setActiveStudent({ ...activeStudent, first_name: firstName.trim(), last_name: lastName.trim(), color });
     }
@@ -117,7 +421,6 @@ export default function EditStudent() {
       return;
     }
 
-    // If this was the active student, clear it
     if (activeStudent?.id === studentId) setActiveStudent(null);
 
     refreshStudents();
@@ -133,125 +436,195 @@ export default function EditStudent() {
   }
 
   return (
-    <div className="min-h-screen bg-cream px-4 py-10">
-      <div className="max-w-sm mx-auto space-y-6">
+    <>
+      {cropSrc && (
+        <CropModal
+          src={cropSrc}
+          onConfirm={handleCropConfirm}
+          onCancel={() => setCropSrc(null)}
+        />
+      )}
 
-        {/* Back */}
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Terug
-        </button>
+      <div className="min-h-screen bg-cream px-4 py-10">
+        <div className="max-w-sm mx-auto space-y-6">
 
-        {/* Title */}
-        <div>
-          <h1 className="font-fredoka font-bold text-2xl text-ink">Leerling bewerken</h1>
-          <p className="text-sm font-semibold text-ink-soft mt-0.5">Pas de naam of kleur aan.</p>
-        </div>
-
-        <form onSubmit={handleSave} className="space-y-5">
-          {/* Preview */}
-          <div className="bg-white border border-line rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-            <StudentAvatar student={preview} size="lg" />
-            <div>
-              <p className="font-fredoka font-bold text-lg text-ink leading-tight">
-                {firstName || 'Voornaam'} {lastName || 'Achternaam'}
-              </p>
-              <p className="text-xs font-semibold text-ink-soft mt-0.5">Voorbeeld</p>
-            </div>
-          </div>
-
-          {/* Fields */}
-          <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <FieldLabel required>Voornaam</FieldLabel>
-                <Input value={firstName} onChange={setFirstName} placeholder="Voornaam" required autoFocus />
-              </div>
-              <div>
-                <FieldLabel>Achternaam</FieldLabel>
-                <Input value={lastName} onChange={setLastName} placeholder="Achternaam" />
-              </div>
-            </div>
-
-            <div>
-              <FieldLabel>Kleur</FieldLabel>
-              <div className="flex gap-2 flex-wrap">
-                {STUDENT_COLORS.map(c => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setColor(c)}
-                    className={`w-8 h-8 rounded-xl transition-all ${color === c ? 'ring-2 ring-offset-2 ring-brand scale-110' : 'hover:scale-110'}`}
-                    style={{ backgroundColor: c }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {error && (
-            <div className="flex items-center gap-2 text-sm font-semibold text-wrong-line bg-wrong-bg border border-wrong-line/30 rounded-xl px-3 py-2.5">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              {error}
-            </div>
-          )}
-
+          {/* Back */}
           <button
-            type="submit"
-            disabled={saving || !firstName.trim()}
-            className="w-full py-3 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white font-fredoka font-semibold text-base rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand transition-colors"
           >
-            {saving
-              ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              : <><Save className="w-4 h-4" /> Opslaan</>
-            }
+            <ChevronLeft className="w-4 h-4" />
+            Terug
           </button>
-        </form>
 
-        {/* Delete section */}
-        <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-3">
-          <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Leerling verwijderen</p>
-          <p className="text-sm font-semibold text-ink-soft leading-relaxed">
-            De leerling wordt verborgen uit de lijst. Oefengeschiedenis blijft bewaard.
-          </p>
+          {/* Title */}
+          <div>
+            <h1 className="font-fredoka font-bold text-2xl text-ink">Leerling bewerken</h1>
+            <p className="text-sm font-semibold text-ink-soft mt-0.5">Pas de naam, kleur of foto aan.</p>
+          </div>
 
-          {!confirmDelete ? (
-            <button
-              onClick={() => setConfirmDelete(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-wrong-bg border border-line hover:border-wrong-line text-ink-soft hover:text-wrong-line font-fredoka font-semibold text-sm rounded-xl transition-all"
-            >
-              <Trash2 className="w-4 h-4" />
-              Leerling verwijderen
-            </button>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm font-bold text-wrong-line">Weet je het zeker?</p>
-              <div className="flex gap-2">
-                <button
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  className="flex items-center gap-1.5 px-4 py-2.5 bg-wrong-line hover:opacity-90 disabled:opacity-50 text-white font-fredoka font-semibold text-sm rounded-xl transition-all"
-                >
-                  {deleting
-                    ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    : 'Ja, verwijderen'
-                  }
-                </button>
-                <button
-                  onClick={() => setConfirmDelete(false)}
-                  className="px-4 py-2.5 bg-white hover:bg-brand-tint border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
-                >
-                  Annuleer
-                </button>
+          <form onSubmit={handleSave} className="space-y-5">
+            {/* Preview */}
+            <div className="bg-white border border-line rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+              <StudentAvatar student={preview} size="lg" />
+              <div>
+                <p className="font-fredoka font-bold text-lg text-ink leading-tight">
+                  {firstName || 'Voornaam'} {lastName || 'Achternaam'}
+                </p>
+                <p className="text-xs font-semibold text-ink-soft mt-0.5">Voorbeeld</p>
               </div>
             </div>
-          )}
-        </div>
 
+            {/* Profile picture upload */}
+            <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-3">
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Profielfoto</p>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+
+              <div className="flex items-center gap-3">
+                {/* Current photo or placeholder */}
+                <div className="w-16 h-16 rounded-2xl overflow-hidden border border-line flex-shrink-0 bg-brand-tint flex items-center justify-center">
+                  {profilePictureUrl ? (
+                    <img src={profilePictureUrl} alt="Profielfoto" className="w-full h-full object-cover" />
+                  ) : (
+                    <Camera className="w-6 h-6 text-ink-soft/40" />
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2 flex-1">
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
+                  >
+                    {uploadingPhoto ? (
+                      <span className="w-3.5 h-3.5 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    {uploadingPhoto ? 'Bezig…' : profilePictureUrl ? 'Foto wijzigen' : 'Foto uploaden'}
+                  </button>
+
+                  {profilePictureUrl && (
+                    <button
+                      type="button"
+                      disabled={uploadingPhoto}
+                      onClick={handleRemovePhoto}
+                      className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-wrong-line/70 hover:text-wrong-line hover:bg-wrong-bg border border-transparent hover:border-wrong-line/20 rounded-xl transition-colors disabled:opacity-50"
+                    >
+                      <X className="w-3 h-3" />
+                      Verwijderen
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {photoError && (
+                <p className="text-xs font-semibold text-wrong-line flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  {photoError}
+                </p>
+              )}
+              <p className="text-xs font-semibold text-ink-soft/60">JPEG, PNG of WebP — max 10 MB</p>
+            </div>
+
+            {/* Name + color fields */}
+            <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <FieldLabel required>Voornaam</FieldLabel>
+                  <Input value={firstName} onChange={setFirstName} placeholder="Voornaam" required autoFocus />
+                </div>
+                <div>
+                  <FieldLabel>Achternaam</FieldLabel>
+                  <Input value={lastName} onChange={setLastName} placeholder="Achternaam" />
+                </div>
+              </div>
+
+              <div>
+                <FieldLabel>Kleur</FieldLabel>
+                <div className="flex gap-2 flex-wrap">
+                  {STUDENT_COLORS.map(c => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setColor(c)}
+                      className={`w-8 h-8 rounded-xl transition-all ${color === c ? 'ring-2 ring-offset-2 ring-brand scale-110' : 'hover:scale-110'}`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {error && (
+              <div className="flex items-center gap-2 text-sm font-semibold text-wrong-line bg-wrong-bg border border-wrong-line/30 rounded-xl px-3 py-2.5">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={saving || !firstName.trim()}
+              className="w-full py-3 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white font-fredoka font-semibold text-base rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
+            >
+              {saving
+                ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                : <><Save className="w-4 h-4" /> Opslaan</>
+              }
+            </button>
+          </form>
+
+          {/* Delete section */}
+          <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-3">
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Leerling verwijderen</p>
+            <p className="text-sm font-semibold text-ink-soft leading-relaxed">
+              De leerling wordt verborgen uit de lijst. Oefengeschiedenis blijft bewaard.
+            </p>
+
+            {!confirmDelete ? (
+              <button
+                onClick={() => setConfirmDelete(true)}
+                className="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-wrong-bg border border-line hover:border-wrong-line text-ink-soft hover:text-wrong-line font-fredoka font-semibold text-sm rounded-xl transition-all"
+              >
+                <Trash2 className="w-4 h-4" />
+                Leerling verwijderen
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm font-bold text-wrong-line">Weet je het zeker?</p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="flex items-center gap-1.5 px-4 py-2.5 bg-wrong-line hover:opacity-90 disabled:opacity-50 text-white font-fredoka font-semibold text-sm rounded-xl transition-all"
+                  >
+                    {deleting
+                      ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      : 'Ja, verwijderen'
+                    }
+                  </button>
+                  <button
+                    onClick={() => setConfirmDelete(false)}
+                    className="px-4 py-2.5 bg-white hover:bg-brand-tint border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
+                  >
+                    Annuleer
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+        </div>
       </div>
-    </div>
+    </>
   );
 }
