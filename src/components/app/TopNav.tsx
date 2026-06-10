@@ -28,6 +28,7 @@ export default function TopNav() {
   const { activeStudent, setActiveStudent, activeSchool, setActiveSchool } = useStudent();
   const { licenseStatus } = useLicense();
   const [open, setOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -39,6 +40,12 @@ export default function TopNav() {
     }
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  useEffect(() => {
+    function onFsChange() { setIsFullscreen(!!document.fullscreenElement); }
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
   const accountInitials = user?.user_metadata?.full_name
@@ -59,7 +66,10 @@ export default function TopNav() {
   }
 
   return (
-    <nav className="bg-white border-b border-line sticky top-0 z-40 shadow-sm">
+    <>
+    {/* Spacer so content doesn't hide under the fixed bar in fullscreen */}
+    {isFullscreen && <div className="h-[53px]" />}
+    <nav className={`bg-white border-b border-line z-[100] shadow-sm ${isFullscreen ? 'fixed top-0 left-0 right-0' : 'sticky top-0'}`}>
       <div className="w-full px-4 py-2.5 flex items-center justify-between gap-4">
 
         {/* Left: logo + nav links */}
@@ -228,5 +238,6 @@ export default function TopNav() {
         )}
       </div>
     </nav>
+    </>
   );
 }
