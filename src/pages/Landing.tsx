@@ -200,33 +200,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ───── PRICING TEASER ───── */}
-      <section className="max-w-3xl mx-auto px-6 py-16">
-        <div className="bg-white border border-line rounded-2xl p-8 text-center shadow-sm">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-ok-bg border border-ok-line rounded-xl mb-4">
-            <span className="text-sm font-bold text-ok-line">Ontdek 3 weken de app</span>
-          </div>
-          <h2 className="font-fredoka font-bold text-3xl text-ink mb-2">Kies zelf hoeveel je het waard vindt</h2>
-          <p className="text-ink-soft font-semibold mb-6 max-w-lg mx-auto">
-            Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt. Scholen en logopedenpraktijken kunnen voor uitgebreid beheer contact opnemen.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/pricing"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold rounded-2xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
-            >
-              Bekijk alle plannen <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/register"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold rounded-2xl border border-line transition-all hover:-translate-y-0.5"
-            >
-              Registreren
-            </Link>
-          </div>
-        </div>
-      </section>
-
+  
       {/* ───── FINAL CTA ───── */}
       <section className="max-w-3xl mx-auto px-6 pb-16 text-center">
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">Klaar om te beginnen?</h2>
