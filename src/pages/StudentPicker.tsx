@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
-import { ChevronLeft, Search, UserPlus, X, AlertCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, Search, UserPlus, X, AlertCircle, Pencil } from 'lucide-react';
 import { Student, useStudent } from '../contexts/StudentContext';
 import { supabase } from '../lib/supabase';
 
@@ -40,17 +41,26 @@ export function StudentAvatar({ student, size = 'lg' }: { student: Student; size
   );
 }
 
-function StudentCard({ student, onSelect }: { student: Student; onSelect: () => void }) {
+function StudentCard({ student, onSelect, onEdit }: { student: Student; onSelect: () => void; onEdit: () => void }) {
   return (
-    <button
-      onClick={onSelect}
-      className="flex flex-col items-center gap-3 p-5 bg-white border-2 border-line rounded-2xl hover:border-brand hover:shadow-md transition-all duration-150 active:scale-[0.97]"
-    >
-      <StudentAvatar student={student} />
-      <span className="font-fredoka font-bold text-base text-ink leading-tight text-center line-clamp-2">
-        {student.first_name} {student.last_name}
-      </span>
-    </button>
+    <div className="relative group">
+      <button
+        onClick={onSelect}
+        className="w-full flex flex-col items-center gap-3 p-5 bg-white border-2 border-line rounded-2xl hover:border-brand hover:shadow-md transition-all duration-150 active:scale-[0.97]"
+      >
+        <StudentAvatar student={student} />
+        <span className="font-fredoka font-bold text-base text-ink leading-tight text-center line-clamp-2">
+          {student.first_name} {student.last_name}
+        </span>
+      </button>
+      <button
+        onClick={e => { e.stopPropagation(); onEdit(); }}
+        className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-white/80 hover:bg-brand-tint text-ink-soft hover:text-brand border border-line opacity-0 group-hover:opacity-100 transition-all shadow-sm"
+        title="Bewerken"
+      >
+        <Pencil className="w-3 h-3" />
+      </button>
+    </div>
   );
 }
 
@@ -198,6 +208,7 @@ function AddStudentForm({ onAdded, onCancel }: { onAdded: () => void; onCancel: 
 
 export default function StudentPicker() {
   const { students, loadingStudents, setActiveStudent, activeSchool, setActiveSchool, refreshStudents } = useStudent();
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
 
@@ -293,7 +304,12 @@ export default function StudentPicker() {
                 ) : (
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                     {filtered.map(s => (
-                      <StudentCard key={s.id} student={s} onSelect={() => setActiveStudent(s)} />
+                      <StudentCard
+                        key={s.id}
+                        student={s}
+                        onSelect={() => setActiveStudent(s)}
+                        onEdit={() => navigate(`/edit-student/${s.id}`)}
+                      />
                     ))}
                   </div>
                 )}

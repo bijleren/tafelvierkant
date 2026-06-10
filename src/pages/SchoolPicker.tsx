@@ -1,7 +1,8 @@
 import { useState, FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { School, OrganizationType, useStudent } from '../contexts/StudentContext';
 import { useAuth } from '../contexts/AuthContext';
-import { School as SchoolIcon, Home, Building2, Search, LogOut, Plus, Hash, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { School as SchoolIcon, Home, Building2, Search, LogOut, Plus, Hash, ChevronDown, ChevronUp, AlertCircle, Settings } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 // ─── Type metadata ───────────────────────────────────────────────────────────
@@ -33,21 +34,32 @@ function getTypeMeta(type: OrganizationType | null) {
 
 // ─── School card ─────────────────────────────────────────────────────────────
 
-function OrgCard({ school, onSelect }: { school: School; onSelect: () => void }) {
+function OrgCard({ school, onSelect, isAdmin, onEdit }: { school: School; onSelect: () => void; isAdmin: boolean; onEdit: () => void }) {
   const meta = getTypeMeta(school.organization_type);
   return (
-    <button
-      onClick={onSelect}
-      className="w-full flex items-center gap-4 p-4 bg-white border-2 border-line rounded-2xl hover:border-brand hover:shadow-md transition-all duration-150 active:scale-[0.98] text-left"
-    >
-      <div className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 ${meta.colors}`}>
-        {meta.icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="font-fredoka font-bold text-base text-ink leading-tight truncate">{school.name}</p>
-        <p className="text-xs font-semibold text-ink-soft mt-0.5">{meta.label}</p>
-      </div>
-    </button>
+    <div className="relative group">
+      <button
+        onClick={onSelect}
+        className="w-full flex items-center gap-4 p-4 bg-white border-2 border-line rounded-2xl hover:border-brand hover:shadow-md transition-all duration-150 active:scale-[0.98] text-left"
+      >
+        <div className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 ${meta.colors}`}>
+          {meta.icon}
+        </div>
+        <div className="flex-1 min-w-0 pr-6">
+          <p className="font-fredoka font-bold text-base text-ink leading-tight truncate">{school.name}</p>
+          <p className="text-xs font-semibold text-ink-soft mt-0.5">{meta.label}</p>
+        </div>
+      </button>
+      {isAdmin && (
+        <button
+          onClick={e => { e.stopPropagation(); onEdit(); }}
+          className="absolute top-1/2 -translate-y-1/2 right-3 p-1.5 rounded-lg bg-white hover:bg-brand-tint text-ink-soft hover:text-brand border border-line opacity-0 group-hover:opacity-100 transition-all shadow-sm"
+          title="Instellingen"
+        >
+          <Settings className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -298,8 +310,9 @@ function JoinForm({ onJoined, onCancel }: { onJoined: () => void; onCancel: () =
 type Panel = null | 'create' | 'join';
 
 export default function SchoolPicker() {
-  const { schools, loadingSchools, setActiveSchool, refreshSchools } = useStudent();
+  const { schools, loadingSchools, setActiveSchool, refreshSchools, schoolRoles } = useStudent();
   const { signOut, user } = useAuth();
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [panel, setPanel] = useState<Panel>(null);
 
@@ -375,7 +388,9 @@ export default function SchoolPicker() {
                         </p>
                         <div className="space-y-2.5">
                           {items.map(s => (
-                            <OrgCard key={s.id} school={s} onSelect={() => setActiveSchool(s)} />
+                            <OrgCard key={s.id} school={s} onSelect={() => setActiveSchool(s)}
+                              isAdmin={schoolRoles.get(s.id) === 'admin'}
+                              onEdit={() => navigate(`/edit-school/${s.id}`)} />
                           ))}
                         </div>
                       </div>
@@ -384,7 +399,9 @@ export default function SchoolPicker() {
                 ) : (
                   <div className="space-y-2.5">
                     {filtered.map(s => (
-                      <OrgCard key={s.id} school={s} onSelect={() => setActiveSchool(s)} />
+                      <OrgCard key={s.id} school={s} onSelect={() => setActiveSchool(s)}
+                        isAdmin={schoolRoles.get(s.id) === 'admin'}
+                        onEdit={() => navigate(`/edit-school/${s.id}`)} />
                     ))}
                   </div>
                 )}

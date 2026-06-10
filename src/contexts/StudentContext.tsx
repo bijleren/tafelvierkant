@@ -24,6 +24,7 @@ interface StudentContextType {
   setActiveSchool: (s: School | null) => void;
   loadingSchools: boolean;
   refreshSchools: () => void;
+  schoolRoles: Map<string, string>;
 
   students: Student[];
   activeStudent: Student | null;
@@ -41,6 +42,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   const [activeSchool, setActiveSchoolState] = useState<School | null>(null);
   const [loadingSchools, setLoadingSchools] = useState(false);
   const [schoolsVersion, setSchoolsVersion] = useState(0);
+  const [schoolRoles, setSchoolRoles] = useState<Map<string, string>>(new Map());
 
   const [students, setStudents] = useState<Student[]>([]);
   const [activeStudent, setActiveStudentState] = useState<Student | null>(null);
@@ -61,14 +63,16 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     setLoadingSchools(true);
     supabase
       .from('user_schools')
-      .select('schools(id, name, organization_type)')
+      .select('role, schools(id, name, organization_type)')
       .eq('status', 'approved')
       .eq('is_active', true)
       .then(({ data }) => {
         const seen = new Set<string>();
+        const roles = new Map<string, string>();
         const list: School[] = (data ?? [])
-          .map((row: { schools: School | School[] | null }) => {
+          .map((row: { role: string; schools: School | School[] | null }) => {
             const s = Array.isArray(row.schools) ? row.schools[0] : row.schools;
+            if (s) roles.set(s.id, row.role ?? 'member');
             return s ?? null;
           })
           .filter((s): s is School => {
@@ -77,6 +81,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
             return true;
           });
         setSchools(list);
+        setSchoolRoles(roles);
         if (list.length === 1) setActiveSchoolState(list[0]);
         setLoadingSchools(false);
       });
@@ -110,7 +115,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
 
   return (
     <StudentContext.Provider value={{
-      schools, activeSchool, setActiveSchool, loadingSchools, refreshSchools,
+      schools, activeSchool, setActiveSchool, loadingSchools, refreshSchools, schoolRoles,
       students, activeStudent, setActiveStudent, loadingStudents, refreshStudents,
     }}>
       {children}
