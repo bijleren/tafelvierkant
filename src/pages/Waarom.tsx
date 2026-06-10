@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, Eye, Layers, Zap, BarChart2, Brain, Clock,
   Target, CheckCircle2, XCircle, Repeat2, TrendingUp,
-  Divide, Hash, Square, Minimize2, Lightbulb, Accessibility, Users2, GraduationCap
+  Divide, Hash, Square, Minimize2, Lightbulb, Accessibility, Users2, GraduationCap,
+  Search, ClipboardList, LayoutGrid
 } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 
@@ -228,21 +229,21 @@ export default function Waarom() {
         </div>
       </section>
 
-      {/* ── Vier modi ── */}
+      {/* ── Zes modi ── */}
       <section className="max-w-3xl mx-auto px-6 py-14">
-        <SectionLabel><Layers className="w-3.5 h-3.5" /> Vier niveaus van kennis</SectionLabel>
+        <SectionLabel><Layers className="w-3.5 h-3.5" /> Zes niveaus van kennis</SectionLabel>
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
           Elke modus oefent iets anders
         </h2>
         <p className="text-sm font-semibold text-ink-soft mb-8 max-w-xl">
-          Begrip, herkenning en automatisering zijn drie verschillende dingen.
+          Begrip, herkenning, patroondenken en automatisering zijn verschillende dingen.
           De oefenmodi bouwen die vaardigheden in de juiste volgorde op.
         </p>
 
         <div className="grid sm:grid-cols-2 gap-4">
           {[
             {
-              icon: <Eye className="w-5 h-5" />,
+              icon: <LayoutGrid className="w-5 h-5" />,
               step: '01',
               label: 'Tafelvierkant (sleep)',
               desc: 'De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Dit is constructief leren — je verwerkt de structuur, je stampt ze niet.',
@@ -256,15 +257,29 @@ export default function Waarom() {
               color: 'bg-sky-50 border-sky-200',
             },
             {
-              icon: <CheckCircle2 className="w-5 h-5" />,
+              icon: <Eye className="w-5 h-5" />,
               step: '03',
               label: 'Ingevuld bekijken',
               desc: 'Het volledige tafelvierkant in één oogopslag. Gebruik dit om patronen te bespreken, fouten te situeren, of gewoon om te controleren.',
               color: 'bg-amber-50 border-amber-200',
             },
             {
-              icon: <Zap className="w-5 h-5" />,
+              icon: <Search className="w-5 h-5" />,
               step: '04',
+              label: 'Herkenning',
+              desc: 'Gegeven een reeks getallen: bij welke tafel passen ze allemaal? Dit traint patroondenken en het zien van gemeenschappelijke factoren.',
+              color: 'bg-violet-50 border-violet-200',
+            },
+            {
+              icon: <Divide className="w-5 h-5" />,
+              step: '05',
+              label: 'Breuken vereenvoudigen',
+              desc: 'Het tafelvierkant als hulpmiddel bij breuken. De leerling kiest een gemeenschappelijke deler en vereenvoudigt de breuk stap voor stap.',
+              color: 'bg-rose-50 border-rose-200',
+            },
+            {
+              icon: <Zap className="w-5 h-5" />,
+              step: '06',
               label: 'Tafeltest',
               desc: 'Typ het antwoord zo snel mogelijk. Dit meet echte automatisering. Als het meer dan 3 seconden duurt, is de som nog niet automatisch.',
               color: 'bg-emerald-50 border-emerald-200',
@@ -291,7 +306,7 @@ export default function Waarom() {
         <div className="max-w-3xl mx-auto px-6 py-14">
           <SectionLabel><Eye className="w-3.5 h-3.5" /> Volledigheid als didactisch principe</SectionLabel>
           <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
-            Toon altijd het volledige vierkant —<br className="hidden sm:block" /> nooit alleen de onbekende tafels
+            Toon altijd het volledige vierkant —<br className="hidden sm:block" /> nooit alleen de ongekende tafels
           </h2>
           <div className="grid sm:grid-cols-2 gap-8 items-start">
             <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
@@ -368,33 +383,46 @@ export default function Waarom() {
               <div className="rounded-2xl border-2 border-wrong-line bg-wrong-bg p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <XCircle className="w-4 h-4 text-wrong-line flex-shrink-0" />
-                  <span className="text-xs font-bold text-wrong-line uppercase tracking-wide">Zo niet — alleen de onbekende tafels</span>
+                  <span className="text-xs font-bold text-wrong-line uppercase tracking-wide">Zo niet — ongekende tafels</span>
                 </div>
                 <div className="overflow-x-auto rounded-lg">
-                  <table className="border-collapse mx-auto text-[9px] rounded-lg overflow-hidden shadow-sm bg-white">
-                    <tbody>
-                      <tr>
-                        <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">×</td>
-                        {[5,6,7,8,9,10].map(j => (
-                          <td key={j} className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{j}</td>
-                        ))}
-                      </tr>
-                      {[5,6,7,8,9,10].map(i => (
-                        <tr key={i}>
-                          <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{i}</td>
-                          {[5,6,7,8,9,10].map(j => (
-                            <td
-                              key={j}
-                              className="w-6 h-6 border border-[#e0d4bb] text-center font-bold leading-none"
-                              style={{ backgroundColor: '#ece7dd', color: '#4a3f2e' }}
-                            >
-                              {i * j}
-                            </td>
+                  {(() => {
+                    // Full 10×10 grid but only "unknown" cells (i>4 AND j>4) show their value
+                    const unknown = new Set(['5-6','6-5','5-7','7-5','5-8','8-5','6-7','7-6','6-9','9-6','7-8','8-7','7-9','9-7','8-9','9-8','7-10','10-7','9-10','10-9']);
+                    return (
+                      <table className="border-collapse mx-auto text-[9px] rounded-lg overflow-hidden shadow-sm bg-white">
+                        <tbody>
+                          <tr>
+                            <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">×</td>
+                            {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                              <td key={j} className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{j}</td>
+                            ))}
+                          </tr>
+                          {[1,2,3,4,5,6,7,8,9,10].map(i => (
+                            <tr key={i}>
+                              <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{i}</td>
+                              {[1,2,3,4,5,6,7,8,9,10].map(j => {
+                                const key = `${i}-${j}`;
+                                const show = unknown.has(key);
+                                return (
+                                  <td
+                                    key={j}
+                                    className="w-6 h-6 border border-[#e0d4bb] text-center font-bold leading-none"
+                                    style={{
+                                      backgroundColor: show ? '#f7d9d2' : '#ffffff',
+                                      color: show ? '#c0392b' : 'transparent',
+                                    }}
+                                  >
+                                    {i * j}
+                                  </td>
+                                );
+                              })}
+                            </tr>
                           ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                        </tbody>
+                      </table>
+                    );
+                  })()}
                 </div>
                 <p className="text-[11px] font-semibold text-wrong-line mt-2">
                   Geen context. Geen ankerpunten. Geen patroonherkenning. De structuur verdwijnt.

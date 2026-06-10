@@ -204,12 +204,14 @@ export default function BreukenExercise() {
   const [activeField, setActiveField] = useState<'num' | 'den'>('num');
   const [fractionError, setFractionError] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
+  const [countdown, setCountdown] = useState<number | null>(null);
 
   const valid = validFactors(question.num, question.den);
   const resultN = chosenFactor ? question.num / chosenFactor : null;
   const resultD = chosenFactor ? question.den / chosenFactor : null;
 
   const nextQuestion = useCallback(() => {
+    setCountdown(null);
     setQuestion(generateQuestion());
     setPhase('pickFactor');
     setChosenFactor(null);
@@ -219,6 +221,24 @@ export default function BreukenExercise() {
     setActiveField('num');
     setFractionError(false);
   }, []);
+
+  // Start countdown on correct answer
+  useEffect(() => {
+    if (phase === 'done' && !fractionError) {
+      setCountdown(3);
+    }
+    if (phase !== 'done') {
+      setCountdown(null);
+    }
+  }, [phase, fractionError]);
+
+  // Tick countdown
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown === 0) { nextQuestion(); return; }
+    const t = setTimeout(() => setCountdown(c => (c ?? 1) - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown, nextQuestion]);
 
   function handleColClick(col: number) {
     if (phase !== 'pickFactor') return;
@@ -335,9 +355,16 @@ export default function BreukenExercise() {
               <button
                 type="button"
                 onClick={nextQuestion}
-                className="flex items-center gap-1 px-3 py-1.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors whitespace-nowrap"
+                className={`flex items-center gap-1 px-3 py-1.5 text-white font-fredoka font-semibold text-sm rounded-xl transition-all whitespace-nowrap ${
+                  countdown !== null && !fractionError
+                    ? 'bg-ok-line hover:bg-green-700'
+                    : 'bg-brand hover:bg-brand-dark'
+                }`}
               >
-                Volgende <ChevronRight className="w-3 h-3" />
+                {countdown !== null && !fractionError
+                  ? <><ChevronRight className="w-3 h-3" /> {countdown}</>
+                  : <><ChevronRight className="w-3 h-3" /> Volgende</>
+                }
               </button>
             )}
             <button

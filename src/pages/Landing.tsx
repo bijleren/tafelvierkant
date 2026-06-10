@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Grid3X3, Zap, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck, School, HeartHandshake } from 'lucide-react';
+import { ArrowRight, Grid3X3, Zap, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck, School, HeartHandshake, Search, Divide } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 
 const MODES = [
@@ -20,6 +20,18 @@ const MODES = [
     label: 'Ingevuld',
     desc: 'Bekijk het volledige tafelvierkant als geheugensteuntje.',
     color: 'bg-sky-50 border-sky-200',
+  },
+  {
+    icon: <Search className="w-7 h-7 text-violet-500" />,
+    label: 'Herkenning',
+    desc: 'Bij welke tafel passen deze getallen? Patroonherkenning als brug naar automatisering.',
+    color: 'bg-violet-50 border-violet-200',
+  },
+  {
+    icon: <Divide className="w-7 h-7 text-rose-500" />,
+    label: 'Breuken',
+    desc: 'Vereenvoudig breuken met het tafelvierkant als hulpmiddel.',
+    color: 'bg-rose-50 border-rose-200',
   },
   {
     icon: <ClipboardList className="w-7 h-7 text-emerald-500" />,
@@ -121,8 +133,8 @@ export default function Landing() {
 
       {/* ───── MODES ───── */}
       <section className="max-w-3xl mx-auto px-6 pb-16">
-        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Vier oefenmodi</h2>
-        <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent anders — van visueel inzicht tot typsnelheid.</p>
+        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Zes oefenmodi</h2>
+        <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent anders — van visueel inzicht tot patroonherkenning en breuken.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {MODES.map(mode => (

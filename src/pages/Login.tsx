@@ -27,12 +27,28 @@ export default function Login() {
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
 
-        {/* Logo */}
+        {/* Logo + account context */}
         <div className="flex flex-col items-center mb-8 gap-3">
           <a href="https://bijleren.eu" target="_blank" rel="noopener">
             <img src="/bijleren.png" alt="bijleren.eu" className="h-14 w-auto" />
           </a>
-          <h1 className="font-fredoka font-semibold text-2xl text-ink">Welkom terug!</h1>
+          <div className="text-center">
+            <h1 className="font-fredoka font-semibold text-2xl text-ink">Welkom terug!</h1>
+            <p className="text-sm font-semibold text-ink-soft mt-1">
+              Log in met je{' '}
+              <span className="text-brand font-bold">bijleer-account</span>
+              {' '}— één account voor alle bijleren-apps.
+            </p>
+          </div>
+        </div>
+
+        {/* Platform badge */}
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <div className="h-px flex-1 bg-line" />
+          <div className="flex items-center gap-2 px-3 py-1 bg-white border border-line rounded-full shadow-sm">
+            <span className="text-[10px] font-bold text-ink-soft uppercase tracking-widest">bijleren.eu platform</span>
+          </div>
+          <div className="h-px flex-1 bg-line" />
         </div>
 
         <div className="bg-white rounded-2xl border border-line shadow-sm p-8">
@@ -89,6 +105,15 @@ export default function Login() {
           <p className="mt-6 text-center text-sm font-semibold text-ink-soft">
             Nog geen account?{' '}
             <Link to="/register" className="text-brand hover:text-brand-dark font-bold">Registreer hier</Link>
+          </p>
+        </div>
+
+        {/* Other bijleren apps hint */}
+        <div className="mt-4 bg-brand-tint/60 border border-brand-soft/50 rounded-xl p-3.5 text-center">
+          <p className="text-xs font-semibold text-ink-soft leading-relaxed">
+            Je bijleer-account werkt ook op andere bijleren-apps zoals{' '}
+            <a href="https://bijleren.eu" target="_blank" rel="noopener" className="text-brand font-bold hover:underline">bijleren.eu</a>.
+            Eén account, alle tools.
           </p>
         </div>
 
