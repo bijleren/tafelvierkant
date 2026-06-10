@@ -495,10 +495,6 @@ export default function Home() {
                   />
                 )}
 
-                {!isQuiz && !isView && (
-                  <ModeSelector value={game.gameMode} onChange={game.setGameMode} />
-                )}
-
                 <DndContext sensors={sensors} autoScroll={false} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
                   {!isQuiz && !isView && (
                     <AnswerBank
