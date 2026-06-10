@@ -199,40 +199,82 @@ export default function BreukenExercise() {
         )}
       </div>
 
+      {/* Instruction — shown above the card when entering the simplified fraction */}
+      {isEnter && (
+        <p className="text-center text-sm font-bold text-ink-soft uppercase tracking-wide">
+          Schrijf de vereenvoudigde breuk
+        </p>
+      )}
+
       {/* ── Top card: fraction + interaction ── */}
       <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-4">
 
-        {/* Fraction row: [Nieuw] [fraction] [arrow + result] */}
-        <div className="flex items-center gap-4">
-          {/* Nieuw button — left of fraction */}
-          <button
-            onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
-            title="Nieuwe breuk"
-            className="flex flex-col items-center gap-1 px-3 py-2.5 bg-white border border-line hover:bg-brand-tint rounded-xl text-ink-soft transition-colors flex-shrink-0"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span className="text-[10px] font-bold uppercase tracking-wide">Nieuw</span>
-          </button>
+        {/* Fraction row: [Nieuw] [fraction | ÷k | input or result] [spacer] */}
+        <form onSubmit={handleFractionSubmit}>
+          <div className="flex items-center gap-4">
+            {/* Nieuw button */}
+            <button
+              type="button"
+              onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
+              title="Nieuwe breuk"
+              className="flex flex-col items-center gap-1 px-3 py-2.5 bg-white border border-line hover:bg-brand-tint rounded-xl text-ink-soft transition-colors flex-shrink-0"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span className="text-[10px] font-bold uppercase tracking-wide">Nieuw</span>
+            </button>
 
-          {/* Fraction + transformation */}
-          <div className="flex-1 flex items-center justify-center gap-5">
-            <FractionDisplay num={question.num} den={question.den} dim={isDone} />
+            {/* Fraction + division + input/result */}
+            <div className="flex-1 flex items-center justify-center gap-4">
+              <FractionDisplay num={question.num} den={question.den} dim={isDone} />
 
-            {(isEnter || isDone) && chosenFactor !== null && resultN !== null && resultD !== null && (
-              <>
-                <div className="flex flex-col items-center gap-0.5 text-ink-soft">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-brand">÷ {chosenFactor}</span>
-                  <ArrowRight className="w-5 h-5 text-brand" />
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-brand">÷ {chosenFactor}</span>
-                </div>
-                {isDone && <FractionDisplay num={resultN} den={resultD} />}
-              </>
-            )}
+              {(isEnter || isDone) && chosenFactor !== null && resultN !== null && resultD !== null && (
+                <>
+                  {/* ÷k arrow */}
+                  <div className="flex flex-col items-center gap-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-brand">÷ {chosenFactor}</span>
+                    <ArrowRight className="w-5 h-5 text-brand" />
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-brand">÷ {chosenFactor}</span>
+                  </div>
+
+                  {/* Input fraction — inline, next to the division arrow */}
+                  {isEnter && (
+                    <div className="inline-flex flex-col items-center gap-1">
+                      <input
+                        type="number" min={1} max={10}
+                        value={inputN} onChange={e => setInputN(e.target.value)}
+                        autoFocus placeholder="?"
+                        className="w-14 h-14 text-center font-fredoka font-bold text-3xl rounded-xl border-2 border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft"
+                      />
+                      <div className="w-14 h-[3px] bg-ink rounded-full" />
+                      <input
+                        type="number" min={1} max={10}
+                        value={inputD} onChange={e => setInputD(e.target.value)}
+                        placeholder="?"
+                        className="w-14 h-14 text-center font-fredoka font-bold text-3xl rounded-xl border-2 border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft"
+                      />
+                    </div>
+                  )}
+
+                  {/* Result fraction — shown when done */}
+                  {isDone && <FractionDisplay num={resultN} den={resultD} />}
+                </>
+              )}
+            </div>
+
+            {/* Right spacer */}
+            <div className="w-[62px] flex-shrink-0" />
           </div>
 
-          {/* Right spacer to balance the Nieuw button */}
-          <div className="w-[62px] flex-shrink-0" />
-        </div>
+          {/* Controleer button */}
+          {isEnter && (
+            <div className="flex justify-center mt-4">
+              <button type="submit" disabled={!inputN || !inputD}
+                className="px-8 py-2.5 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white font-fredoka font-semibold text-base rounded-xl transition-colors">
+                Controleer
+              </button>
+            </div>
+          )}
+        </form>
 
         {/* Factor error message */}
         {factorError.size > 0 && isPick && (
@@ -241,46 +283,12 @@ export default function BreukenExercise() {
           </p>
         )}
 
-        {/* Factor confirmed banner */}
-        {isEnter && chosenFactor !== null && resultN !== null && resultD !== null && (
-          <div className="flex items-center justify-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-xl">
-            <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-            <span className="text-sm font-bold text-green-700">
-              Tafel {chosenFactor}! Dus {question.num} ÷ {chosenFactor} = {resultN} en {question.den} ÷ {chosenFactor} = {resultD}.
-            </span>
+        {/* Factor confirmed pill — simplified: just the table number */}
+        {isEnter && chosenFactor !== null && (
+          <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-green-50 border border-green-200 rounded-full w-fit mx-auto">
+            <CheckCircle2 className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+            <span className="text-sm font-bold text-green-700">Tafel {chosenFactor}</span>
           </div>
-        )}
-
-        {/* Fraction input */}
-        {isEnter && resultN !== null && resultD !== null && (
-          <form onSubmit={handleFractionSubmit} className="space-y-3">
-            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center">
-              Schrijf de vereenvoudigde breuk
-            </p>
-            <div className="flex items-center justify-center gap-3">
-              <div className="flex flex-col items-center gap-1">
-                <input
-                  type="number" min={1} max={10}
-                  value={inputN} onChange={e => setInputN(e.target.value)}
-                  autoFocus placeholder="?"
-                  className="w-16 h-16 text-center font-fredoka font-bold text-3xl rounded-xl border-2 border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft"
-                />
-                <div className="w-16 h-[3px] bg-ink rounded-full" />
-                <input
-                  type="number" min={1} max={10}
-                  value={inputD} onChange={e => setInputD(e.target.value)}
-                  placeholder="?"
-                  className="w-16 h-16 text-center font-fredoka font-bold text-3xl rounded-xl border-2 border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft"
-                />
-              </div>
-            </div>
-            <div className="flex justify-center">
-              <button type="submit" disabled={!inputN || !inputD}
-                className="px-8 py-2.5 bg-brand hover:bg-brand-dark disabled:opacity-50 text-white font-fredoka font-semibold text-base rounded-xl transition-colors">
-                Controleer
-              </button>
-            </div>
-          </form>
         )}
 
         {/* Done feedback + next */}
