@@ -1,5 +1,6 @@
 import { useState, useCallback, FormEvent } from 'react';
 import { RefreshCw, ChevronRight, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import NumPad from './NumPad';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -40,14 +41,31 @@ function validFactors(num: number, den: number): Set<number> {
 
 // ─── Fraction display ─────────────────────────────────────────────────────────
 
-function FractionDisplay({ num, den, dim = false, size = 'lg' }: { num: number; den: number; dim?: boolean; size?: 'lg' | 'md' }) {
-  const textCls = size === 'lg' ? 'text-4xl' : 'text-3xl';
-  const barW = size === 'lg' ? 'w-9' : 'w-7';
+function FractionDisplay({ num, den, dim = false }: { num: number; den: number; dim?: boolean }) {
   return (
     <div className={`inline-flex flex-col items-center gap-0.5 transition-opacity ${dim ? 'opacity-40' : ''}`}>
-      <span className={`font-fredoka font-bold ${textCls} text-ink leading-none`}>{num}</span>
-      <div className={`${barW} h-[3px] bg-ink rounded-full`} />
-      <span className={`font-fredoka font-bold ${textCls} text-ink leading-none`}>{den}</span>
+      <span className="font-fredoka font-bold text-4xl text-ink leading-none">{num}</span>
+      <div className="w-9 h-[3px] bg-ink rounded-full" />
+      <span className="font-fredoka font-bold text-4xl text-ink leading-none">{den}</span>
+    </div>
+  );
+}
+
+// ─── Fraction input display ───────────────────────────────────────────────────
+
+function FractionInputBox({
+  value, active, onClick,
+}: { value: string; active: boolean; onClick: () => void }) {
+  return (
+    <div
+      onClick={onClick}
+      className={`w-12 h-12 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-all font-fredoka font-bold text-2xl
+        ${active
+          ? 'border-brand bg-brand-tint ring-2 ring-brand-soft text-ink'
+          : 'border-line bg-white text-ink-soft hover:border-brand-soft'
+        }`}
+    >
+      {value || <span className="text-ink-soft/40 text-xl">?</span>}
     </div>
   );
 }
@@ -148,6 +166,7 @@ export default function BreukenExercise() {
   const [factorError, setFactorError] = useState<Set<number>>(new Set());
   const [inputN, setInputN] = useState('');
   const [inputD, setInputD] = useState('');
+  const [activeField, setActiveField] = useState<'num' | 'den'>('num');
   const [fractionError, setFractionError] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
@@ -162,6 +181,7 @@ export default function BreukenExercise() {
     setFactorError(new Set());
     setInputN('');
     setInputD('');
+    setActiveField('num');
     setFractionError(false);
   }, []);
 
@@ -170,8 +190,21 @@ export default function BreukenExercise() {
     if (valid.has(col)) {
       setChosenFactor(col);
       setPhase('enterFraction');
+      setActiveField('num');
     } else {
       setFactorError(prev => new Set([...prev, col]));
+    }
+  }
+
+  function handleNumPadChange(v: string) {
+    if (activeField === 'num') {
+      setInputN(v);
+      // Auto-advance to denominator after entering a non-"1" single digit
+      if (v.length === 1 && v !== '1') setActiveField('den');
+      // Also advance after 2 digits (covers "10")
+      if (v.length === 2) setActiveField('den');
+    } else {
+      setInputD(v);
     }
   }
 
@@ -209,7 +242,7 @@ export default function BreukenExercise() {
               <FractionDisplay num={question.num} den={question.den} dim={isDone} />
             </div>
 
-            {/* Division arrow + result / inputs */}
+            {/* Division arrow + input boxes or result */}
             {(isEnter || isDone) && chosenFactor !== null && resultN !== null && resultD !== null && (
               <>
                 <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
@@ -220,18 +253,16 @@ export default function BreukenExercise() {
 
                 {isEnter && (
                   <div className="inline-flex flex-col items-center gap-1 flex-shrink-0">
-                    <input
-                      type="number" min={1} max={10}
-                      value={inputN} onChange={e => setInputN(e.target.value)}
-                      autoFocus placeholder="?"
-                      className="w-12 h-12 text-center font-fredoka font-bold text-2xl rounded-xl border-2 border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft"
+                    <FractionInputBox
+                      value={inputN}
+                      active={activeField === 'num'}
+                      onClick={() => setActiveField('num')}
                     />
                     <div className="w-12 h-[3px] bg-ink rounded-full" />
-                    <input
-                      type="number" min={1} max={10}
-                      value={inputD} onChange={e => setInputD(e.target.value)}
-                      placeholder="?"
-                      className="w-12 h-12 text-center font-fredoka font-bold text-2xl rounded-xl border-2 border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-soft"
+                    <FractionInputBox
+                      value={inputD}
+                      active={activeField === 'den'}
+                      onClick={() => setActiveField('den')}
                     />
                   </div>
                 )}
@@ -240,10 +271,9 @@ export default function BreukenExercise() {
               </>
             )}
 
-            {/* Flex spacer */}
             <div className="flex-1" />
 
-            {/* RIGHT: Controleer button (enterFraction) or feedback (done) */}
+            {/* Controleer (enterFraction) or feedback (done) */}
             {isEnter && (
               <button
                 type="submit"
@@ -266,13 +296,22 @@ export default function BreukenExercise() {
           </div>
         </form>
 
-        {/* Factor error — compact, below row */}
+        {/* Factor error */}
         {factorError.size > 0 && isPick && (
           <p className="mt-2 text-xs font-semibold text-wrong-line text-center">
             Tafel {[...factorError].join(', ')} {factorError.size === 1 ? 'is' : 'zijn'} geen gemeenschappelijke deler.
           </p>
         )}
       </div>
+
+      {/* NumPad — only during enterFraction */}
+      {isEnter && (
+        <NumPad
+          value={activeField === 'num' ? inputN : inputD}
+          onChange={handleNumPadChange}
+          maxLength={2}
+        />
+      )}
 
       {/* Action row: Nieuw left, Volgende right */}
       <div className="flex items-center justify-between">

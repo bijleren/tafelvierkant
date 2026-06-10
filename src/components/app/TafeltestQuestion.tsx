@@ -2,6 +2,7 @@ import { useEffect, useRef, FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import type { TafeltestQuestion as TQ } from '../../lib/types';
 import { normalizeDigitInput } from '../../hooks/useTafeltest';
+import NumPad from './NumPad';
 
 interface Props {
   question: TQ;
@@ -12,7 +13,6 @@ interface Props {
   onInputChange: (v: string) => void;
   onSubmit: () => void;
   onToggleTable: () => void;
-  // render prop: the actual table to show when showTable is true
   tableNode: React.ReactNode;
 }
 
@@ -35,11 +35,11 @@ export default function TafeltestQuestionCard({
     onSubmit();
   }
 
+  // Keep keyboard support for desktop via hidden input; inputMode="none" suppresses mobile keyboard
   function handleKeyChange(e: React.ChangeEvent<HTMLInputElement>) {
     onInputChange(e.target.value);
   }
 
-  // Intercept raw keystrokes so AZERTY characters are replaced before React processes the input
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     const mapped = normalizeDigitInput(e.key);
     if (mapped !== e.key && /^\d$/.test(mapped)) {
@@ -52,13 +52,10 @@ export default function TafeltestQuestionCard({
     <div className="bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
       {/* Progress bar */}
       <div className="h-1.5 bg-line">
-        <div
-          className="h-full bg-brand transition-all duration-300"
-          style={{ width: `${progress}%` }}
-        />
+        <div className="h-full bg-brand transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
-      <div className="p-5 space-y-5">
+      <div className="p-5 space-y-4">
         {/* Counter */}
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">
@@ -74,25 +71,37 @@ export default function TafeltestQuestionCard({
           </button>
         </div>
 
-        {/* Equation */}
-        <div className="flex items-center justify-center gap-4 py-4">
-          <span className="font-fredoka font-bold text-5xl text-ink">{question.row}</span>
-          <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
-          <span className="font-fredoka font-bold text-5xl text-ink">{question.col}</span>
-          <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
-          <form onSubmit={handleSubmit} className="flex items-center gap-3">
+        {/* Equation + answer display + OK */}
+        <form onSubmit={handleSubmit}>
+          <div className="flex items-center justify-center gap-4 py-2">
+            <span className="font-fredoka font-bold text-5xl text-ink">{question.row}</span>
+            <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
+            <span className="font-fredoka font-bold text-5xl text-ink">{question.col}</span>
+            <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
+
+            {/* Hidden input captures desktop keyboard */}
             <input
               ref={inputRef}
               type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
+              inputMode="none"
               value={inputValue}
               onChange={handleKeyChange}
               onKeyDown={handleKeyDown}
               maxLength={3}
-              className="w-20 h-14 rounded-xl border-2 border-brand-soft bg-brand-tint text-center font-fredoka font-bold text-3xl text-ink focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-colors"
+              className="absolute opacity-0 w-0 h-0 pointer-events-none"
               autoComplete="off"
             />
+
+            {/* Visual answer display */}
+            <div
+              onClick={() => inputRef.current?.focus()}
+              className="w-20 h-14 rounded-xl border-2 border-brand-soft bg-brand-tint flex items-center justify-center cursor-pointer select-none"
+            >
+              <span className="font-fredoka font-bold text-3xl text-ink">
+                {inputValue || <span className="text-ink-soft/50">?</span>}
+              </span>
+            </div>
+
             <button
               type="submit"
               disabled={inputValue.trim() === ''}
@@ -100,8 +109,13 @@ export default function TafeltestQuestionCard({
             >
               OK
             </button>
-          </form>
-        </div>
+          </div>
+
+          {/* NumPad */}
+          <div className="pt-2">
+            <NumPad value={inputValue} onChange={onInputChange} maxLength={3} />
+          </div>
+        </form>
 
         {/* Optional table */}
         {showTable && (
