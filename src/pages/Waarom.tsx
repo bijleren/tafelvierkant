@@ -286,6 +286,156 @@ export default function Waarom() {
         </div>
       </section>
 
+      {/* ── Altijd het volledig vierkant ── */}
+      <section className="bg-white border-t border-b border-line">
+        <div className="max-w-3xl mx-auto px-6 py-14">
+          <SectionLabel><Eye className="w-3.5 h-3.5" /> Volledigheid als didactisch principe</SectionLabel>
+          <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
+            Toon altijd het volledige vierkant —<br className="hidden sm:block" /> nooit alleen de onbekende tafels
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-8 items-start">
+            <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
+              <p>
+                Het kan verleidelijk lijken om het tafelvierkant aan te passen aan de zwakke punten
+                van een leerling — alleen de tafels tonen die ze nog niet kennen, en de rest
+                weglaten. Maar dat haalt precies de kracht weg die het vierkant zo effectief maakt.
+              </p>
+              <p>
+                Het gehele 10×10-rooster is geen toevallige keuze. De <strong className="text-ink">structuur werkt alleen
+                als de leerling het geheel ziet</strong>. Dat 6×7 = 42 dringt pas echt door als de leerling
+                ook 7×6 ziet, de diagonaal herkent, de 5-kolom ziet eindigen op 0 of 5,
+                en ziet hoe het getal 42 zich verhoudt tot zijn buren.
+              </p>
+              <p>
+                Sommen die de leerling al beheerst zijn geen verspilde ruimte — ze zijn
+                <strong className="text-ink"> ankerpunten</strong>. Ze geven houvast bij het navigeren naar de moeilijkere sommen.
+                Een leerling die weet dat 5×5 = 25 kan van daaruit 5×6 en 5×7 situeren.
+                Verberg je 5×5, dan verberg je ook die kapstok.
+              </p>
+              <p>
+                Kortom: pas de <em>oefening</em> aan aan de leerling (welke modus, welke tijdsdruk,
+                welk tempo), maar pas het <em>vierkant zelf</em> nooit aan.
+                Het volledige rooster is het didactisch model — niet een decoratief element.
+              </p>
+            </div>
+
+            {/* Visual: full vs partial */}
+            <div className="space-y-5">
+              {/* Full square – positive */}
+              <div className="rounded-2xl border-2 border-ok-line bg-ok-bg p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <CheckCircle2 className="w-4 h-4 text-ok-line flex-shrink-0" />
+                  <span className="text-xs font-bold text-ok-line uppercase tracking-wide">Zo wel — het volledige vierkant</span>
+                </div>
+                <div className="overflow-x-auto rounded-lg">
+                  <table className="border-collapse mx-auto text-[9px] rounded-lg overflow-hidden shadow-sm bg-white">
+                    <tbody>
+                      <tr>
+                        <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">×</td>
+                        {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                          <td key={j} className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{j}</td>
+                        ))}
+                      </tr>
+                      {[1,2,3,4,5,6,7,8,9,10].map(i => (
+                        <tr key={i}>
+                          <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{i}</td>
+                          {[1,2,3,4,5,6,7,8,9,10].map(j => {
+                            const known = i <= 4 && j <= 4;
+                            return (
+                              <td
+                                key={j}
+                                className="w-6 h-6 border border-[#e0d4bb] text-center font-bold leading-none"
+                                style={{
+                                  backgroundColor: i === j ? '#fef3c7' : known ? '#d6f0d6' : '#ece7dd',
+                                  color: '#4a3f2e',
+                                }}
+                              >
+                                {i * j}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-[11px] font-semibold text-ok-line mt-2">
+                  Groen = al gekend. De leerling ziet de structuur én de context voor elke som.
+                </p>
+              </div>
+
+              {/* Partial square – negative */}
+              <div className="rounded-2xl border-2 border-wrong-line bg-wrong-bg p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <XCircle className="w-4 h-4 text-wrong-line flex-shrink-0" />
+                  <span className="text-xs font-bold text-wrong-line uppercase tracking-wide">Zo niet — alleen de onbekende tafels</span>
+                </div>
+                <div className="overflow-x-auto rounded-lg">
+                  <table className="border-collapse mx-auto text-[9px] rounded-lg overflow-hidden shadow-sm bg-white">
+                    <tbody>
+                      <tr>
+                        <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">×</td>
+                        {[5,6,7,8,9,10].map(j => (
+                          <td key={j} className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{j}</td>
+                        ))}
+                      </tr>
+                      {[5,6,7,8,9,10].map(i => (
+                        <tr key={i}>
+                          <td className="w-6 h-6 text-center border border-[#e0d4bb] bg-brand text-white font-bold">{i}</td>
+                          {[5,6,7,8,9,10].map(j => (
+                            <td
+                              key={j}
+                              className="w-6 h-6 border border-[#e0d4bb] text-center font-bold leading-none"
+                              style={{ backgroundColor: '#ece7dd', color: '#4a3f2e' }}
+                            >
+                              {i * j}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-[11px] font-semibold text-wrong-line mt-2">
+                  Geen context. Geen ankerpunten. Geen patroonherkenning. De structuur verdwijnt.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Three-point callout */}
+          <div className="mt-8 grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                icon: <Brain className="w-4 h-4" />,
+                title: 'Patronen zichtbaar',
+                body: 'Commutatief rekenen, kwadraten op de diagonaal, de 5-regel — die patronen zijn alleen zichtbaar in het volledige rooster.',
+              },
+              {
+                icon: <Target className="w-4 h-4" />,
+                title: 'Ankerpunten behouden',
+                body: 'Bekende sommen geven houvast. Een leerling navigeert vanuit wat ze al weet naar wat nog moeilijk is — dat werkt niet in een deelrooster.',
+              },
+              {
+                icon: <Users2 className="w-4 h-4" />,
+                title: 'Motiverend volledig beeld',
+                body: 'Een leerling die het volledig vierkant ziet, ziet ook welk deel al groen is. Dat is zichtbare groei — niet alleen een lijst tekortkomingen.',
+              },
+            ].map(item => (
+              <div key={item.title} className="flex items-start gap-3 bg-brand-tint/50 rounded-xl border border-brand-soft/40 p-4">
+                <div className="w-8 h-8 rounded-lg bg-white border border-brand-soft flex items-center justify-center text-brand flex-shrink-0 shadow-sm">
+                  {item.icon}
+                </div>
+                <div>
+                  <h3 className="font-fredoka font-semibold text-sm text-ink">{item.title}</h3>
+                  <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{item.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Snelheid als maatstaf ── */}
       <section className="bg-white border-t border-b border-line">
         <div className="max-w-3xl mx-auto px-6 py-14">
