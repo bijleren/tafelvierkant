@@ -158,13 +158,13 @@ export default function Waarom() {
           }}
         />
         <div className="relative max-w-3xl mx-auto px-6 pt-16 pb-14 text-center">
-          <SectionLabel><Brain className="w-3.5 h-3.5" /> De pedagogische aanpak</SectionLabel>
+          <SectionLabel><Brain className="w-3.5 h-3.5" /> De didactische aanpak</SectionLabel>
           <h1 className="font-fredoka font-bold text-4xl sm:text-5xl text-ink leading-tight mb-4">
             Waarom werkt<br />het tafelvierkant?
           </h1>
           <p className="text-lg font-semibold text-ink-soft max-w-xl mx-auto leading-relaxed">
-            Tafels leren gaat niet over stampen — het gaat over <span className="text-brand font-bold">inzicht bouwen</span>.
-            Het tafelvierkant legt de structuur bloot, zodat sommen automatisch worden in plaats van gememoriseerd.
+            Tafels leren gaat niet over drillen alleen — het gaat over <span className="text-brand font-bold">begrijpen</span>.
+            Het tafelvierkant toont de structuur en activeert het redeneren.
           </p>
         </div>
       </section>
@@ -174,24 +174,23 @@ export default function Waarom() {
         <div className="max-w-3xl mx-auto px-6 py-14">
           <SectionLabel><Eye className="w-3.5 h-3.5" /> Het model</SectionLabel>
           <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
-            Een 10×10 rooster dat alles toont
+            Een 10×10 rooster dat doet begrijpen
           </h2>
           <div className="grid sm:grid-cols-2 gap-8 items-start">
             <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
               <p>
-                Het tafelvierkant plaatst alle 100 tafelsommen in één overzicht.
+                Het tafelvierkant plaatst alle tafels in één overzicht.
                 In plaats van "de tafel van 3" als een rijtje te herhalen, ziet de leerling
                 <strong className="text-ink"> de samenhang</strong> — hoe 3×4 en 4×3 hetzelfde antwoord geven,
                 hoe de tafels van 5 altijd op 0 of 5 eindigen.
               </p>
               <p>
-                Die structuur is niet alleen een trucje. Ze legt een <strong className="text-ink">patroon-netwerk</strong> aan
-                in het werkgeheugen. Eenmaal gezien, hoeft de leerling niet te rekenen — het antwoord
-                is er gewoon.
+                Die structuur is niet alleen een trucje. Ze legt een <strong className="text-ink">verband</strong> aan
+                in het werkgeheugen. Niet gewoon vanbuiten leren dus, maar echt begrijpen
               </p>
               <p>
-                Klassiek stampen werkt voor korte tests, maar klapt in bij tijdsdruk of afleiding.
-                Begrip is robuuster: het blijft overeind als de leerling moe of gestrest is.
+                Klassiek drillen werkt voor korte tests, maar van zodra je met breuken begint moet je tafels herkennen en niet gewoon kennen.
+                Begrijpen is de essentie.
               </p>
             </div>
             <div className="bg-cream rounded-2xl border border-line p-5 flex items-center justify-center">
@@ -233,11 +232,11 @@ export default function Waarom() {
       <section className="max-w-3xl mx-auto px-6 py-14">
         <SectionLabel><Layers className="w-3.5 h-3.5" /> Zes niveaus van kennis</SectionLabel>
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
-          Elke modus oefent iets anders
+          Elke oefenvorm oefent iets anders
         </h2>
         <p className="text-sm font-semibold text-ink-soft mb-8 max-w-xl">
           Begrip, herkenning, patroondenken en automatisering zijn verschillende dingen.
-          De oefenmodi bouwen die vaardigheden in de juiste volgorde op.
+          De oefeningen bouwen die vaardigheden in de juiste volgorde op.
         </p>
 
         <div className="grid sm:grid-cols-2 gap-4">
@@ -246,14 +245,14 @@ export default function Waarom() {
               icon: <LayoutGrid className="w-5 h-5" />,
               step: '01',
               label: 'Tafelvierkant (sleep)',
-              desc: 'De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Dit is constructief leren — je verwerkt de structuur, je stampt ze niet.',
+              desc: 'De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Dit is constructief leren — je verwerkt de structuur, je drilt niet.',
               color: 'bg-brand-tint border-brand-soft',
             },
             {
               icon: <Target className="w-5 h-5" />,
               step: '02',
               label: 'Quiz',
-              desc: 'Herkenning: is dit antwoord goed of fout? Sneller dan invullen, trager dan automatisch weten. Ideaal als brug tussen begrip en automatisering.',
+              desc: 'Herkenning: Leer de tafels opzoeken. Zo leer je het hulpmiddel gebruiken',
               color: 'bg-sky-50 border-sky-200',
             },
             {
@@ -281,7 +280,7 @@ export default function Waarom() {
               icon: <Zap className="w-5 h-5" />,
               step: '06',
               label: 'Tafeltest',
-              desc: 'Typ het antwoord zo snel mogelijk. Dit meet echte automatisering. Als het meer dan 3 seconden duurt, is de som nog niet automatisch.',
+              desc: 'Typ het antwoord zo snel mogelijk. Dit meet echte automatisering. Krijg inzicht in nauwkeurigheid en snelheid.',
               color: 'bg-emerald-50 border-emerald-200',
             },
           ].map(m => (
@@ -328,9 +327,9 @@ export default function Waarom() {
                 Verberg je 5×5, dan verberg je ook die kapstok.
               </p>
               <p>
-                Kortom: pas de <em>oefening</em> aan aan de leerling (welke modus, welke tijdsdruk,
+                Kortom: pas de <em>oefening</em> aan aan de leerling (welke oefenvorm, welke tijdsdruk,
                 welk tempo), maar pas het <em>vierkant zelf</em> nooit aan.
-                Het volledige rooster is het didactisch model — niet een decoratief element.
+                Het volledige rooster is het didactisch model.
               </p>
             </div>
 
@@ -469,14 +468,12 @@ export default function Waarom() {
         <div className="max-w-3xl mx-auto px-6 py-14">
           <SectionLabel><Clock className="w-3.5 h-3.5" /> Snelheid als maatstaf</SectionLabel>
           <h2 className="font-fredoka font-bold text-3xl text-ink mb-4">
-            Juist is niet genoeg —<br />snel én juist is het doel
+            Juist is niet genoeg —<br />snel én juist is het doel. Enkel kan niet iedereen op het geheugen rekenen.
           </h2>
           <div className="grid sm:grid-cols-2 gap-8 items-start">
             <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
               <p>
-                Onderzoek naar automatisering toont consistent: een som is pas echt geautomatiseerd
-                als die binnen <strong className="text-ink">2–3 seconden</strong> beantwoord wordt.
-                Duurt het langer, dan rekent de leerling nog — ook al is het antwoord correct.
+                We willen snel en nauwkeurig. Voor leeringen met dyscalculie is dit enkel mogelijk met een krachtig hulpmiddel. Hier keren we het om en maken we van het hulpmiddel een leermiddel.
               </p>
               <p>
                 Rekenen kost werkgeheugen. Bij complexere opgaven (breukberekeningen, tekstopgaven)
@@ -485,7 +482,7 @@ export default function Waarom() {
               </p>
               <p>
                 De snelheidskaart in de Tafeltest maakt dit zichtbaar: welke sommen gaan vlot,
-                en welke kosten nog moeite? Dat is de basis voor gerichte oefening.
+                en welke kosten nog moeite? Dat is de basis voor gerichte oefening. Zo zie je ook hoe een leerling scoort met en zonder het hulpmiddel.
               </p>
             </div>
             <div className="space-y-4">
@@ -509,7 +506,7 @@ export default function Waarom() {
       <section className="max-w-3xl mx-auto px-6 py-14">
         <SectionLabel><BarChart2 className="w-3.5 h-3.5" /> Data-gedreven feedback</SectionLabel>
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
-          Niet gokken, maar weten
+          Niet gokken, maar opzoeken en begrijpen.
         </h2>
         <p className="text-sm font-semibold text-ink-soft mb-8 max-w-xl">
           Zonder data herhaal je wat de leerling al kent en sla je over wat moeilijk is.
@@ -573,7 +570,7 @@ export default function Waarom() {
 
       {/* ── Wat kun je ermee doen ── */}
       <section className="max-w-3xl mx-auto px-6 py-14">
-        <SectionLabel><Layers className="w-3.5 h-3.5" /> Vijf toepassingen</SectionLabel>
+        <SectionLabel><Layers className="w-3.5 h-3.5" /> Verschillende toepassingen</SectionLabel>
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
           Meer dan maaltafels
         </h2>
@@ -639,7 +636,7 @@ export default function Waarom() {
             <div className="space-y-4 text-sm font-semibold text-ink-soft leading-relaxed">
               <p>
                 Het tafelvierkant werd ontwikkeld als ondersteuningsmiddel voor leerlingen met dyscalculie of trage verwerkingssnelheid.
-                Maar een hulpmiddel dat <strong className="text-ink">begrip opbouwt</strong> in plaats van antwoorden te verstrekken,
+                Maar een hulpmiddel dat <strong className="text-ink">begrip opbouwt</strong> in plaats van antwoorden direct te geven,
                 is per definitie waardevol voor iedere leerling.
               </p>
               <p>
@@ -721,7 +718,7 @@ export default function Waarom() {
                   'Gebruik het ingevulde tafelvierkant bij toetsen waarbij rekenvaardigheid (niet tafels) getoetst wordt.',
                   'Bied het vierkant aan als naslagkaart bij brede wiskunde-opdrachten.',
                   'Combineer het met extra tijd of een calculator voor leerlingen met dyscalculie.',
-                  'Documenteer het gebruik als formele aanpassing in het individueel handelingsplan (IHP) of ontwikkelingsplan (ION).',
+                  'Documenteer het gebruik als formele aanpassing in het individueel handelingsplan, maar zorg voor voldoende oefentijd om het hulpmiddel eigen te maken.',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-2 text-sky-700">
                     <CheckCircle2 className="w-4 h-4 text-sky-500 flex-shrink-0 mt-0.5" />
@@ -731,8 +728,7 @@ export default function Waarom() {
               </ul>
             </div>
             <p className="text-xs text-ink-soft">
-              Wat als redelijke aanpassing geldt, verschilt per school, CLB-dossier en onderwijsniveau.
-              Bespreek de inzet altijd met het zorgteam en ouders.
+             Redelijke aanpassingen zijn een basisrecht. <a href="https://eureka.eu/redelijke-aanpassingen">Lees meer over redelijke aanpassingen op de website van eureka.eu</a>
             </p>
           </div>
         </div>
