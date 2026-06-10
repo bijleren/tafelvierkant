@@ -76,9 +76,9 @@ const AUDIENCE = [
 ];
 
 const TEACHER_BENEFITS = [
-  { icon: <Users className="w-5 h-5" />, text: 'Beheer leerlingen per klas en school' },
-  { icon: <BarChart2 className="w-5 h-5" />, text: 'Volg de voortgang van elke leerling' },
-  { icon: <Trophy className="w-5 h-5" />, text: 'Exporteer tafeltest-resultaten' },
+  { icon: <Users className="w-5 h-5" />, text: 'Individueel opvolgen' },
+  { icon: <BarChart2 className="w-5 h-5" />, text: 'Analyse op maat' },
+  { icon: <Trophy className="w-5 h-5" />, text: 'Train competentiegevoel' },
 ];
 
 export default function Landing() {
@@ -103,8 +103,8 @@ export default function Landing() {
             tafelvierkant
           </h1>
           <p className="text-lg sm:text-xl font-semibold text-ink-soft max-w-xl mx-auto mb-10 leading-relaxed">
-            De interactieve oefentool voor vermenigvuldigingstafels —
-            <span className="text-brand font-bold"> speels en effectief</span> voor leerlingen, ouders, logopedisten en leerkrachten.
+           Leer het tafelvierkant echt kennen als een leermiddel en niet gewoon een hulpmiddel. —
+            <span className="text-brand font-bold"> Meer inzicht in de tafels </span> voor leerlingen, ouders, logopedisten en leerkrachten.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -133,8 +133,8 @@ export default function Landing() {
 
       {/* ───── MODES ───── */}
       <section className="max-w-3xl mx-auto px-6 pb-16">
-        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Zes oefenmodi</h2>
-        <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent anders — van visueel inzicht tot patroonherkenning en breuken.</p>
+        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Zes oefenvormen</h2>
+        <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning en breuken.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {MODES.map(mode => (
@@ -182,7 +182,7 @@ export default function Landing() {
             {/* Teacher CTA card */}
             <div className="flex flex-col justify-between bg-brand-tint/60 rounded-2xl border border-brand-soft p-5">
               <div>
-                <p className="text-xs font-bold text-brand uppercase tracking-wide mb-2">Voor scholen</p>
+                <p className="text-xs font-bold text-brand uppercase tracking-wide mb-2">Krachtig voor iedereen</p>
                 <ul className="space-y-2.5">
                   {TEACHER_BENEFITS.map(b => (
                     <li key={b.text} className="flex items-center gap-2.5 text-sm font-semibold text-ink">
@@ -194,9 +194,7 @@ export default function Landing() {
                   ))}
                 </ul>
               </div>
-              <Link to="/pricing" className="inline-flex items-center gap-1.5 mt-4 text-sm font-bold text-brand hover:text-brand-dark transition-colors">
-                Bekijk schoolprijzen <ArrowRight className="w-4 h-4" />
-              </Link>
+              
             </div>
           </div>
         </div>
