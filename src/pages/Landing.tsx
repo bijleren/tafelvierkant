@@ -99,9 +99,46 @@ export default function Landing() {
             <img src="/bijleren.png" alt="bijleren.eu" className="h-16 w-auto mx-auto" />
           </a>
 
-          <h1 className="font-fredoka font-bold text-5xl sm:text-6xl text-ink leading-tight mb-4">
+          <h1 className="font-fredoka font-bold text-5xl sm:text-6xl text-ink leading-tight mb-5">
             tafelvierkant
           </h1>
+
+          {/* Mini table square */}
+          <div className="flex justify-center mb-8">
+            <div className="overflow-hidden rounded-xl shadow-md border border-line bg-white inline-block">
+              <table className="border-collapse text-[9px] leading-none">
+                <tbody>
+                  <tr>
+                    <td className="w-5 h-5 sm:w-6 sm:h-6 text-center bg-brand text-white font-fredoka font-bold text-[8px] border border-brand/40">×</td>
+                    {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                      <td key={j} className="w-5 h-5 sm:w-6 sm:h-6 text-center bg-brand text-white font-fredoka font-bold text-[8px] border border-brand/40">{j}</td>
+                    ))}
+                  </tr>
+                  {[1,2,3,4,5,6,7,8,9,10].map(i => (
+                    <tr key={i}>
+                      <td className="w-5 h-5 sm:w-6 sm:h-6 text-center bg-brand text-white font-fredoka font-bold text-[8px] border border-brand/40">{i}</td>
+                      {[1,2,3,4,5,6,7,8,9,10].map(j => {
+                        const val = i * j;
+                        const isDiag = i === j;
+                        const isSmall = i + j <= 6;
+                        const bg = isDiag ? '#fef3c7' : isSmall ? '#d6f0d6' : '#f5f0e8';
+                        return (
+                          <td
+                            key={j}
+                            className="w-5 h-5 sm:w-6 sm:h-6 text-center font-fredoka font-semibold border border-[#e0d4bb]/60"
+                            style={{ backgroundColor: bg, fontSize: val >= 100 ? '7px' : '9px', color: isDiag ? '#92400e' : '#4a3f2f' }}
+                          >
+                            {val}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <p className="text-lg sm:text-xl font-semibold text-ink-soft max-w-xl mx-auto mb-10 leading-relaxed">
            Leer het tafelvierkant echt kennen als een leermiddel en niet gewoon een hulpmiddel. —
             <span className="text-brand font-bold"> Meer inzicht in de tafels </span> voor leerlingen, ouders, logopedisten en leerkrachten.

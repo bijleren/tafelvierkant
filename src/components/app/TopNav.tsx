@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw, Pencil } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw, Pencil, UserCog } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 import { useLicense, type LicenseStatusCode } from '../../contexts/LicenseContext';
@@ -133,6 +133,14 @@ export default function TopNav() {
                   <p className="font-bold text-sm text-ink truncate">{user.user_metadata?.full_name ?? '—'}</p>
                   <p className="text-xs text-ink-soft truncate">{user.email}</p>
                 </div>
+
+                <button
+                  onClick={() => { setOpen(false); navigate('/edit-profile'); }}
+                  className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors border-b border-line"
+                >
+                  <UserCog className="w-4 h-4 text-ink-soft" />
+                  Profiel bewerken
+                </button>
 
                 {(activeSchool || activeStudent) && (
                   <div className="px-4 py-2.5 border-b border-line space-y-2">

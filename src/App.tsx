@@ -18,6 +18,7 @@ import Renew from './pages/Renew';
 import RenewSuccess from './pages/RenewSuccess';
 import EditStudent from './pages/EditStudent';
 import EditSchool from './pages/EditSchool';
+import EditProfile from './pages/EditProfile';
 
 // Spinner shared between wrappers
 function Spinner() {
@@ -93,6 +94,7 @@ export default function App() {
               <Route path="/renew/success" element={<LandingWrapper><RenewSuccess /></LandingWrapper>} />
               <Route path="/edit-student/:studentId" element={<ProtectedWrapper><EditStudent /></ProtectedWrapper>} />
               <Route path="/edit-school/:schoolId" element={<ProtectedWrapper><EditSchool /></ProtectedWrapper>} />
+              <Route path="/edit-profile" element={<ProtectedWrapper><EditProfile /></ProtectedWrapper>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <CookieBanner />
