@@ -1,8 +1,9 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogIn, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
+import { LogIn, Eye, EyeOff, AlertCircle, ArrowLeft, ScanLine } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LegalLinks from '../components/app/LegalLinks';
+import QrScannerOverlay from '../components/app/QrScannerOverlay';
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -12,6 +13,7 @@ export default function Login() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -102,6 +104,18 @@ export default function Login() {
             </button>
           </form>
 
+          <div className="mt-4 pt-4 border-t border-line">
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-3">Of ben je een leerling?</p>
+            <button
+              type="button"
+              onClick={() => setShowScanner(true)}
+              className="w-full py-3 bg-white hover:bg-brand-tint border-2 border-dashed border-brand-soft hover:border-brand text-brand font-fredoka font-semibold text-base rounded-xl transition-all flex items-center justify-center gap-2"
+            >
+              <ScanLine className="w-5 h-5" />
+              Login met QR-kaart
+            </button>
+          </div>
+
           <p className="mt-6 text-center text-sm font-semibold text-ink-soft">
             Nog geen account?{' '}
             <Link to="/register" className="text-brand hover:text-brand-dark font-bold">Registreer hier</Link>
@@ -131,6 +145,13 @@ export default function Login() {
 
         <LegalLinks />
       </div>
+
+      {showScanner && (
+        <QrScannerOverlay
+          onClose={() => setShowScanner(false)}
+          onFound={() => navigate('/app')}
+        />
+      )}
     </div>
   );
 }
