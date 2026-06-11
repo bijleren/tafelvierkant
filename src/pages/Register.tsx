@@ -41,12 +41,18 @@ export default function Register() {
       const msg = error.message.toLowerCase();
       if (msg.includes('already') || msg.includes('already registered')) {
         setError('Dit e-mailadres is al in gebruik.');
+      } else if (msg.includes('disabled') || msg.includes('not allowed')) {
+        setError('Registreren is momenteel niet mogelijk. Neem contact op met de beheerder.');
       } else if (msg.includes('password') && (msg.includes('least') || msg.includes('characters'))) {
         setError('Wachtwoord voldoet niet aan de vereisten (minimaal 8 tekens).');
+      } else if (msg.includes('password') && msg.includes('pwned')) {
+        setError('Dit wachtwoord is bekend uit een datalek. Kies een ander wachtwoord.');
       } else if (msg.includes('invalid') && msg.includes('email')) {
         setError('Ongeldig e-mailadres.');
+      } else if (msg.includes('rate')) {
+        setError('Te veel pogingen. Wacht even en probeer opnieuw.');
       } else {
-        setError('Registratie mislukt. Probeer opnieuw.');
+        setError(`Registratie mislukt: ${error.message}`);
       }
     } else {
       setDone(true);
