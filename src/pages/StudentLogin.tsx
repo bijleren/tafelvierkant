@@ -16,6 +16,7 @@ export default function StudentLogin() {
   const [scanError, setScanError] = useState('');
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
+  const scanningRef = useRef(false); // mirrors scanning state — avoids stale closure
   const scannerId = useRef(`leerling-qr-${Math.random().toString(36).slice(2)}`);
 
   // Code form
@@ -41,8 +42,10 @@ export default function StudentLogin() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
-          if (scanning || !scannerRef.current) return;
-          console.log('[StudentLogin QR] Raw scan:', decodedText);
+          if (scanningRef.current || !scannerRef.current) return;
+          console.group('[StudentLogin QR scan fired]');
+          console.log('raw text  :', decodedText);
+          console.log('has ?h=   :', decodedText.includes('?h='));
           // Use split + decodeURIComponent — NOT URLSearchParams.get() which
           // converts '+' to space, corrupting ~1/3 of base64 access_hashes.
           let hash: string | null = null;
@@ -51,13 +54,16 @@ export default function StudentLogin() {
               let raw = decodedText.split('?h=')[1];
               if (raw.includes('&')) raw = raw.split('&')[0];
               hash = decodeURIComponent(raw);
-              console.log('[StudentLogin QR] Raw param:', raw, '| Decoded hash:', hash);
+              console.log('raw param :', raw);
+              console.log('decoded   :', hash);
+              console.log('length    :', hash.length);
             } else {
-              console.log('[StudentLogin QR] No ?h= in scan — ignoring');
+              console.warn('No ?h= param — QR code format not recognised');
             }
           } catch (e) {
-            console.error('[StudentLogin QR] Hash extraction failed:', e);
+            console.error('Hash extraction error:', e);
           }
+          console.groupEnd();
           if (!hash) return;
           handleHash(hash);
         },
@@ -83,12 +89,14 @@ export default function StudentLogin() {
   }
 
   async function handleHash(hash: string) {
-    console.log('[StudentLogin] handleHash — length:', hash.length, 'value:', hash);
+    console.log('[StudentLogin] handleHash → calling loginWithHash');
+    scanningRef.current = true;
     setScanning(true);
     setScanError('');
     await stopScanner();
     const result = await loginWithHash(hash);
     console.log('[StudentLogin] loginWithHash result:', result);
+    scanningRef.current = false;
     if (result.error) {
       setScanError(result.error === 'not_found' ? 'QR-code niet herkend. Probeer opnieuw.' : 'Inloggen mislukt. Probeer opnieuw.');
       setScanning(false);

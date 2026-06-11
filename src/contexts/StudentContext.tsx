@@ -140,7 +140,25 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   }
 
   async function loginWithHash(hash: string): Promise<{ error?: string }> {
-    console.log('[StudentContext] loginWithHash — hash length:', hash.length, 'value:', hash);
+    console.group('[loginWithHash]');
+    console.log('hash value :', hash);
+    console.log('hash length:', hash.length);
+    console.log('char codes :', [...hash].map(c => c.charCodeAt(0)).join(','));
+
+    // 1. Confirm whether we are anon or authenticated
+    const { data: { session } } = await supabase.auth.getSession();
+    console.log('supabase session:', session
+      ? `authenticated — user ${session.user?.id}`
+      : 'ANON (no session)');
+
+    // 2. Sanity-check: how many students can this role read at all?
+    const { count, error: countErr } = await supabase
+      .from('students')
+      .select('*', { count: 'exact', head: true })
+      .eq('is_active', true);
+    console.log('anon-readable students (sanity):', count, '| count error:', countErr?.message ?? null);
+
+    // 3. The actual hash lookup
     const { data: studentRow, error: fetchErr } = await supabase
       .from('students')
       .select('id, first_name, last_name, color, profile_picture_url, school_id')
@@ -148,7 +166,9 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       .eq('is_active', true)
       .maybeSingle();
 
-    console.log('[StudentContext] students query result — data:', studentRow, 'error:', fetchErr);
+    console.log('student row :', studentRow);
+    if (fetchErr) console.error('fetch error   :', fetchErr.code, '|', fetchErr.message, '|', fetchErr.details);
+    console.groupEnd();
     if (fetchErr || !studentRow) return { error: 'not_found' };
 
     const studentData: Student = {

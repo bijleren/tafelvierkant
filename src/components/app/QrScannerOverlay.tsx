@@ -16,6 +16,9 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
   const [errorMsg, setErrorMsg] = useState('');
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
+  // Ref mirrors processing state so the scanner callback (closed over at start)
+  // always sees the current value — avoids the stale-closure double-scan bug.
+  const processingRef = useRef(false);
   const scannerId = useRef(`qr-${Math.random().toString(36).slice(2)}`);
 
   useEffect(() => {
@@ -34,8 +37,12 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 240, height: 240 } },
         (decodedText) => {
-          if (processing || !scannerRef.current) return;
-          console.log('[QR] Raw scan:', decodedText);
+          // Use ref (not state) to avoid stale closure — processing state seen
+          // by this callback would always be the value at scanner-start time.
+          if (processingRef.current || !scannerRef.current) return;
+          console.group('[QR scan fired]');
+          console.log('raw text  :', decodedText);
+          console.log('has ?h=   :', decodedText.includes('?h='));
           // Use split + decodeURIComponent — NOT URLSearchParams.get() which
           // converts '+' to space, corrupting ~1/3 of base64 access_hashes.
           let hash: string | null = null;
@@ -44,13 +51,16 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
               let raw = decodedText.split('?h=')[1];
               if (raw.includes('&')) raw = raw.split('&')[0];
               hash = decodeURIComponent(raw);
-              console.log('[QR] Raw param:', raw, '| Decoded hash:', hash);
+              console.log('raw param :', raw);
+              console.log('decoded   :', hash);
+              console.log('length    :', hash.length);
             } else {
-              console.log('[QR] No ?h= in scan — ignoring');
+              console.warn('No ?h= param — QR code format not recognised');
             }
           } catch (e) {
-            console.error('[QR] Hash extraction failed:', e);
+            console.error('Hash extraction error:', e);
           }
+          console.groupEnd();
           if (!hash) return;
           handleHash(hash);
         },
@@ -76,12 +86,14 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
   }
 
   async function handleHash(hash: string) {
-    console.log('[QR] handleHash called with hash length:', hash.length, 'hash:', hash);
+    console.log('[QR] handleHash → calling loginWithHash');
+    processingRef.current = true;
     setProcessing(true);
     setErrorMsg('');
     await stopScanner();
     const result = await loginWithHash(hash);
     console.log('[QR] loginWithHash result:', result);
+    processingRef.current = false;
     if (result.error) {
       setErrorMsg(
         result.error === 'not_found'
