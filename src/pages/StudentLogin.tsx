@@ -14,6 +14,7 @@ export default function StudentLogin() {
   const [scannerStarted, setScannerStarted] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
+  const [pendingHash, setPendingHash] = useState<string | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
   const scanningRef = useRef(false); // mirrors scanning state — avoids stale closure
@@ -42,8 +43,6 @@ export default function StudentLogin() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
-          if (scanningRef.current || !scannerRef.current) return;
-
           let hash: string | null = null;
           try {
             if (decodedText.includes('?h=')) {
@@ -53,6 +52,11 @@ export default function StudentLogin() {
             }
           } catch { /* ignore */ }
           if (!hash) return;
+
+          // Always store the latest hash so the manual button can use it
+          setPendingHash(hash);
+
+          if (scanningRef.current || !scannerRef.current) return;
           handleHash(hash);
         },
         () => { /* ignore per-frame decode errors */ },
@@ -86,6 +90,7 @@ export default function StudentLogin() {
     if (result.error) {
       const msg = result.error === 'not_found' ? 'QR-code niet herkend. Probeer opnieuw.' : 'Inloggen mislukt. Probeer opnieuw.';
       setScanError(msg);
+      setPendingHash(null);
       setScanning(false);
       startScanner();
     } else {
@@ -163,6 +168,17 @@ export default function StudentLogin() {
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin" />
                       <span className="text-sm font-semibold text-ink-soft">Leerling ophalen…</span>
+                    </div>
+                  ) : pendingHash ? (
+                    <div className="w-full space-y-1.5">
+                      <p className="text-xs font-semibold text-ink-soft">QR-kaart herkend</p>
+                      <button
+                        onClick={() => handleHash(pendingHash)}
+                        className="w-full py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
+                      >
+                        Aanmelden
+                      </button>
+                      {scanError && <p className="text-xs font-semibold text-red-500">{scanError}</p>}
                     </div>
                   ) : (
                     <div className="space-y-0.5 w-full">

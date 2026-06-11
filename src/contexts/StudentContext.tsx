@@ -209,15 +209,15 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   }
 
   async function loginWithCode(code: string, pin: string): Promise<{ error?: string }> {
-    const { data: studentRow, error: fetchErr } = await supabase
-      .from('students')
-      .select('id, first_name, last_name, color, profile_picture_url, school_id, pin_code')
-      .eq('student_code', code.toUpperCase())
-      .eq('is_active', true)
-      .maybeSingle();
+    const { data: rows, error: fetchErr } = await supabase
+      .rpc('lookup_student_by_code', { p_code: code, p_pin: pin });
 
-    if (fetchErr || !studentRow) return { error: 'not_found' };
-    if (studentRow.pin_code !== pin) return { error: 'wrong_pin' };
+    const row = rows?.[0] ?? null;
+    if (fetchErr || !row) return { error: 'not_found' };
+    if (row.status === 'not_found') return { error: 'not_found' };
+    if (row.status === 'wrong_pin') return { error: 'wrong_pin' };
+
+    const studentRow = row;
 
     const studentData: Student = {
       id: studentRow.id,
