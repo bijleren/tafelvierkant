@@ -14,11 +14,16 @@ export default function StudentLogin() {
   const [scannerStarted, setScannerStarted] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
-  const [pendingHash, setPendingHash] = useState<string | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
-  const scanningRef = useRef(false); // mirrors scanning state — avoids stale closure
+  const scanningRef = useRef(false);
+  const loginWithHashRef = useRef(loginWithHash);
+  const navigateRef = useRef(navigate);
   const scannerId = useRef(`leerling-qr-${Math.random().toString(36).slice(2)}`);
+
+  // Keep refs in sync so the scanner callback always uses the latest functions
+  useEffect(() => { loginWithHashRef.current = loginWithHash; }, [loginWithHash]);
+  useEffect(() => { navigateRef.current = navigate; }, [navigate]);
 
   // Code form
   const [studentCode, setStudentCode] = useState('');
@@ -36,6 +41,7 @@ export default function StudentLogin() {
     if (scannerRef.current || startingRef.current) return;
     startingRef.current = true;
     setCameraError('');
+    setScanError('');
     try {
       const scanner = new Html5Qrcode(scannerId.current);
       scannerRef.current = scanner;
@@ -43,6 +49,8 @@ export default function StudentLogin() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
+          if (scanningRef.current) return; // already processing a login
+
           let hash: string | null = null;
           try {
             if (decodedText.includes('?h=')) {
@@ -53,13 +61,9 @@ export default function StudentLogin() {
           } catch { /* ignore */ }
           if (!hash) return;
 
-          if (!scanningRef.current && scannerRef.current) {
-            handleHash(hash);
-          } else if (!scanningRef.current && !scannerRef.current) {
-            // Scanner stopped but no login in progress — offer manual fallback
-            setPendingHash(hash);
-          }
-          // if scanningRef.current is true, auto-login already running — ignore
+          // Claim the lock synchronously before any await
+          scanningRef.current = true;
+          doHashLogin(hash);
         },
         () => { /* ignore per-frame decode errors */ },
       );
@@ -82,21 +86,23 @@ export default function StudentLogin() {
     } catch { /* ignore DOM cleanup errors */ }
   }
 
-  async function handleHash(hash: string) {
-    scanningRef.current = true;
+  // Separated from handleHash so the scanner callback can call it without
+  // holding a stale closure on React state setters.
+  async function doHashLogin(hash: string) {
     setScanning(true);
     setScanError('');
     await stopScanner();
-    const result = await loginWithHash(hash);
+    const result = await loginWithHashRef.current(hash);
     scanningRef.current = false;
     if (result.error) {
-      const msg = result.error === 'not_found' ? 'QR-code niet herkend. Probeer opnieuw.' : 'Inloggen mislukt. Probeer opnieuw.';
+      const msg = result.error === 'not_found'
+        ? 'QR-code niet herkend. Probeer opnieuw.'
+        : 'Inloggen mislukt. Probeer opnieuw.';
       setScanError(msg);
-      setPendingHash(null);
       setScanning(false);
       startScanner();
     } else {
-      navigate('/app');
+      navigateRef.current('/app');
     }
   }
 
@@ -171,17 +177,6 @@ export default function StudentLogin() {
                       <div className="w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin" />
                       <span className="text-sm font-semibold text-ink-soft">Leerling ophalen…</span>
                     </div>
-                  ) : pendingHash ? (
-                    <div className="w-full space-y-1.5">
-                      <p className="text-xs font-semibold text-ink-soft">QR-kaart herkend</p>
-                      <button
-                        onClick={() => handleHash(pendingHash)}
-                        className="w-full py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
-                      >
-                        Aanmelden
-                      </button>
-                      {scanError && <p className="text-xs font-semibold text-red-500">{scanError}</p>}
-                    </div>
                   ) : (
                     <div className="space-y-0.5 w-full">
                       <p className="text-xs font-semibold text-ink-soft">
@@ -191,7 +186,6 @@ export default function StudentLogin() {
                     </div>
                   )}
                 </div>
-
               </>
             )}
           </div>
