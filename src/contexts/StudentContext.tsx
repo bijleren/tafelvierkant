@@ -151,13 +151,17 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       ? `authenticated — user ${session.user?.id}`
       : 'ANON (no session)');
 
-    // Use RPC instead of direct .eq() — base64 hashes contain '+' and '='
-    // which PostgREST can misread as space/nothing when sent as URL query params.
-    // The RPC receives the hash as a JSON text parameter, bypassing that issue.
+    // RPC sends hash as JSON string — no URL-encoding, '+' and '=' are safe.
+    const rpcPayload = { p_hash: hash };
+    console.log('RPC payload (JSON.stringify):', JSON.stringify(rpcPayload));
+    console.log('p_hash sent :', rpcPayload.p_hash);
+    console.log('p_hash length:', rpcPayload.p_hash.length);
+
     const { data: rows, error: fetchErr } = await supabase
-      .rpc('lookup_student_by_access_hash', { p_hash: hash });
+      .rpc('lookup_student_by_access_hash', rpcPayload);
 
     const studentRow = rows?.[0] ?? null;
+    console.log('RPC rows returned :', rows);
     console.log('student row :', studentRow);
     if (fetchErr) console.error('rpc error:', fetchErr.code, '|', fetchErr.message, '|', fetchErr.details);
     console.groupEnd();

@@ -54,14 +54,20 @@ export default function StudentLogin() {
 
           if (scanningRef.current || !scannerRef.current) return;
 
-          // Use split + decodeURIComponent — NOT URLSearchParams.get() which
-          // converts '+' to space, corrupting ~1/3 of base64 access_hashes.
           let hash: string | null = null;
           try {
             if (decodedText.includes('?h=')) {
               let raw = decodedText.split('?h=')[1];
               if (raw.includes('&')) raw = raw.split('&')[0];
-              hash = decodeURIComponent(raw);
+              const decoded = decodeURIComponent(raw);
+              console.group('[QR hash transform]');
+              console.log('1. full URL scanned :', decodedText);
+              console.log('2. raw param (?h=…) :', raw);
+              console.log('3. after decodeURIComponent:', decoded);
+              console.log('4. char codes         :', [...decoded].map(c => `${c}(${c.charCodeAt(0)})`).join(' '));
+              console.log('5. contains "+" :', decoded.includes('+'), '| contains "=" :', decoded.includes('='));
+              console.groupEnd();
+              hash = decoded;
             }
           } catch { /* ignore */ }
           if (!hash) return;
