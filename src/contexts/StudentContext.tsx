@@ -212,8 +212,9 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     const { data: rows, error: fetchErr } = await supabase
       .rpc('lookup_student_by_code', { p_code: code, p_pin: pin });
 
+    if (fetchErr) return { error: 'rpc_error' };
     const row = rows?.[0] ?? null;
-    if (fetchErr || !row) return { error: 'not_found' };
+    if (!row) return { error: 'not_found' };
     if (row.status === 'not_found') return { error: 'not_found' };
     if (row.status === 'wrong_pin') return { error: 'wrong_pin' };
 

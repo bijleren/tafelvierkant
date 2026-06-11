@@ -118,8 +118,9 @@ export default function StudentLogin() {
     setCodeLoading(false);
     if (result.error) {
       setCodeError(
-        result.error === 'not_found' ? 'Leerlingcode niet gevonden.' :
+        result.error === 'not_found'  ? 'Leerlingcode niet gevonden.' :
         result.error === 'wrong_pin'  ? 'Ongeldige pincode.' :
+        result.error === 'rpc_error'  ? 'Verbindingsfout. Controleer je internet en probeer opnieuw.' :
         'Inloggen mislukt. Probeer opnieuw.'
       );
     } else {
@@ -230,13 +231,12 @@ export default function StudentLogin() {
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-ink mb-1.5">Pincode</label>
+                <label className="block text-sm font-bold text-ink mb-1.5">Pincode <span className="text-ink-soft font-normal">(optioneel)</span></label>
                 <div className="relative">
                   <input
                     type={showPin ? 'text' : 'password'}
                     value={pinCode}
                     onChange={e => { setPinCode(e.target.value); setCodeError(''); }}
-                    required
                     placeholder="••••"
                     maxLength={4}
                     autoComplete="current-password"
