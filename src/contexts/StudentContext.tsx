@@ -34,6 +34,7 @@ interface StudentContextType {
 
   isKioskMode: boolean;
   loginWithHash: (hash: string) => Promise<{ error?: string }>;
+  loginWithCode: (code: string, pin: string) => Promise<{ error?: string }>;
   logoutKiosk: () => void;
 }
 
@@ -195,6 +196,62 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     return {};
   }
 
+  async function loginWithCode(code: string, pin: string): Promise<{ error?: string }> {
+    const { data: studentRow, error: fetchErr } = await supabase
+      .from('students')
+      .select('id, first_name, last_name, color, profile_picture_url, school_id, pin_code')
+      .eq('student_code', code.toUpperCase())
+      .eq('is_active', true)
+      .maybeSingle();
+
+    if (fetchErr || !studentRow) return { error: 'not_found' };
+    if (studentRow.pin_code !== pin) return { error: 'wrong_pin' };
+
+    const studentData: Student = {
+      id: studentRow.id,
+      first_name: studentRow.first_name,
+      last_name: studentRow.last_name,
+      color: studentRow.color,
+      profile_picture_url: studentRow.profile_picture_url,
+    };
+
+    if (user) {
+      if (!activeSchoolState || activeSchoolState.id !== studentRow.school_id) {
+        const { data: schoolRow } = await supabase
+          .from('schools')
+          .select('id, name, organization_type')
+          .eq('id', studentRow.school_id)
+          .maybeSingle();
+        if (schoolRow) {
+          setActiveSchoolState({
+            id: schoolRow.id,
+            name: schoolRow.name,
+            organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
+          });
+        }
+      }
+      setActiveStudentState(studentData);
+      return {};
+    }
+
+    const { data: schoolRow, error: schoolErr } = await supabase
+      .from('schools')
+      .select('id, name, organization_type')
+      .eq('id', studentRow.school_id)
+      .maybeSingle();
+
+    if (schoolErr || !schoolRow) return { error: 'school_not_found' };
+
+    setKioskStudent(studentData);
+    setKioskSchool({
+      id: schoolRow.id,
+      name: schoolRow.name,
+      organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
+    });
+    setIsKioskMode(true);
+    return {};
+  }
+
   // Kiosk overrides coach selections for consumers
   const activeStudent = isKioskMode ? kioskStudent : activeStudentState;
   const activeSchool = isKioskMode ? kioskSchool : activeSchoolState;
@@ -214,6 +271,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       refreshStudents,
       isKioskMode,
       loginWithHash,
+      loginWithCode,
       logoutKiosk,
     }}>
       {children}

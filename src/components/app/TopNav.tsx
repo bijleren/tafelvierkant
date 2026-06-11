@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw, Pencil, UserCog } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw, Pencil, UserCog, ScanLine } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 import { useLicense, type LicenseStatusCode } from '../../contexts/LicenseContext';
@@ -28,8 +28,10 @@ export default function TopNav() {
   const { activeStudent, setActiveStudent, activeSchool, setActiveSchool } = useStudent();
   const { licenseStatus } = useLicense();
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const loginRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const licStatus = licenseStatus?.status ?? null;
@@ -37,6 +39,7 @@ export default function TopNav() {
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (loginRef.current && !loginRef.current.contains(e.target as Node)) setLoginOpen(false);
     }
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -228,13 +231,37 @@ export default function TopNav() {
             )}
           </div>
         ) : (
-          <Link
-            to="/login"
-            className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
-          >
-            <LogIn className="w-4 h-4" />
-            Inloggen
-          </Link>
+          <div className="relative" ref={loginRef}>
+            <button
+              onClick={() => setLoginOpen(v => !v)}
+              className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              Inloggen
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${loginOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {loginOpen && (
+              <div className="absolute right-0 top-[calc(100%+8px)] w-52 bg-white border border-line rounded-xl shadow-lg overflow-hidden z-50">
+                <Link
+                  to="/login"
+                  onClick={() => setLoginOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors border-b border-line"
+                >
+                  <LogIn className="w-4 h-4 text-ink-soft" />
+                  Leerkracht Login
+                </Link>
+                <Link
+                  to="/leerling"
+                  onClick={() => setLoginOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors"
+                >
+                  <ScanLine className="w-4 h-4 text-orange-500" />
+                  Leerling Login
+                </Link>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </nav>

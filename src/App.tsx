@@ -21,6 +21,7 @@ import RenewSuccess from './pages/RenewSuccess';
 import EditStudent from './pages/EditStudent';
 import EditSchool from './pages/EditSchool';
 import EditProfile from './pages/EditProfile';
+import StudentLogin from './pages/StudentLogin';
 
 // Spinner shared between wrappers
 function Spinner() {
@@ -97,6 +98,7 @@ export default function App() {
           <LicenseProvider>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/leerling" element={<StudentLogin />} />
               <Route path="/register" element={<Register />} />
               <Route path="/" element={<LandingWrapper><Landing /></LandingWrapper>} />
               <Route path="/pricing" element={<LandingWrapper><Pricing /></LandingWrapper>} />
