@@ -133,7 +133,7 @@ export default function TopNav() {
                   </div>
                 </div>
                 <button
-                  onClick={() => { logoutKiosk(); setKioskOpen(false); navigate('/leerling'); }}
+                  onClick={() => { logoutKiosk(); setKioskOpen(false); navigate('/leerling', { state: { fromLogout: true } }); }}
                   className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors"
                 >
                   <LogOut className="w-4 h-4 text-ink-soft" />

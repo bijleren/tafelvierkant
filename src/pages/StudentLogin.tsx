@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
 import { ScanLine, KeyRound, ArrowLeft, AlertCircle, Camera, Eye, EyeOff } from 'lucide-react';
 import { useStudent } from '../contexts/StudentContext';
@@ -8,6 +8,8 @@ import LegalLinks from '../components/app/LegalLinks';
 export default function StudentLogin() {
   const { loginWithHash, loginWithCode } = useStudent();
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromLogout = !!(location.state as { fromLogout?: boolean } | null)?.fromLogout;
 
   // QR scanner
   const [cameraError, setCameraError] = useState('');
@@ -33,8 +35,10 @@ export default function StudentLogin() {
   const [codeLoading, setCodeLoading] = useState(false);
 
   useEffect(() => {
-    startScanner();
-    return () => { stopScanner(); };
+    // After logout the card may still be in front of the camera — delay startup
+    // by 2 s so the student has time to remove it before we start scanning.
+    const timer = setTimeout(startScanner, fromLogout ? 2000 : 0);
+    return () => { clearTimeout(timer); stopScanner(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function startScanner() {
