@@ -170,6 +170,17 @@ export default function Landing() {
 
       {/* ───── MODES ───── */}
       <section className="max-w-3xl mx-auto px-6 pb-16">
+        <div className="mb-8" style={{padding:'56.25% 0 0 0', position:'relative'}}>
+          <iframe
+            src="https://player.vimeo.com/video/1200408559?h=9693cb2651&badge=0&autopause=0&player_id=0&app_id=58479"
+            frameBorder="0"
+            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            style={{position:'absolute', top:0, left:0, width:'100%', height:'100%'}}
+            title="Ecamm Live Recording on 2026-06-10 at 10.20.18"
+          />
+        </div>
+        <script src="https://player.vimeo.com/api/player.js" />
         <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Zes oefenvormen</h2>
         <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning en breuken.</p>
 
