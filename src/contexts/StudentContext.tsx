@@ -18,8 +18,6 @@ export interface Student {
   profile_picture_url: string | null;
 }
 
-export const KIOSK_USER_ID = '0d9d44c0-0d39-454a-8ca0-3a8a693c75d4';
-
 interface StudentContextType {
   schools: School[];
   activeSchool: School | null;
@@ -62,17 +60,13 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   const refreshSchools = useCallback(() => setSchoolsVersion(v => v + 1), []);
   const refreshStudents = useCallback(() => setStudentsVersion(v => v + 1), []);
 
-  // Load coach schools — skipped entirely for the kiosk service user
+  // Load coach schools
   useEffect(() => {
     if (!user) {
       setSchools([]);
       setActiveSchoolState(null);
       setStudents([]);
       setActiveStudentState(null);
-      return;
-    }
-    if (user.id === KIOSK_USER_ID) {
-      setLoadingSchools(false);
       return;
     }
     setLoadingSchools(true);
@@ -138,15 +132,13 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     setActiveStudentState(s);
   }
 
-  async function logoutKiosk() {
+  function logoutKiosk() {
     setIsKioskMode(false);
     setKioskStudent(null);
     setKioskSchool(null);
-    await supabase.auth.signOut({ scope: 'local' });
   }
 
   async function loginWithHash(hash: string): Promise<{ error?: string }> {
-    // Direct SELECT via "Anon can lookup student by access hash" RLS policy
     const { data: studentRow, error: fetchErr } = await supabase
       .from('students')
       .select('id, first_name, last_name, color, profile_picture_url, school_id')
@@ -164,8 +156,8 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       profile_picture_url: studentRow.profile_picture_url,
     };
 
-    // Coach is present: swap student (and school if needed), no JWT required
-    if (user && user.id !== KIOSK_USER_ID) {
+    // Coach is logged in: just swap the active student (and school if needed)
+    if (user) {
       if (!activeSchoolState || activeSchoolState.id !== studentRow.school_id) {
         const { data: schoolRow } = await supabase
           .from('schools')
@@ -184,51 +176,23 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       return {};
     }
 
-    // No coach session: mint a kiosk JWT via edge function
-    try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
-      const resp = await fetch(`${supabaseUrl}/functions/v1/mint-student-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${supabaseAnonKey}`,
-          'Apikey': supabaseAnonKey,
-        },
-        body: JSON.stringify({ access_hash: hash }),
-      });
+    // No coach session: load the school and enter kiosk mode (stays as anon)
+    const { data: schoolRow, error: schoolErr } = await supabase
+      .from('schools')
+      .select('id, name, organization_type')
+      .eq('id', studentRow.school_id)
+      .maybeSingle();
 
-      if (!resp.ok) {
-        const body = await resp.json().catch(() => ({})) as { error?: string };
-        return { error: body.error ?? 'auth_failed' };
-      }
+    if (schoolErr || !schoolRow) return { error: 'school_not_found' };
 
-      const result = await resp.json() as {
-        access_token: string;
-        refresh_token: string;
-        school: { id: string; name: string; organization_type: string | null };
-      };
-
-      const school: School = {
-        id: result.school.id,
-        name: result.school.name,
-        organization_type: (result.school.organization_type ?? null) as OrganizationType | null,
-      };
-
-      // Set kiosk state before setSession so auth state change finds it ready
-      setIsKioskMode(true);
-      setKioskStudent(studentData);
-      setKioskSchool(school);
-
-      await supabase.auth.setSession({
-        access_token: result.access_token,
-        refresh_token: result.refresh_token,
-      });
-
-      return {};
-    } catch {
-      return { error: 'network_error' };
-    }
+    setKioskStudent(studentData);
+    setKioskSchool({
+      id: schoolRow.id,
+      name: schoolRow.name,
+      organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
+    });
+    setIsKioskMode(true);
+    return {};
   }
 
   // Kiosk overrides coach selections for consumers
