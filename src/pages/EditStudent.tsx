@@ -264,6 +264,7 @@ export default function EditStudent() {
   const [lastName, setLastName] = useState('');
   const [color, setColor] = useState(STUDENT_COLORS[0]);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
+  const [symbolUrl, setSymbolUrl] = useState<string | null>(null);
 
   const [studentCode, setStudentCode] = useState<string | null>(null);
   const [accessHash, setAccessHash] = useState<string | null>(null);
@@ -279,15 +280,19 @@ export default function EditStudent() {
 
   // Photo upload state
   const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [cropTarget, setCropTarget] = useState<'profile' | 'symbol'>('profile');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingSymbol, setUploadingSymbol] = useState(false);
   const [photoError, setPhotoError] = useState('');
+  const [symbolError, setSymbolError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const symbolInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!studentId) return;
     supabase
       .from('students')
-      .select('id, first_name, last_name, color, profile_picture_url, student_code, access_hash, pin_code')
+      .select('id, first_name, last_name, color, profile_picture_url, symbol_url, student_code, access_hash, pin_code')
       .eq('id', studentId)
       .single()
       .then(({ data, error: err }) => {
@@ -296,6 +301,7 @@ export default function EditStudent() {
         setLastName(data.last_name ?? '');
         setColor(data.color ?? STUDENT_COLORS[0]);
         setProfilePictureUrl(data.profile_picture_url ?? null);
+        setSymbolUrl(data.symbol_url ?? null);
         setStudentCode(data.student_code ?? null);
         setAccessHash(data.access_hash ?? null);
         setPinCode(data.pin_code ?? '');
@@ -319,69 +325,90 @@ export default function EditStudent() {
     profile_picture_url: profilePictureUrl,
     student_code: studentCode,
     access_hash: accessHash,
+    symbol_url: symbolUrl,
   };
 
-  // Pick file → open crop modal
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const openFilePicker = (target: 'profile' | 'symbol') => {
+    setCropTarget(target);
+    if (target === 'profile') fileInputRef.current?.click();
+    else symbolInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, target: 'profile' | 'symbol') => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setPhotoError('Alleen JPEG, PNG of WebP toegestaan.');
+      if (target === 'profile') setPhotoError('Alleen JPEG, PNG of WebP toegestaan.');
+      else setSymbolError('Alleen JPEG, PNG of WebP toegestaan.');
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setPhotoError('Bestand is te groot (max 10 MB).');
+      if (target === 'profile') setPhotoError('Bestand is te groot (max 10 MB).');
+      else setSymbolError('Bestand is te groot (max 10 MB).');
       return;
     }
-    setPhotoError('');
+    if (target === 'profile') setPhotoError('');
+    else setSymbolError('');
     const reader = new FileReader();
-    reader.onload = ev => { if (ev.target?.result) setCropSrc(ev.target.result as string); };
+    reader.onload = ev => {
+      if (ev.target?.result) {
+        setCropTarget(target);
+        setCropSrc(ev.target.result as string);
+      }
+    };
     reader.readAsDataURL(file);
-    // Reset so same file can be re-picked
     e.target.value = '';
   };
 
-  // After crop → upload to Storage → PATCH students row
   const handleCropConfirm = async (blob: Blob) => {
     if (!studentId || !activeSchool) return;
     setCropSrc(null);
-    setUploadingPhoto(true);
-    setPhotoError('');
 
     const ts = Date.now();
-    const ext = 'jpg';
-    const path = `${activeSchool.id}/${studentId}_profile_${ts}.${ext}`;
+    const path = `${activeSchool.id}/${studentId}_${cropTarget}_${ts}.jpg`;
+
+    if (cropTarget === 'profile') {
+      setUploadingPhoto(true);
+      setPhotoError('');
+    } else {
+      setUploadingSymbol(true);
+      setSymbolError('');
+    }
 
     const { error: storageErr } = await supabase.storage
       .from('student-files')
       .upload(path, blob, { contentType: 'image/jpeg', upsert: true });
 
     if (storageErr) {
-      setPhotoError('Uploaden mislukt. Probeer opnieuw.');
-      setUploadingPhoto(false);
+      if (cropTarget === 'profile') { setPhotoError('Uploaden mislukt. Probeer opnieuw.'); setUploadingPhoto(false); }
+      else { setSymbolError('Uploaden mislukt. Probeer opnieuw.'); setUploadingSymbol(false); }
       return;
     }
 
     const { data: urlData } = supabase.storage.from('student-files').getPublicUrl(path);
     const publicUrl = urlData.publicUrl;
 
+    const field = cropTarget === 'profile' ? 'profile_picture_url' : 'symbol_url';
     const { error: patchErr } = await supabase
       .from('students')
-      .update({ profile_picture_url: publicUrl })
+      .update({ [field]: publicUrl })
       .eq('id', studentId);
 
     if (patchErr) {
-      setPhotoError('Foto opslaan mislukt. Probeer opnieuw.');
-      setUploadingPhoto(false);
+      if (cropTarget === 'profile') { setPhotoError('Foto opslaan mislukt.'); setUploadingPhoto(false); }
+      else { setSymbolError('Icoon opslaan mislukt.'); setUploadingSymbol(false); }
       return;
     }
 
-    setProfilePictureUrl(publicUrl);
-    if (activeStudent?.id === studentId) {
-      setActiveStudent({ ...activeStudent, profile_picture_url: publicUrl });
+    if (cropTarget === 'profile') {
+      setProfilePictureUrl(publicUrl);
+      if (activeStudent?.id === studentId) setActiveStudent({ ...activeStudent, profile_picture_url: publicUrl });
+      refreshStudents();
+      setUploadingPhoto(false);
+    } else {
+      setSymbolUrl(publicUrl);
+      setUploadingSymbol(false);
     }
-    refreshStudents();
-    setUploadingPhoto(false);
   };
 
   const handleRemovePhoto = async () => {
@@ -399,6 +426,17 @@ export default function EditStudent() {
       refreshStudents();
     }
     setUploadingPhoto(false);
+  };
+
+  const handleRemoveSymbol = async () => {
+    if (!studentId) return;
+    setUploadingSymbol(true);
+    const { error: err } = await supabase
+      .from('students')
+      .update({ symbol_url: null })
+      .eq('id', studentId);
+    if (!err) setSymbolUrl(null);
+    setUploadingSymbol(false);
   };
 
   const regenerateCode = async () => {
@@ -530,12 +568,11 @@ export default function EditStudent() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={handleFileChange}
+                onChange={e => handleFileChange(e, 'profile')}
                 className="sr-only"
               />
 
               <div className="flex items-center gap-3">
-                {/* Current photo or placeholder */}
                 <div className="w-16 h-16 rounded-2xl overflow-hidden border border-line flex-shrink-0 bg-brand-tint flex items-center justify-center">
                   {profilePictureUrl ? (
                     <img src={profilePictureUrl} alt="Profielfoto" className="w-full h-full object-cover" />
@@ -548,7 +585,7 @@ export default function EditStudent() {
                   <button
                     type="button"
                     disabled={uploadingPhoto}
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => openFilePicker('profile')}
                     className="flex items-center justify-center gap-2 px-3 py-2 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
                   >
                     {uploadingPhoto ? (
@@ -577,6 +614,66 @@ export default function EditStudent() {
                 <p className="text-xs font-semibold text-wrong-line flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                   {photoError}
+                </p>
+              )}
+              <p className="text-xs font-semibold text-ink-soft/60">JPEG, PNG of WebP — max 10 MB</p>
+            </div>
+
+            {/* Symbol / icon upload */}
+            <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-3">
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Icoon / symbool</p>
+              <p className="text-xs font-semibold text-ink-soft/60 -mt-1">Wordt als badge op de Webwijzer-kaart getoond.</p>
+
+              <input
+                ref={symbolInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={e => handleFileChange(e, 'symbol')}
+                className="sr-only"
+              />
+
+              <div className="flex items-center gap-3">
+                <div className="w-16 h-16 rounded-2xl overflow-hidden border border-line flex-shrink-0 bg-brand-tint flex items-center justify-center">
+                  {symbolUrl ? (
+                    <img src={symbolUrl} alt="Icoon" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-2xl select-none">🏷️</span>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2 flex-1">
+                  <button
+                    type="button"
+                    disabled={uploadingSymbol}
+                    onClick={() => openFilePicker('symbol')}
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
+                  >
+                    {uploadingSymbol ? (
+                      <span className="w-3.5 h-3.5 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    {uploadingSymbol ? 'Bezig…' : symbolUrl ? 'Icoon wijzigen' : 'Icoon uploaden'}
+                  </button>
+
+                  {symbolUrl && (
+                    <button
+                      type="button"
+                      disabled={uploadingSymbol}
+                      onClick={handleRemoveSymbol}
+                      className="flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-wrong-line/70 hover:text-wrong-line hover:bg-wrong-bg border border-transparent hover:border-wrong-line/20 rounded-xl transition-colors disabled:opacity-50"
+                    >
+                      <X className="w-3 h-3" />
+                      Verwijderen
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {symbolError && (
+                <p className="text-xs font-semibold text-wrong-line flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  {symbolError}
                 </p>
               )}
               <p className="text-xs font-semibold text-ink-soft/60">JPEG, PNG of WebP — max 10 MB</p>
