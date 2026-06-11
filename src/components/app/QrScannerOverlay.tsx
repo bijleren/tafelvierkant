@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import { X, ScanLine, Camera } from 'lucide-react';
+import { X, ScanLine, Camera, CheckCircle, XCircle } from 'lucide-react';
 import { useStudent } from '../../contexts/StudentContext';
+
+const COUNTDOWN_SECONDS = 5;
 
 interface Props {
   onClose: () => void;
@@ -10,21 +12,65 @@ interface Props {
 
 export default function QrScannerOverlay({ onClose, onFound }: Props) {
   const { loginWithHash } = useStudent();
+  const loginWithHashRef = useRef(loginWithHash);
+  useEffect(() => { loginWithHashRef.current = loginWithHash; }, [loginWithHash]);
+
   const [cameraError, setCameraError] = useState('');
   const [scannerStarted, setScannerStarted] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Countdown state
+  const [pendingHash, setPendingHash] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
+
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
-  // Ref mirrors processing state so the scanner callback (closed over at start)
-  // always sees the current value — avoids the stale-closure double-scan bug.
   const processingRef = useRef(false);
+  const pendingHashRef = useRef<string | null>(null);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scannerId = useRef(`qr-${Math.random().toString(36).slice(2)}`);
 
   useEffect(() => {
     startScanner();
-    return () => { stopScanner(); };
+    return () => {
+      clearCountdown();
+      stopScanner();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function clearCountdown() {
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+  }
+
+  function startCountdown(hash: string) {
+    clearCountdown();
+    pendingHashRef.current = hash;
+    setPendingHash(hash);
+    setCountdown(COUNTDOWN_SECONDS);
+
+    let remaining = COUNTDOWN_SECONDS;
+    countdownTimerRef.current = setInterval(() => {
+      remaining -= 1;
+      setCountdown(remaining);
+      if (remaining <= 0) {
+        clearCountdown();
+        doLogin(pendingHashRef.current!);
+      }
+    }, 1000);
+  }
+
+  function cancelCountdown() {
+    clearCountdown();
+    pendingHashRef.current = null;
+    setPendingHash(null);
+    setCountdown(COUNTDOWN_SECONDS);
+    // Restart scanner so another student can try
+    startScanner();
+  }
 
   async function startScanner() {
     if (scannerRef.current || startingRef.current) return;
@@ -37,32 +83,20 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 240, height: 240 } },
         (decodedText) => {
-          // Use ref (not state) to avoid stale closure — processing state seen
-          // by this callback would always be the value at scanner-start time.
-          if (processingRef.current || !scannerRef.current) return;
-          console.group('[QR scan fired]');
-          console.log('raw text  :', decodedText);
-          console.log('has ?h=   :', decodedText.includes('?h='));
-          // Use split + decodeURIComponent — NOT URLSearchParams.get() which
-          // converts '+' to space, corrupting ~1/3 of base64 access_hashes.
+          if (processingRef.current || pendingHashRef.current) return;
+
           let hash: string | null = null;
           try {
             if (decodedText.includes('?h=')) {
               let raw = decodedText.split('?h=')[1];
               if (raw.includes('&')) raw = raw.split('&')[0];
               hash = decodeURIComponent(raw);
-              console.log('raw param :', raw);
-              console.log('decoded   :', hash);
-              console.log('length    :', hash.length);
-            } else {
-              console.warn('No ?h= param — QR code format not recognised');
             }
-          } catch (e) {
-            console.error('Hash extraction error:', e);
-          }
-          console.groupEnd();
+          } catch { /* ignore */ }
           if (!hash) return;
-          handleHash(hash);
+
+          // Stop scanner so we're not in a hot loop while counting down
+          stopScanner().then(() => startCountdown(hash!));
         },
         () => { /* ignore per-frame decode errors */ },
       );
@@ -85,14 +119,15 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
     } catch { /* ignore DOM cleanup errors */ }
   }
 
-  async function handleHash(hash: string) {
-    console.log('[QR] handleHash → calling loginWithHash');
+  async function doLogin(hash: string) {
+    clearCountdown();
+    pendingHashRef.current = null;
+    setPendingHash(null);
     processingRef.current = true;
     setProcessing(true);
     setErrorMsg('');
     await stopScanner();
-    const result = await loginWithHash(hash);
-    console.log('[QR] loginWithHash result:', result);
+    const result = await loginWithHashRef.current(hash);
     processingRef.current = false;
     if (result.error) {
       setErrorMsg(
@@ -107,6 +142,11 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
       onClose();
     }
   }
+
+  // Circumference for the SVG circle progress ring
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const progress = pendingHash ? (countdown / COUNTDOWN_SECONDS) * circumference : 0;
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/80 flex flex-col items-center justify-center p-4">
@@ -126,7 +166,7 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
           </button>
         </div>
 
-        {/* Scanner viewport or camera error */}
+        {/* Body */}
         {cameraError ? (
           <div className="p-8 text-center space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-brand-tint border border-brand-soft flex items-center justify-center mx-auto">
@@ -139,6 +179,56 @@ export default function QrScannerOverlay({ onClose, onFound }: Props) {
             >
               Opnieuw proberen
             </button>
+          </div>
+        ) : pendingHash ? (
+          /* Countdown UI */
+          <div className="p-6 flex flex-col items-center gap-5">
+            <div className="relative w-16 h-16 flex items-center justify-center">
+              <svg className="absolute inset-0 -rotate-90" width="64" height="64">
+                <circle
+                  cx="32" cy="32" r={radius}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  className="text-line"
+                />
+                <circle
+                  cx="32" cy="32" r={radius}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={circumference - progress}
+                  strokeLinecap="round"
+                  className="text-brand transition-[stroke-dashoffset] duration-700 ease-linear"
+                />
+              </svg>
+              <span className="font-fredoka font-bold text-2xl text-ink leading-none">{countdown}</span>
+            </div>
+
+            <div className="text-center">
+              <p className="font-fredoka font-bold text-base text-ink">Kaart herkend!</p>
+              <p className="text-sm font-semibold text-ink-soft mt-0.5">
+                Leerling wordt over {countdown} seconde{countdown !== 1 ? 'n' : ''} ingelogd
+              </p>
+            </div>
+
+            <div className="flex gap-3 w-full">
+              <button
+                onClick={cancelCountdown}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-line font-fredoka font-semibold text-sm text-ink hover:bg-brand-tint transition-colors"
+              >
+                <XCircle className="w-4 h-4 text-ink-soft" />
+                Annuleren
+              </button>
+              <button
+                onClick={() => doLogin(pendingHash)}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand hover:bg-brand-dark font-fredoka font-semibold text-sm text-white transition-colors"
+              >
+                <CheckCircle className="w-4 h-4" />
+                Nu inloggen
+              </button>
+            </div>
           </div>
         ) : (
           <>
