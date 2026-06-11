@@ -55,10 +55,11 @@ export default function StudentLogin() {
 
           if (!scanningRef.current && scannerRef.current) {
             handleHash(hash);
-          } else {
-            // Guard blocked auto-login — store for manual fallback button
+          } else if (!scanningRef.current && !scannerRef.current) {
+            // Scanner stopped but no login in progress — offer manual fallback
             setPendingHash(hash);
           }
+          // if scanningRef.current is true, auto-login already running — ignore
         },
         () => { /* ignore per-frame decode errors */ },
       );
