@@ -7,6 +7,8 @@ import { ChevronLeft, Save, Trash2, AlertCircle, Camera, Upload, X, ZoomIn, Zoom
 import { supabase } from '../lib/supabase';
 import { useStudent } from '../contexts/StudentContext';
 import { StudentAvatar } from './StudentPicker';
+import { WebwijzerCard } from '../components/app/WebwijzerCard';
+import type { WebwijzerStudent } from '../components/app/WebwijzerCard';
 import type { Student } from '../contexts/StudentContext';
 
 const STUDENT_COLORS = [
@@ -263,6 +265,9 @@ export default function EditStudent() {
   const [color, setColor] = useState(STUDENT_COLORS[0]);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
 
+  const [studentCode, setStudentCode] = useState<string | null>(null);
+  const [accessHash, setAccessHash] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -279,7 +284,7 @@ export default function EditStudent() {
     if (!studentId) return;
     supabase
       .from('students')
-      .select('id, first_name, last_name, color, profile_picture_url')
+      .select('id, first_name, last_name, color, profile_picture_url, student_code, access_hash')
       .eq('id', studentId)
       .single()
       .then(({ data, error: err }) => {
@@ -288,6 +293,8 @@ export default function EditStudent() {
         setLastName(data.last_name ?? '');
         setColor(data.color ?? STUDENT_COLORS[0]);
         setProfilePictureUrl(data.profile_picture_url ?? null);
+        setStudentCode(data.student_code ?? null);
+        setAccessHash(data.access_hash ?? null);
         setLoading(false);
       });
   }, [studentId, navigate]);
@@ -298,6 +305,16 @@ export default function EditStudent() {
     last_name: lastName || 'N',
     color,
     profile_picture_url: profilePictureUrl,
+  };
+
+  const webwijzerStudent: WebwijzerStudent = {
+    id: studentId ?? 'preview',
+    first_name: firstName || 'Voornaam',
+    last_name: lastName || 'Achternaam',
+    color,
+    profile_picture_url: profilePictureUrl,
+    student_code: studentCode,
+    access_hash: accessHash,
   };
 
   // Pick file → open crop modal
@@ -622,6 +639,9 @@ export default function EditStudent() {
               </div>
             )}
           </div>
+
+          {/* Webwijzer card */}
+          <WebwijzerCard student={webwijzerStudent} />
 
         </div>
       </div>
