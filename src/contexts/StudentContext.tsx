@@ -204,7 +204,8 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       }
 
       const result = await resp.json() as {
-        token: string;
+        access_token: string;
+        refresh_token: string;
         school: { id: string; name: string; organization_type: string | null };
       };
 
@@ -220,8 +221,8 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       setKioskSchool(school);
 
       await supabase.auth.setSession({
-        access_token: result.token,
-        refresh_token: result.token,
+        access_token: result.access_token,
+        refresh_token: result.refresh_token,
       });
 
       return {};

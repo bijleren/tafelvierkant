@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { SignJWT } from "npm:jose@5";
 
 const KIOSK_USER_ID = "0d9d44c0-0d39-454a-8ca0-3a8a693c75d4";
 
@@ -26,12 +25,14 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const supabase = createClient(
+    const adminClient = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
     );
 
-    const { data: student, error: studentErr } = await supabase
+    // Verify the access hash and load the student
+    const { data: student, error: studentErr } = await adminClient
       .from("students")
       .select("id, first_name, last_name, color, profile_picture_url, school_id")
       .eq("access_hash", access_hash)
@@ -46,7 +47,8 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const { data: school, error: schoolErr } = await supabase
+    // Load the school
+    const { data: school, error: schoolErr } = await adminClient
       .from("schools")
       .select("id, name, organization_type")
       .eq("id", student.school_id)
@@ -60,32 +62,17 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const jwtSecret = Deno.env.get("SUPABASE_JWT_SECRET");
-    if (!jwtSecret) {
-      return new Response(
-        JSON.stringify({ error: "jwt_not_configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+    // Create a Supabase session for the kiosk service user — no JWT secret needed
+    const { data: sessionData, error: sessionErr } = await adminClient.auth.admin.createSession({
+      user_id: KIOSK_USER_ID,
+    });
 
-    const secret = new TextEncoder().encode(jwtSecret);
-    const now = Math.floor(Date.now() / 1000);
-
-    const token = await new SignJWT({
-      role: "authenticated",
-      student_id: student.id,
-      school_id: student.school_id,
-    })
-      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
-      .setSubject(KIOSK_USER_ID)
-      .setAudience("authenticated")
-      .setIssuedAt(now)
-      .setExpirationTime(now + 12 * 60 * 60)
-      .sign(secret);
+    if (sessionErr) throw sessionErr;
 
     return new Response(
       JSON.stringify({
-        token,
+        access_token: sessionData.session.access_token,
+        refresh_token: sessionData.session.refresh_token,
         student: {
           id: student.id,
           first_name: student.first_name,
