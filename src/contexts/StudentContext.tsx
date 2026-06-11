@@ -195,24 +195,16 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       return {};
     }
 
-    // No coach session: load the school and enter kiosk mode (stays as anon)
-    const { data: schoolRow, error: schoolErr } = await supabase
-      .from('schools')
-      .select('id, name, organization_type')
-      .eq('id', studentRow.school_id)
-      .maybeSingle();
-
-    console.log('[StudentContext] schools query result — data:', schoolRow, 'error:', schoolErr);
-    if (schoolErr || !schoolRow) return { error: 'school_not_found' };
-
+    // No coach session: kiosk mode. The school_id already came from the student
+    // row — no extra schools query needed (anon role can't read schools anyway).
     setKioskStudent(studentData);
     setKioskSchool({
-      id: schoolRow.id,
-      name: schoolRow.name,
-      organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
+      id: studentRow.school_id,
+      name: '',
+      organization_type: null,
     });
     setIsKioskMode(true);
-    console.log('[StudentContext] kiosk mode activated for', studentData.first_name, 'at', schoolRow.name);
+    console.log('[StudentContext] kiosk mode activated for', studentData.first_name);
     return {};
   }
 
