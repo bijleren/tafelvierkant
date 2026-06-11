@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { Square, StopCircle, ChevronLeft, Play } from 'lucide-react';
+import { Square, StopCircle, ChevronLeft, Play, ScanLine } from 'lucide-react';
+import QrScannerOverlay from '../components/app/QrScannerOverlay';
 
 import ExerciseSelector from '../components/app/ExerciseSelector';
 import Settings from '../components/app/Settings';
@@ -50,8 +51,23 @@ export default function Home() {
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
+  const [showScanner, setShowScanner] = useState(false);
+  const [switchToast, setSwitchToast] = useState('');
 
   const isTafeltest = game.exerciseType === 'tafeltest';
+
+  // Show a brief toast when the active student changes via QR scan
+  const prevStudentId = useRef<string | null>(null);
+  useEffect(() => {
+    const newId = activeStudent?.id ?? null;
+    const prevId = prevStudentId.current;
+    if (prevId !== null && newId !== null && prevId !== newId) {
+      setSwitchToast(`Gewisseld naar ${activeStudent!.first_name}`);
+      const t = setTimeout(() => setSwitchToast(''), 2500);
+      return () => clearTimeout(t);
+    }
+    prevStudentId.current = newId;
+  }, [activeStudent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const snapshotRef = useRef<SessionSnapshot>({
     studentId: '',
@@ -672,6 +688,29 @@ export default function Home() {
           snapshot={stopSnapshot}
           onConfirm={handleConfirmStop}
           onCancel={handleCancelStop}
+        />
+      )}
+
+      {/* QR hot-swap button — fixed bottom-right, above fullscreen button */}
+      <button
+        onClick={() => setShowScanner(true)}
+        title="Wissel leerling via QR-kaart"
+        className="fixed bottom-4 right-4 z-[110] w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-line shadow-md text-ink-soft hover:text-brand hover:border-brand-soft hover:bg-brand-tint transition-all duration-150 hover:scale-105"
+      >
+        <ScanLine className="w-4 h-4" />
+      </button>
+
+      {/* Student-switch toast */}
+      {switchToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[150] px-4 py-2.5 bg-ink text-white font-fredoka font-semibold text-sm rounded-xl shadow-lg animate-fade-in pointer-events-none">
+          {switchToast}
+        </div>
+      )}
+
+      {showScanner && (
+        <QrScannerOverlay
+          onClose={() => setShowScanner(false)}
+          onFound={() => setAppPhase('pick')}
         />
       )}
     </div>

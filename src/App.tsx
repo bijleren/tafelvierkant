@@ -1,7 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { StudentProvider, useStudent } from './contexts/StudentContext';
+import { StudentProvider, useStudent, KIOSK_USER_ID } from './contexts/StudentContext';
 import { LicenseProvider } from './contexts/LicenseContext';
+import { supabase } from './lib/supabase';
 import TopNav from './components/app/TopNav';
 import CookieBanner from './components/app/CookieBanner';
 import FullscreenButton from './components/app/FullscreenButton';
@@ -43,9 +45,26 @@ function LandingWrapper({ children }: { children: React.ReactNode }) {
 // For /app — accessible to guests AND logged-in users; shows pickers when setup is incomplete
 function AppWrapper({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const { activeSchool, loadingSchools, activeStudent, loadingStudents } = useStudent();
+  const { activeSchool, loadingSchools, activeStudent, loadingStudents, isKioskMode, loginWithHash } = useStudent();
 
-  if (loading || (user && loadingSchools)) return <Spinner />;
+  // Cold-start: process ?h= QR hash from a printed student card URL
+  useEffect(() => {
+    if (loading) return;
+    const params = new URLSearchParams(window.location.search);
+    const hash = params.get('h');
+    if (!hash) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    loginWithHash(hash);
+  }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Kiosk session in localStorage without React state (page reload) — sign out and let user scan again
+  const kioskOrphan = user?.id === KIOSK_USER_ID && !isKioskMode;
+  useEffect(() => {
+    if (kioskOrphan) supabase.auth.signOut({ scope: 'local' });
+  }, [kioskOrphan]);
+
+  if (loading || kioskOrphan || (!isKioskMode && user && loadingSchools)) return <Spinner />;
+  if (isKioskMode) return <><TopNav />{children}</>;
   if (user && !activeSchool) return <><TopNav /><SchoolPicker /></>;
   if (user && loadingStudents) return <Spinner />;
   if (user && !activeStudent) return <><TopNav /><StudentPicker /></>;

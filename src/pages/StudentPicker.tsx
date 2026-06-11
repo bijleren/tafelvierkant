@@ -1,8 +1,9 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Search, UserPlus, X, AlertCircle, Pencil } from 'lucide-react';
+import { ChevronLeft, Search, UserPlus, X, AlertCircle, Pencil, ScanLine } from 'lucide-react';
 import { Student, useStudent } from '../contexts/StudentContext';
 import { supabase } from '../lib/supabase';
+import QrScannerOverlay from '../components/app/QrScannerOverlay';
 
 const FALLBACK_COLOR = '#946B29';
 
@@ -211,6 +212,7 @@ export default function StudentPicker() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
 
   const filtered = students.filter(s =>
     `${s.first_name} ${s.last_name}`.toLowerCase().includes(query.toLowerCase())
@@ -238,14 +240,24 @@ export default function StudentPicker() {
               <p className="text-ink-soft font-semibold text-base">Kies een leerling om te starten.</p>
             </div>
             {!showAddForm && (
-              <button
-                onClick={() => setShowAddForm(true)}
-                className="flex items-center gap-1.5 px-3 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm flex-shrink-0 mt-1"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span className="hidden sm:inline">Leerling toevoegen</span>
-                <span className="sm:hidden">Nieuw</span>
-              </button>
+              <div className="flex gap-2 flex-shrink-0 mt-1">
+                <button
+                  onClick={() => setShowScanner(true)}
+                  className="flex items-center gap-1.5 px-3 py-2.5 bg-white hover:bg-brand-tint border border-line hover:border-brand-soft text-ink-soft hover:text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm"
+                  title="Scan QR-kaart"
+                >
+                  <ScanLine className="w-4 h-4" />
+                  <span className="hidden sm:inline">Scan kaart</span>
+                </button>
+                <button
+                  onClick={() => setShowAddForm(true)}
+                  className="flex items-center gap-1.5 px-3 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span className="hidden sm:inline">Leerling toevoegen</span>
+                  <span className="sm:hidden">Nieuw</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -269,15 +281,24 @@ export default function StudentPicker() {
               <div className="bg-white border border-line rounded-2xl p-8 text-center space-y-3">
                 <p className="font-fredoka font-bold text-lg text-ink">Nog geen leerlingen</p>
                 <p className="text-ink-soft text-sm font-semibold">
-                  Voeg de eerste leerling toe om te beginnen met oefenen.
+                  Voeg de eerste leerling toe of scan een QR-kaart.
                 </p>
-                <button
-                  onClick={() => setShowAddForm(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm mt-1"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  Leerling toevoegen
-                </button>
+                <div className="flex justify-center gap-2 flex-wrap mt-1">
+                  <button
+                    onClick={() => setShowScanner(true)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-brand-tint border border-line hover:border-brand-soft text-ink-soft hover:text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm"
+                  >
+                    <ScanLine className="w-4 h-4" />
+                    Scan kaart
+                  </button>
+                  <button
+                    onClick={() => setShowAddForm(true)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Leerling toevoegen
+                  </button>
+                </div>
               </div>
             )}
 
@@ -318,6 +339,10 @@ export default function StudentPicker() {
           </div>
         )}
       </div>
+
+      {showScanner && (
+        <QrScannerOverlay onClose={() => setShowScanner(false)} />
+      )}
     </div>
   );
 }
