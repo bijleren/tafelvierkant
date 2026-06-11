@@ -6,6 +6,7 @@ import { useStudent } from '../../contexts/StudentContext';
 import { useLicense, type LicenseStatusCode } from '../../contexts/LicenseContext';
 import { StudentAvatar } from '../../pages/StudentPicker';
 
+
 function LicenseBadge({ status }: { status: LicenseStatusCode | null }) {
   if (!status || status === 'active') return null;
   const map: Record<string, { label: string; cls: string }> = {
@@ -25,10 +26,12 @@ function LicenseBadge({ status }: { status: LicenseStatusCode | null }) {
 
 export default function TopNav() {
   const { user, signOut } = useAuth();
-  const { activeStudent, setActiveStudent, activeSchool, setActiveSchool } = useStudent();
+  const { activeStudent, setActiveStudent, activeSchool, setActiveSchool, isKioskMode, logoutKiosk } = useStudent();
   const { licenseStatus } = useLicense();
   const [open, setOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [kioskOpen, setKioskOpen] = useState(false);
+  const kioskRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const loginRef = useRef<HTMLDivElement>(null);
@@ -40,6 +43,7 @@ export default function TopNav() {
     function handler(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
       if (loginRef.current && !loginRef.current.contains(e.target as Node)) setLoginOpen(false);
+      if (kioskRef.current && !kioskRef.current.contains(e.target as Node)) setKioskOpen(false);
     }
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -106,7 +110,39 @@ export default function TopNav() {
         </div>
 
         {/* Right: account */}
-        {user ? (
+        {isKioskMode && activeStudent ? (
+          <div className="relative" ref={kioskRef}>
+            <button
+              onClick={() => setKioskOpen(v => !v)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-line hover:border-brand-soft transition-colors bg-white"
+            >
+              <StudentAvatar student={activeStudent} size="sm" />
+              <span className="hidden sm:block font-bold text-sm text-ink max-w-[110px] truncate">
+                {activeStudent.first_name} {activeStudent.last_name}
+              </span>
+              <ChevronDown className={`w-4 h-4 text-ink-soft transition-transform duration-200 ${kioskOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {kioskOpen && (
+              <div className="absolute right-0 top-[calc(100%+8px)] w-52 bg-white border border-line rounded-xl shadow-lg overflow-hidden z-50">
+                <div className="px-4 py-3 border-b border-line bg-brand-tint flex items-center gap-2.5">
+                  <StudentAvatar student={activeStudent} size="sm" />
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-ink truncate">{activeStudent.first_name} {activeStudent.last_name}</p>
+                    <p className="text-xs text-ink-soft">Ingelogd als leerling</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => { logoutKiosk(); setKioskOpen(false); navigate('/leerling'); }}
+                  className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors"
+                >
+                  <LogOut className="w-4 h-4 text-ink-soft" />
+                  Uitloggen
+                </button>
+              </div>
+            )}
+          </div>
+        ) : user ? (
           <div className="relative" ref={ref}>
             <button
               onClick={() => setOpen(v => !v)}
@@ -265,6 +301,7 @@ export default function TopNav() {
         )}
       </div>
     </nav>
+
     </>
   );
 }
