@@ -14,11 +14,6 @@ export default function StudentLogin() {
   const [scannerStarted, setScannerStarted] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
-  // Debug: show every raw decode in the UI so we can see what the camera reads
-  const [lastRawScan, setLastRawScan] = useState<string | null>(null);
-  const [scanCount, setScanCount] = useState(0);
-  const [debugLoginResult, setDebugLoginResult] = useState<string | null>(null);
-  const [debugLoading, setDebugLoading] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
   const scanningRef = useRef(false); // mirrors scanning state — avoids stale closure
@@ -47,11 +42,6 @@ export default function StudentLogin() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
-          // Always record the raw scan in state so it shows in the UI debug panel
-          setLastRawScan(decodedText);
-          setScanCount(n => n + 1);
-          console.log('[QR decoded]', decodedText);
-
           if (scanningRef.current || !scannerRef.current) return;
 
           let hash: string | null = null;
@@ -59,15 +49,7 @@ export default function StudentLogin() {
             if (decodedText.includes('?h=')) {
               let raw = decodedText.split('?h=')[1];
               if (raw.includes('&')) raw = raw.split('&')[0];
-              const decoded = decodeURIComponent(raw);
-              console.group('[QR hash transform]');
-              console.log('1. full URL scanned :', decodedText);
-              console.log('2. raw param (?h=…) :', raw);
-              console.log('3. after decodeURIComponent:', decoded);
-              console.log('4. char codes         :', [...decoded].map(c => `${c}(${c.charCodeAt(0)})`).join(' '));
-              console.log('5. contains "+" :', decoded.includes('+'), '| contains "=" :', decoded.includes('='));
-              console.groupEnd();
-              hash = decoded;
+              hash = decodeURIComponent(raw);
             }
           } catch { /* ignore */ }
           if (!hash) return;
@@ -95,47 +77,18 @@ export default function StudentLogin() {
   }
 
   async function handleHash(hash: string) {
-    console.log('[StudentLogin] handleHash → calling loginWithHash');
     scanningRef.current = true;
     setScanning(true);
     setScanError('');
-    setDebugLoginResult('⏳ bezig…');
     await stopScanner();
     const result = await loginWithHash(hash);
-    console.log('[StudentLogin] loginWithHash result:', result);
     scanningRef.current = false;
     if (result.error) {
       const msg = result.error === 'not_found' ? 'QR-code niet herkend. Probeer opnieuw.' : 'Inloggen mislukt. Probeer opnieuw.';
       setScanError(msg);
-      setDebugLoginResult(`❌ fout: ${result.error}`);
       setScanning(false);
       startScanner();
     } else {
-      setDebugLoginResult('✅ gelukt! Navigeren naar /app…');
-      navigate('/app');
-    }
-  }
-
-  async function debugManualLogin() {
-    if (!lastRawScan || debugLoading) return;
-    setDebugLoading(true);
-    setDebugLoginResult('⏳ handmatig proberen…');
-    let hash: string | null = null;
-    try {
-      if (lastRawScan.includes('?h=')) {
-        let raw = lastRawScan.split('?h=')[1];
-        if (raw.includes('&')) raw = raw.split('&')[0];
-        hash = decodeURIComponent(raw);
-      }
-    } catch { /* ignore */ }
-    if (!hash) { setDebugLoginResult('❌ geen hash gevonden in scan'); setDebugLoading(false); return; }
-    const result = await loginWithHash(hash);
-    console.log('[Debug manual login] result:', result);
-    setDebugLoading(false);
-    if (result.error) {
-      setDebugLoginResult(`❌ fout: ${result.error} (hash: ${hash.slice(0, 12)}…)`);
-    } else {
-      setDebugLoginResult('✅ gelukt! Navigeren…');
       navigate('/app');
     }
   }
@@ -221,42 +174,6 @@ export default function StudentLogin() {
                   )}
                 </div>
 
-                {/* ── DEBUG PANEL (temporary) ── */}
-                <div className="mx-3 mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left space-y-1.5">
-                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">Debug — tijdelijk</p>
-                  <p className="text-xs font-semibold text-amber-800">
-                    Camera: <span className="font-mono">{scannerStarted ? '✅ actief' : cameraError ? '❌ fout' : '⏳ opstarten'}</span>
-                  </p>
-                  <p className="text-xs font-semibold text-amber-800">
-                    QR detecties: <span className="font-mono">{scanCount}</span>
-                  </p>
-                  {lastRawScan && (
-                    <>
-                      <p className="text-xs font-semibold text-amber-800">Laatste scan:</p>
-                      <p className="font-mono text-[10px] break-all bg-white border border-amber-200 rounded-lg px-2 py-1 text-amber-900 select-all">
-                        {lastRawScan}
-                      </p>
-                      <p className="text-[10px] text-amber-700">
-                        Bevat ?h=: <span className="font-mono font-bold">{lastRawScan.includes('?h=') ? '✅ ja' : '❌ nee — verkeerd formaat!'}</span>
-                      </p>
-                      <button
-                        onClick={debugManualLogin}
-                        disabled={debugLoading}
-                        className="w-full mt-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-bold transition-colors"
-                      >
-                        {debugLoading ? '⏳ bezig…' : '🔑 Handmatig inloggen met laatste scan'}
-                      </button>
-                    </>
-                  )}
-                  {debugLoginResult && (
-                    <p className="text-xs font-bold text-amber-900 bg-white border border-amber-300 rounded-lg px-2 py-1">
-                      Login resultaat: {debugLoginResult}
-                    </p>
-                  )}
-                  {!lastRawScan && scannerStarted && (
-                    <p className="text-[10px] text-amber-600 italic">Nog geen QR gedetecteerd</p>
-                  )}
-                </div>
               </>
             )}
           </div>

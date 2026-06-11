@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw, Pencil, UserCog, ScanLine } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, Users, School, BarChart2, Grid3X3, Tag, HelpCircle, RefreshCw, Pencil, UserCog } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 import { useLicense, type LicenseStatusCode } from '../../contexts/LicenseContext';
@@ -101,7 +101,7 @@ export default function TopNav() {
             <span className="hidden sm:inline">Prijzen</span>
           </Link>
 
-          {activeStudent && (
+          {activeStudent && !isKioskMode && (
             <Link to="/history" className={navLinkClass(isHistory)}>
               <BarChart2 className="w-4 h-4" />
               <span className="hidden sm:inline">Geschiedenis</span>
@@ -282,18 +282,10 @@ export default function TopNav() {
                 <Link
                   to="/login"
                   onClick={() => setLoginOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors border-b border-line"
-                >
-                  <LogIn className="w-4 h-4 text-ink-soft" />
-                  Leerkracht Login
-                </Link>
-                <Link
-                  to="/leerling"
-                  onClick={() => setLoginOpen(false)}
                   className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-ink hover:bg-brand-tint transition-colors"
                 >
-                  <ScanLine className="w-4 h-4 text-orange-500" />
-                  Leerling Login
+                  <LogIn className="w-4 h-4 text-ink-soft" />
+                  Leerkracht inloggen
                 </Link>
               </div>
             )}
