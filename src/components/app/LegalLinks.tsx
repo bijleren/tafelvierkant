@@ -31,7 +31,9 @@ export default function LegalLinks() {
           </button>
         </div>
         <div className="opacity-70">
-          &copy; {year} tafelvierkant &mdash; een app van{' '}
+          &copy; {year} tafelvierkant{' '}
+          <span className="opacity-60">v1.0</span>
+          {' '}&mdash; een app van{' '}
           <a href="https://bijleren.eu" target="_blank" rel="noopener noreferrer" className="hover:text-ink transition-colors">
             bijleren.eu
           </a>

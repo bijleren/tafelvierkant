@@ -253,6 +253,9 @@ export default function EditSchool() {
         <div className="bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
           <div className="px-5 py-3 bg-brand-tint border-b border-brand-soft">
             <p className="text-xs font-bold text-brand uppercase tracking-wide">Uitnodigingscode</p>
+            <p className="text-xs font-semibold text-brand/70 mt-0.5">
+              Deel deze code met collega's of familieleden om hen uit te nodigen voor deze groep.
+            </p>
           </div>
           <div className="px-5 py-4 flex items-center justify-between gap-3">
             {school.school_code ? (
