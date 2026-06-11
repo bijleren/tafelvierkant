@@ -229,36 +229,21 @@ export function StudentProvider({ children }: { children: ReactNode }) {
 
     if (user) {
       if (!activeSchoolState || activeSchoolState.id !== studentRow.school_id) {
-        const { data: schoolRow } = await supabase
-          .from('schools')
-          .select('id, name, organization_type')
-          .eq('id', studentRow.school_id)
-          .maybeSingle();
-        if (schoolRow) {
-          setActiveSchoolState({
-            id: schoolRow.id,
-            name: schoolRow.name,
-            organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
-          });
-        }
+        setActiveSchoolState({
+          id: studentRow.school_id,
+          name: studentRow.school_name ?? '',
+          organization_type: (studentRow.organization_type ?? null) as OrganizationType | null,
+        });
       }
       setActiveStudentState(studentData);
       return {};
     }
 
-    const { data: schoolRow, error: schoolErr } = await supabase
-      .from('schools')
-      .select('id, name, organization_type')
-      .eq('id', studentRow.school_id)
-      .maybeSingle();
-
-    if (schoolErr || !schoolRow) return { error: 'school_not_found' };
-
     setKioskStudent(studentData);
     setKioskSchool({
-      id: schoolRow.id,
-      name: schoolRow.name,
-      organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
+      id: studentRow.school_id,
+      name: studentRow.school_name ?? '',
+      organization_type: (studentRow.organization_type ?? null) as OrganizationType | null,
     });
     setIsKioskMode(true);
     return {};
