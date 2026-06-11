@@ -47,11 +47,20 @@ function AppWrapper({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const { activeSchool, loadingSchools, activeStudent, loadingStudents, isKioskMode, loginWithHash } = useStudent();
 
-  // Cold-start: process ?h= QR hash from a printed student card URL
+  // Cold-start: process ?h= QR hash from a printed student card URL.
+  // Use split + decodeURIComponent — NOT URLSearchParams.get() which converts
+  // '+' to space and corrupts ~1/3 of base64 access_hashes.
   useEffect(() => {
     if (loading) return;
-    const params = new URLSearchParams(window.location.search);
-    const hash = params.get('h');
+    const search = window.location.search;
+    let hash: string | null = null;
+    if (search.includes('h=')) {
+      const match = /[?&]h=([^&]*)/.exec(search);
+      if (match) {
+        hash = decodeURIComponent(match[1]);
+        console.log('[App cold-start] Extracted hash length:', hash.length, 'value:', hash);
+      }
+    }
     if (!hash) return;
     window.history.replaceState({}, '', window.location.pathname);
     loginWithHash(hash);

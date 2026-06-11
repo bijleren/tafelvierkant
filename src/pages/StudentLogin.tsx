@@ -42,11 +42,22 @@ export default function StudentLogin() {
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
           if (scanning || !scannerRef.current) return;
+          console.log('[StudentLogin QR] Raw scan:', decodedText);
+          // Use split + decodeURIComponent — NOT URLSearchParams.get() which
+          // converts '+' to space, corrupting ~1/3 of base64 access_hashes.
           let hash: string | null = null;
           try {
-            const url = new URL(decodedText);
-            hash = url.searchParams.get('h');
-          } catch { /* not a URL */ }
+            if (decodedText.includes('?h=')) {
+              let raw = decodedText.split('?h=')[1];
+              if (raw.includes('&')) raw = raw.split('&')[0];
+              hash = decodeURIComponent(raw);
+              console.log('[StudentLogin QR] Raw param:', raw, '| Decoded hash:', hash);
+            } else {
+              console.log('[StudentLogin QR] No ?h= in scan — ignoring');
+            }
+          } catch (e) {
+            console.error('[StudentLogin QR] Hash extraction failed:', e);
+          }
           if (!hash) return;
           handleHash(hash);
         },
@@ -72,10 +83,12 @@ export default function StudentLogin() {
   }
 
   async function handleHash(hash: string) {
+    console.log('[StudentLogin] handleHash — length:', hash.length, 'value:', hash);
     setScanning(true);
     setScanError('');
     await stopScanner();
     const result = await loginWithHash(hash);
+    console.log('[StudentLogin] loginWithHash result:', result);
     if (result.error) {
       setScanError(result.error === 'not_found' ? 'QR-code niet herkend. Probeer opnieuw.' : 'Inloggen mislukt. Probeer opnieuw.');
       setScanning(false);

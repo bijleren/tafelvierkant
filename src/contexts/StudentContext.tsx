@@ -140,6 +140,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
   }
 
   async function loginWithHash(hash: string): Promise<{ error?: string }> {
+    console.log('[StudentContext] loginWithHash — hash length:', hash.length, 'value:', hash);
     const { data: studentRow, error: fetchErr } = await supabase
       .from('students')
       .select('id, first_name, last_name, color, profile_picture_url, school_id')
@@ -147,6 +148,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       .eq('is_active', true)
       .maybeSingle();
 
+    console.log('[StudentContext] students query result — data:', studentRow, 'error:', fetchErr);
     if (fetchErr || !studentRow) return { error: 'not_found' };
 
     const studentData: Student = {
@@ -184,6 +186,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       .eq('id', studentRow.school_id)
       .maybeSingle();
 
+    console.log('[StudentContext] schools query result — data:', schoolRow, 'error:', schoolErr);
     if (schoolErr || !schoolRow) return { error: 'school_not_found' };
 
     setKioskStudent(studentData);
@@ -193,6 +196,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       organization_type: (schoolRow.organization_type ?? null) as OrganizationType | null,
     });
     setIsKioskMode(true);
+    console.log('[StudentContext] kiosk mode activated for', studentData.first_name, 'at', schoolRow.name);
     return {};
   }
 
