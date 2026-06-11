@@ -53,11 +53,12 @@ export default function StudentLogin() {
           } catch { /* ignore */ }
           if (!hash) return;
 
-          // Always store the latest hash so the manual button can use it
-          setPendingHash(hash);
-
-          if (scanningRef.current || !scannerRef.current) return;
-          handleHash(hash);
+          if (!scanningRef.current && scannerRef.current) {
+            handleHash(hash);
+          } else {
+            // Guard blocked auto-login — store for manual fallback button
+            setPendingHash(hash);
+          }
         },
         () => { /* ignore per-frame decode errors */ },
       );
