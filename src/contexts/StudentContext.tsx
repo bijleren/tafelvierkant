@@ -151,23 +151,15 @@ export function StudentProvider({ children }: { children: ReactNode }) {
       ? `authenticated — user ${session.user?.id}`
       : 'ANON (no session)');
 
-    // 2. Sanity-check: how many students can this role read at all?
-    const { count, error: countErr } = await supabase
-      .from('students')
-      .select('*', { count: 'exact', head: true })
-      .eq('is_active', true);
-    console.log('anon-readable students (sanity):', count, '| count error:', countErr?.message ?? null);
+    // Use RPC instead of direct .eq() — base64 hashes contain '+' and '='
+    // which PostgREST can misread as space/nothing when sent as URL query params.
+    // The RPC receives the hash as a JSON text parameter, bypassing that issue.
+    const { data: rows, error: fetchErr } = await supabase
+      .rpc('lookup_student_by_access_hash', { p_hash: hash });
 
-    // 3. The actual hash lookup
-    const { data: studentRow, error: fetchErr } = await supabase
-      .from('students')
-      .select('id, first_name, last_name, color, profile_picture_url, school_id')
-      .eq('access_hash', hash)
-      .eq('is_active', true)
-      .maybeSingle();
-
+    const studentRow = rows?.[0] ?? null;
     console.log('student row :', studentRow);
-    if (fetchErr) console.error('fetch error   :', fetchErr.code, '|', fetchErr.message, '|', fetchErr.details);
+    if (fetchErr) console.error('rpc error:', fetchErr.code, '|', fetchErr.message, '|', fetchErr.details);
     console.groupEnd();
     if (fetchErr || !studentRow) return { error: 'not_found' };
 
