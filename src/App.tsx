@@ -5,6 +5,7 @@ import { LicenseProvider } from './contexts/LicenseContext';
 import TopNav from './components/app/TopNav';
 import CookieBanner from './components/app/CookieBanner';
 import FullscreenButton from './components/app/FullscreenButton';
+import RatingBanner from './components/app/RatingBanner';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
 import History from './pages/History';
@@ -98,6 +99,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <CookieBanner />
+            <RatingBanner appId="bijleren" />
             <FullscreenButton />
           </LicenseProvider>
         </StudentProvider>
