@@ -26,17 +26,21 @@ export interface TafeltestSnapshot {
 
 const MIN_DURATION_MS = 60_000;
 
+const GUEST_STUDENT_ID = '07677ae0-fb5c-4344-9231-ef2762de207f';
+const GUEST_SCHOOL_ID  = 'cbd93368-7c73-45b5-984a-bba9ff590663';
+
 export async function saveExerciseTablesquareSession(
   snapshot: SessionSnapshot,
   completed: boolean,
 ): Promise<void> {
   const {
-    studentId, schoolId, exerciseType, gameMode,
+    exerciseType, gameMode,
     selectedTables, halfTable, elapsedMs,
     correctCount, totalActive, mistakeCount,
   } = snapshot;
 
-  if (!studentId || !schoolId) return;
+  const studentId = snapshot.studentId || GUEST_STUDENT_ID;
+  const schoolId  = snapshot.schoolId  || GUEST_SCHOOL_ID;
   if (exerciseType === 'view') return;
   if (elapsedMs < MIN_DURATION_MS) return;
 
@@ -65,9 +69,10 @@ export async function saveExerciseTablesquareSession(
 }
 
 export async function saveTafeltestSession(snapshot: TafeltestSnapshot): Promise<void> {
-  const { studentId, schoolId, selectedTables, tableSecondFactor, elapsedMs, questions, completed } = snapshot;
+  const { selectedTables, tableSecondFactor, elapsedMs, questions, completed } = snapshot;
 
-  if (!studentId || !schoolId) return;
+  const studentId = snapshot.studentId || GUEST_STUDENT_ID;
+  const schoolId  = snapshot.schoolId  || GUEST_SCHOOL_ID;
   if (!completed && elapsedMs < MIN_DURATION_MS) return;
 
   const answered = questions.filter(q => q.correct !== null);
