@@ -24,7 +24,7 @@ export interface TafeltestSnapshot {
   completed: boolean;
 }
 
-const MIN_DURATION_MS = 60_000;
+const MIN_DURATION_MS = 30_000;
 
 const GUEST_STUDENT_ID = '07677ae0-fb5c-4344-9231-ef2762de207f';
 const GUEST_SCHOOL_ID  = 'cbd93368-7c73-45b5-984a-bba9ff590663';
