@@ -507,13 +507,23 @@ export default function Home() {
                   <span className="text-xs font-bold text-ink-soft truncate">{tablesLabel}</span>
                 )}
               </div>
-              <button
-                onClick={handleStopRunning}
-                className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0 ml-3"
-              >
-                <StopCircle className="w-4 h-4" />
-                Stop
-              </button>
+              {isView ? (
+                <button
+                  onClick={() => setAppPhase('configure')}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-brand-tint border border-line text-ink font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0 ml-3"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Terug
+                </button>
+              ) : (
+                <button
+                  onClick={handleStopRunning}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0 ml-3"
+                >
+                  <StopCircle className="w-4 h-4" />
+                  Stop
+                </button>
+              )}
             </div>
 
             {/* ── Herkenning ── */}
@@ -618,7 +628,7 @@ export default function Home() {
                   />
                 )}
 
-                {(isQuiz || isView) && (
+                {isQuiz && (
                   <div className="flex justify-center gap-2.5 flex-wrap">
                     <button
                       onClick={game.reset}
@@ -626,7 +636,7 @@ export default function Home() {
                     >
                       Opnieuw
                     </button>
-                    {isQuiz && timerStarted && (
+                    {timerStarted && (
                       <button
                         onClick={handleStop}
                         className="flex items-center gap-2 px-5 py-2.5 bg-red-50 border border-red-200 text-red-600 font-fredoka font-semibold text-[15px] rounded-xl shadow-sm hover:bg-red-100 transition-colors"
@@ -638,7 +648,9 @@ export default function Home() {
                   </div>
                 )}
 
-                <TimerStats timeStr={timer.timeStr} avg={timer.avg} done={doneCount} total={totalCount} />
+                {!isView && (
+                  <TimerStats timeStr={timer.timeStr} avg={timer.avg} done={doneCount} total={totalCount} />
+                )}
               </>
             )}
           </div>
