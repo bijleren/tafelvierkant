@@ -14,6 +14,9 @@ export default function StudentLogin() {
   const [scannerStarted, setScannerStarted] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
+  // Debug: show every raw decode in the UI so we can see what the camera reads
+  const [lastRawScan, setLastRawScan] = useState<string | null>(null);
+  const [scanCount, setScanCount] = useState(0);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const startingRef = useRef(false);
   const scanningRef = useRef(false); // mirrors scanning state — avoids stale closure
@@ -42,10 +45,13 @@ export default function StudentLogin() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
+          // Always record the raw scan in state so it shows in the UI debug panel
+          setLastRawScan(decodedText);
+          setScanCount(n => n + 1);
+          console.log('[QR decoded]', decodedText);
+
           if (scanningRef.current || !scannerRef.current) return;
-          console.group('[StudentLogin QR scan fired]');
-          console.log('raw text  :', decodedText);
-          console.log('has ?h=   :', decodedText.includes('?h='));
+
           // Use split + decodeURIComponent — NOT URLSearchParams.get() which
           // converts '+' to space, corrupting ~1/3 of base64 access_hashes.
           let hash: string | null = null;
@@ -54,16 +60,8 @@ export default function StudentLogin() {
               let raw = decodedText.split('?h=')[1];
               if (raw.includes('&')) raw = raw.split('&')[0];
               hash = decodeURIComponent(raw);
-              console.log('raw param :', raw);
-              console.log('decoded   :', hash);
-              console.log('length    :', hash.length);
-            } else {
-              console.warn('No ?h= param — QR code format not recognised');
             }
-          } catch (e) {
-            console.error('Hash extraction error:', e);
-          }
-          console.groupEnd();
+          } catch { /* ignore */ }
           if (!hash) return;
           handleHash(hash);
         },
@@ -178,12 +176,39 @@ export default function StudentLogin() {
                       <span className="text-sm font-semibold text-ink-soft">Leerling ophalen…</span>
                     </div>
                   ) : (
-                    <div className="space-y-0.5">
+                    <div className="space-y-0.5 w-full">
                       <p className="text-xs font-semibold text-ink-soft">
                         {scannerStarted ? 'Camera actief — richt op je QR-kaart' : 'Camera opstarten…'}
                       </p>
                       {scanError && <p className="text-xs font-semibold text-red-500">{scanError}</p>}
                     </div>
+                  )}
+                </div>
+
+                {/* ── DEBUG PANEL (temporary) ── */}
+                <div className="mx-3 mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left space-y-1">
+                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">
+                    Debug — tijdelijk
+                  </p>
+                  <p className="text-xs font-semibold text-amber-800">
+                    Camera staat: <span className="font-mono">{scannerStarted ? '✅ actief' : cameraError ? '❌ fout' : '⏳ opstarten'}</span>
+                  </p>
+                  <p className="text-xs font-semibold text-amber-800">
+                    QR detecties: <span className="font-mono">{scanCount}</span>
+                  </p>
+                  {lastRawScan && (
+                    <>
+                      <p className="text-xs font-semibold text-amber-800">Laatste scan:</p>
+                      <p className="font-mono text-[10px] break-all bg-white border border-amber-200 rounded-lg px-2 py-1 text-amber-900">
+                        {lastRawScan}
+                      </p>
+                      <p className="text-[10px] text-amber-700">
+                        Bevat ?h=: <span className="font-mono font-bold">{lastRawScan.includes('?h=') ? '✅ ja' : '❌ nee'}</span>
+                      </p>
+                    </>
+                  )}
+                  {!lastRawScan && scannerStarted && (
+                    <p className="text-[10px] text-amber-600 italic">Nog geen QR gedetecteerd — richt camera op kaart</p>
                   )}
                 </div>
               </>
