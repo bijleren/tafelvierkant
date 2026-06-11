@@ -24,7 +24,7 @@ export default function Register() {
     e.preventDefault();
     setError('');
     if (password !== confirm) { setError('De wachtwoorden komen niet overeen.'); return; }
-    if (password.length < 6) { setError('Wachtwoord moet minstens 6 tekens bevatten.'); return; }
+    if (password.length < 8) { setError('Wachtwoord moet minstens 8 tekens bevatten.'); return; }
     if (!acceptPrivacy || !acceptTerms) {
       setError('Je moet akkoord gaan met het privacybeleid en de algemene voorwaarden.');
       return;
@@ -38,7 +38,16 @@ export default function Register() {
     });
     setLoading(false);
     if (error) {
-      setError(error.message.includes('already') ? 'Dit e-mailadres is al in gebruik.' : 'Registratie mislukt. Probeer opnieuw.');
+      const msg = error.message.toLowerCase();
+      if (msg.includes('already') || msg.includes('already registered')) {
+        setError('Dit e-mailadres is al in gebruik.');
+      } else if (msg.includes('password') && (msg.includes('least') || msg.includes('characters'))) {
+        setError('Wachtwoord voldoet niet aan de vereisten (minimaal 8 tekens).');
+      } else if (msg.includes('invalid') && msg.includes('email')) {
+        setError('Ongeldig e-mailadres.');
+      } else {
+        setError('Registratie mislukt. Probeer opnieuw.');
+      }
     } else {
       setDone(true);
       setTimeout(() => navigate('/app'), 1800);
@@ -104,7 +113,7 @@ export default function Register() {
             <div>
               <label className="block text-sm font-bold text-ink mb-1.5">Wachtwoord</label>
               <div className="relative">
-                <input type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required placeholder="Min. 6 tekens"
+                <input type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required placeholder="Min. 8 tekens"
                   autoComplete="new-password"
                   className="w-full px-4 py-3 pr-12 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft" />
                 <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink">
