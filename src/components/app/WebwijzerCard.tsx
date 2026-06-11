@@ -283,12 +283,23 @@ export function WebwijzerCard({ student }: Props) {
   const downloadPdf = async () => {
     setDownloading('pdf');
     try {
+      // A4 portrait: 210 x 297 mm — place 3 cards horizontally in a single row
+      const A4_W_MM = 210;
+      const A4_H_MM = 297;
+      const CARD_W_MM = 5.4;
+      const CARD_H_MM = 8.5;
+      const MARGIN_MM = (A4_W_MM - 3 * CARD_W_MM) / 4; // equal gaps left/between/right
+      const TOP_MM = (A4_H_MM - CARD_H_MM) / 2;        // vertically centred
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const offscreen = await renderCardToCanvas(student);
       const imgData = offscreen.toDataURL('image/png');
-      const cardWMm = 5.4 + 1; // card + padding in mm
-      const cardHMm = 8.5 + 1;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [cardWMm, cardHMm] });
-      pdf.addImage(imgData, 'PNG', 0, 0, cardWMm, cardHMm);
+
+      for (let i = 0; i < 3; i++) {
+        const x = MARGIN_MM + i * (CARD_W_MM + MARGIN_MM);
+        pdf.addImage(imgData, 'PNG', x, TOP_MM, CARD_W_MM, CARD_H_MM);
+      }
+
       pdf.save(`webwijzer-${student.first_name}-${student.last_name}.pdf`.toLowerCase().replace(/\s+/g, '-'));
     } finally {
       setDownloading(null);

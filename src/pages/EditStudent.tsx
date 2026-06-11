@@ -3,7 +3,7 @@ import {
   FormEvent, PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Save, Trash2, AlertCircle, Camera, Upload, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, Save, Trash2, AlertCircle, Camera, Upload, X, ZoomIn, ZoomOut, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useStudent } from '../contexts/StudentContext';
 import { StudentAvatar } from './StudentPicker';
@@ -267,6 +267,9 @@ export default function EditStudent() {
 
   const [studentCode, setStudentCode] = useState<string | null>(null);
   const [accessHash, setAccessHash] = useState<string | null>(null);
+  const [pinCode, setPinCode] = useState('');
+  const [showPin, setShowPin] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -284,7 +287,7 @@ export default function EditStudent() {
     if (!studentId) return;
     supabase
       .from('students')
-      .select('id, first_name, last_name, color, profile_picture_url, student_code, access_hash')
+      .select('id, first_name, last_name, color, profile_picture_url, student_code, access_hash, pin_code')
       .eq('id', studentId)
       .single()
       .then(({ data, error: err }) => {
@@ -295,6 +298,7 @@ export default function EditStudent() {
         setProfilePictureUrl(data.profile_picture_url ?? null);
         setStudentCode(data.student_code ?? null);
         setAccessHash(data.access_hash ?? null);
+        setPinCode(data.pin_code ?? '');
         setLoading(false);
       });
   }, [studentId, navigate]);
@@ -397,6 +401,27 @@ export default function EditStudent() {
     setUploadingPhoto(false);
   };
 
+  const regenerateCode = async () => {
+    if (!studentId) return;
+    if (!confirm('De oude code en QR-code werken dan niet meer. Doorgaan?')) return;
+    setRegenerating(true);
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let newCode = '';
+    for (let i = 0; i < 8; i++) newCode += chars.charAt(Math.floor(Math.random() * chars.length));
+    const hashBytes = new Uint8Array(32);
+    crypto.getRandomValues(hashBytes);
+    const newHash = btoa(String.fromCharCode(...Array.from(hashBytes)));
+    const { error: err } = await supabase
+      .from('students')
+      .update({ student_code: newCode, access_hash: newHash })
+      .eq('id', studentId);
+    if (!err) {
+      setStudentCode(newCode);
+      setAccessHash(newHash);
+    }
+    setRegenerating(false);
+  };
+
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     if (!studentId || !firstName.trim()) return;
@@ -405,7 +430,12 @@ export default function EditStudent() {
 
     const { error: err } = await supabase
       .from('students')
-      .update({ first_name: firstName.trim(), last_name: lastName.trim(), color })
+      .update({
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        color,
+        pin_code: pinCode.trim() || null,
+      })
       .eq('id', studentId);
 
     if (err) {
@@ -579,6 +609,58 @@ export default function EditStudent() {
                   ))}
                 </div>
               </div>
+
+              <div>
+                <FieldLabel>Pincode</FieldLabel>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      type={showPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      value={pinCode}
+                      onChange={e => setPinCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                      placeholder="Geen pincode"
+                      maxLength={4}
+                      className="w-full px-3 py-2.5 rounded-xl border border-line bg-white text-ink font-semibold text-sm placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft pr-10 tracking-widest"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPin(v => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink transition-colors"
+                    >
+                      {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs font-semibold text-ink-soft/60 mt-1.5">
+                  Laat leeg voor geen pincode. Exacte 4 cijfers vereist bij invoer.
+                </p>
+                {pinCode.length > 0 && pinCode.length < 4 && (
+                  <p className="text-xs font-semibold text-wrong-line mt-1">Pincode moet exact 4 cijfers zijn</p>
+                )}
+              </div>
+            </div>
+
+            {/* Student code */}
+            <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-3">
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Leerlingcode</p>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 bg-brand-tint rounded-xl px-4 py-3 font-mono font-bold text-xl text-ink tracking-widest select-all">
+                  {studentCode ?? <span className="text-ink-soft/40 font-semibold text-sm">Nog geen code</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={regenerateCode}
+                  disabled={regenerating}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-brand-tint border border-line text-ink-soft hover:text-brand font-fredoka font-semibold text-sm rounded-xl transition-all disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-4 h-4 ${regenerating ? 'animate-spin' : ''}`} />
+                  Nieuwe code
+                </button>
+              </div>
+              <p className="text-xs font-semibold text-ink-soft/60">
+                Leerlingen gebruiken deze code om in te loggen. Bij vernieuwing werkt de oude QR-code niet meer.
+              </p>
             </div>
 
             {error && (
