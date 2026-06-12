@@ -21,9 +21,11 @@ export interface Props {
 }
 
 interface HintState {
-  pivotRow: number;   // d
-  pivotCol: number;   // m
-  numerator: number;  // n
+  pivotRow: number;    // d (= question.table, denominator)
+  pivotCol: number;    // m (= question.multiplier)
+  numerator: number;   // n
+  clickedRow: number;  // actual row the student tapped
+  clickedCol: number;  // actual col the student tapped
 }
 
 type Phase = 'asking' | 'answered' | 'summary';
@@ -70,14 +72,21 @@ function generateQuestion(tables: number[], types: FractionType[], previous: Que
 
 // ─── Fraction display ──────────────────────────────────────────────────────────
 
-function Fraction({ numerator, denominator, size = 'md' }: { numerator: number; denominator: number; size?: 'sm' | 'md' | 'lg' }) {
+function Fraction({
+  numerator, denominator, size = 'md', highlightDenominator = false,
+}: {
+  numerator: number; denominator: number; size?: 'sm' | 'md' | 'lg'; highlightDenominator?: boolean;
+}) {
   const textCls = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-base' : 'text-2xl';
   const barH = size === 'sm' ? 'h-[2px]' : 'h-[3px]';
   return (
     <div className="inline-flex flex-col items-center leading-none select-none" style={{ gap: 0 }}>
       <span className={`font-fredoka font-bold ${textCls} text-ink`}>{numerator}</span>
-      <div className={`w-full ${barH} bg-ink rounded-full my-0.5`} />
-      <span className={`font-fredoka font-bold ${textCls} text-ink`}>{denominator}</span>
+      <div className={`w-full ${barH} ${highlightDenominator ? 'bg-brand-dark' : 'bg-ink'} rounded-full my-0.5`} />
+      <span className={`font-fredoka font-bold ${textCls} rounded px-1 ${highlightDenominator ? 'text-white' : 'text-ink'}`}
+        style={highlightDenominator ? { backgroundColor: '#6b4c1e' } : undefined}>
+        {denominator}
+      </span>
     </div>
   );
 }
@@ -110,27 +119,25 @@ function HintTable({
     if (!hint) {
       return row === col ? '#fef3dc' : '#fff';
     }
-    const { pivotRow, pivotCol, numerator } = hint;
+    const { pivotRow, pivotCol, numerator, clickedRow, clickedCol } = hint;
     const isPivot =
       (row === pivotRow && col === pivotCol) ||
       (row === pivotCol && col === pivotRow);
     const isAnswer = row === numerator && col === pivotCol;
     const isStep = col === pivotCol && row >= 1 && row < numerator;
-    const inPivotRow = row === pivotRow;
-    const inPivotCol = col === pivotCol;
+    const inClickedBand = row === clickedRow || col === clickedCol;
 
-    if (isPivot) return '#fbbf24';      // amber — "this is N"
-    if (isAnswer) return '#86efac';     // green — answer
-    if (isStep) return '#bfdbfe';       // blue — counting steps
-    if (inPivotRow || inPivotCol) return '#fef9ee'; // faint highlight
+    if (isPivot) return '#fbbf24';
+    if (isAnswer) return '#86efac';
+    if (isStep) return '#bfdbfe';
+    if (inClickedBand) return '#fef9ee';
     return row === col ? '#fef3dc' : '#fff';
   }
 
   function getHeaderBg(n: number, axis: 'row' | 'col'): string {
     if (!hint) return '';
-    const { pivotRow, pivotCol } = hint;
-    if (axis === 'row' && (n === pivotRow || n === pivotCol)) return 'bg-brand-dark';
-    if (axis === 'col' && (n === pivotRow || n === pivotCol)) return 'bg-brand-dark';
+    if (axis === 'row' && n === hint.clickedRow) return 'bg-brand-dark';
+    if (axis === 'col' && n === hint.clickedCol) return 'bg-brand-dark';
     return '';
   }
 
@@ -333,7 +340,13 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
   function handleCellClick(row: number, col: number) {
     if (!question || hint) return;
     if (row * col === question.number) {
-      setHint({ pivotRow: question.table, pivotCol: question.multiplier, numerator: question.numerator });
+      setHint({
+        pivotRow: question.table,
+        pivotCol: question.multiplier,
+        numerator: question.numerator,
+        clickedRow: row,
+        clickedCol: col,
+      });
     }
   }
 
@@ -410,9 +423,14 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
 
             {/* Equation row */}
             <div className="flex items-center justify-center gap-3 flex-wrap mb-3">
-              <Fraction numerator={question.numerator} denominator={question.table} size="lg" />
+              <Fraction numerator={question.numerator} denominator={question.table} size="lg" highlightDenominator={!!hint} />
               <span className="font-fredoka font-semibold text-xl text-ink-soft">van</span>
-              <span className="font-fredoka font-bold text-4xl text-ink">{question.number}</span>
+              <span
+                className="font-fredoka font-bold text-4xl rounded-lg px-1 transition-colors"
+                style={hint ? { color: '#92400e', backgroundColor: '#fbbf24' } : { color: 'var(--color-ink)' }}
+              >
+                {question.number}
+              </span>
               <span className="font-fredoka font-semibold text-xl text-ink-soft">=</span>
 
               {!answered ? (
