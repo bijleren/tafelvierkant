@@ -40,13 +40,14 @@ interface TableProps {
   chosen: number | null;
   validTables: Set<number>;
   products: number[];
+  onTableClick: (t: number) => void;
 }
 
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const TABLE_PX = 418;
 
-function RecognitionTable({ phase, chosen, validTables, products }: TableProps) {
+function RecognitionTable({ phase, chosen, validTables, products, onTableClick }: TableProps) {
   const productSet = new Set(products);
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -62,6 +63,7 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
   }, []);
 
   const answeredCorrectly = phase === 'answered' && chosen !== null && validTables.has(chosen);
+  const canClick = phase === 'asking';
 
   function colHeaderBg(col: number) {
     if (phase !== 'answered') return '#946B29';
@@ -70,8 +72,10 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
     return '#946B29';
   }
   function rowHeaderBg(row: number) {
-    if (answeredCorrectly && chosen !== null) {
-      if (products.some(p => p % chosen === 0 && p / chosen === row)) return '#16a34a';
+    if (phase === 'answered') {
+      if (validTables.has(row)) return '#16a34a';
+      if (chosen === row) return '#dc2626';
+      if (answeredCorrectly && chosen !== null && products.some(p => p % chosen === 0 && p / chosen === row)) return '#16a34a';
     }
     return '#946B29';
   }
@@ -92,6 +96,10 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
     return '#9a8c70';
   }
 
+  const headerClickCls = canClick
+    ? 'cursor-pointer hover:brightness-125 active:scale-95 transition-all'
+    : '';
+
   return (
     <div ref={containerRef} className="w-full flex justify-center">
       <div style={{ zoom: zoom as number }}>
@@ -100,14 +108,25 @@ function RecognitionTable({ phase, chosen, validTables, products }: TableProps) 
             <tr>
               <td style={{ backgroundColor: '#946B29' }} className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">×</td>
               {COLS.map(j => (
-                <td key={j} style={{ backgroundColor: colHeaderBg(j), transition: 'background-color 0.3s' }}
-                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">{j}</td>
+                <td
+                  key={j}
+                  style={{ backgroundColor: colHeaderBg(j), transition: 'background-color 0.3s' }}
+                  onClick={() => canClick && j >= 2 && onTableClick(j)}
+                  className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none ${j >= 2 ? headerClickCls : ''}`}
+                >
+                  {j}
+                </td>
               ))}
             </tr>
             {ROWS.map(i => (
               <tr key={i}>
-                <td style={{ backgroundColor: rowHeaderBg(i), transition: 'background-color 0.3s' }}
-                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">{i}</td>
+                <td
+                  style={{ backgroundColor: rowHeaderBg(i), transition: 'background-color 0.3s' }}
+                  onClick={() => canClick && i >= 2 && onTableClick(i)}
+                  className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none ${i >= 2 ? headerClickCls : ''}`}
+                >
+                  {i}
+                </td>
                 {COLS.map(j => (
                   <td key={j}
                     style={{ backgroundColor: cellBg(i, j), color: cellColor(i, j), transition: 'background-color 0.3s' }}
@@ -263,6 +282,7 @@ export default function HerkenningExercise({ selectedTables }: Props) {
         chosen={chosen}
         validTables={question.validTables}
         products={question.products}
+        onTableClick={handleTableClick}
       />
     </div>
   );
