@@ -731,7 +731,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && (
+            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && (
               <>
                 {isQuiz && (
                   <QuizBar
