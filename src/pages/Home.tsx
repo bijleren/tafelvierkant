@@ -507,23 +507,27 @@ export default function Home() {
                       <input
                         type="checkbox"
                         checked={checked}
-                        disabled={isStam}
                         onChange={() => {
-                          if (isStam) return;
-                          setTafelbreukTypes(prev =>
-                            prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]
-                          );
+                          setTafelbreukTypes(prev => {
+                            const next = prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type];
+                            return next.length === 0 ? prev : next;
+                          });
                         }}
                         className="w-4 h-4 accent-brand"
                       />
-                      <div>
+                      <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-bold text-sm text-ink leading-tight">
                           {isStam ? 'Stambreuken' : 'Echte breuken'}
-                          {isStam && <span className="ml-2 text-[10px] font-bold text-ink-soft/60 uppercase tracking-wide">altijd aan</span>}
                         </p>
-                        <p className="text-[11px] font-semibold text-ink-soft">
-                          {isStam ? 'bijv. ⅓ van 21 = 7' : 'bijv. ²⁄₃ van 21 = 14'}
-                        </p>
+                        <span className="text-[11px] font-semibold text-ink-soft flex items-center gap-1">
+                          bijv.{' '}
+                          <span className="inline-flex flex-col items-center leading-none mx-0.5" style={{ fontSize: 10 }}>
+                            <span className="font-bold">{isStam ? '1' : '2'}</span>
+                            <span className="w-full border-t border-current" style={{ borderTopWidth: 1.5 }} />
+                            <span className="font-bold">3</span>
+                          </span>
+                          {' '}van 21 = {isStam ? '7' : '14'}
+                        </span>
                       </div>
                     </label>
                   );
