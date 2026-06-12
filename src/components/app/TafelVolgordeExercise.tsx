@@ -23,40 +23,61 @@ type ChipStatus = 'pending' | 'correct' | 'wrong';
 
 // ─── Sequence generation ──────────────────────────────────────────────────────
 
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 function generateSequence(table: number, direction: Direction, difficulty: Difficulty): Chip[] {
   const steps = direction === 'oplopend'
     ? Array.from({ length: 10 }, (_, i) => (i + 1) * table)
     : Array.from({ length: 10 }, (_, i) => (10 - i) * table);
 
   const targetSet = new Set(steps);
+  const usedValues = new Set<number>(steps);
 
-  function pickDistractors(nextTarget: number, count: number): number[] {
+  function pickDistractors(count: number): number[] {
     const result: number[] = [];
-    const used = new Set<number>([nextTarget]);
-    const maxTries = count * 30;
+    const maxTries = count * 40;
     let tries = 0;
     while (result.length < count && tries < maxTries) {
       tries++;
       const v = 1 + Math.floor(Math.random() * 100);
-      if (used.has(v)) continue;
+      if (usedValues.has(v)) continue;
       if (difficulty === 'eenvoudig' && targetSet.has(v)) continue;
       result.push(v);
-      used.add(v);
+      usedValues.add(v);
     }
     return result;
   }
 
   const chips: Chip[] = [];
   for (let si = 0; si < steps.length; si++) {
-    const target = steps[si];
-    const count = 2 + Math.floor(Math.random() * 6); // 2–7
-    const distractors = pickDistractors(target, count);
+    const count = 2 + Math.floor(Math.random() * 4); // 2–5 distractors per step
+    const distractors = pickDistractors(count);
     distractors.forEach((v, di) => {
       chips.push({ id: `d-${si}-${di}`, value: v, isTarget: false, targetStep: null });
     });
-    chips.push({ id: `t-${si}`, value: target, isTarget: true, targetStep: si });
+    chips.push({ id: `t-${si}`, value: steps[si], isTarget: true, targetStep: si });
   }
-  return chips;
+
+  // Shuffle all chips so targets aren't predictably at end of each group
+  const shuffled = shuffle(chips);
+
+  // Guarantee 0–3 distractors appear before the very first target
+  const leadCount = Math.floor(Math.random() * 4); // 0, 1, 2, or 3
+  const firstTargetIdx = shuffled.findIndex(c => c.targetStep === 0);
+  if (firstTargetIdx < leadCount) {
+    // Move the first target to position `leadCount`
+    const [firstTarget] = shuffled.splice(firstTargetIdx, 1);
+    shuffled.splice(leadCount, 0, firstTarget);
+  }
+
+  return shuffled;
 }
 
 // ─── Reference table ──────────────────────────────────────────────────────────
@@ -65,9 +86,11 @@ const TABLE_PX = 418;
 const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 function ReferenceTable({
+  table,
   highlighted,
   onHighlight,
 }: {
+  table: number;
   highlighted: number | null;
   onHighlight: (t: number) => void;
 }) {
@@ -85,12 +108,15 @@ function ReferenceTable({
   }, []);
 
   function headerBg(n: number) {
-    return n === highlighted ? '#5c3a10' : '#946B29';
+    if (n === table) return '#5c3a10';
+    if (n === highlighted) return '#5c3a10';
+    return '#946B29';
   }
   function cellBg(row: number, col: number) {
+    const inTable = row === table || col === table;
     const inHighlight = row === highlighted || col === highlighted;
-    if (inHighlight && row === highlighted && col === highlighted) return '#fbbf24';
-    if (inHighlight) return '#fef3c7';
+    if ((row === table && col === table) || (highlighted !== null && row === highlighted && col === highlighted)) return '#fbbf24';
+    if (inTable || inHighlight) return '#fef3c7';
     return row === col ? '#fef3dc' : '#ffffff';
   }
   function cellColor(row: number, col: number) {
@@ -433,9 +459,10 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       {/* Reference table */}
       <div className="space-y-1.5">
         <p className="text-xs font-semibold text-ink-soft px-1">
-          Klik op een getal in de as om die tafel te markeren
+          Tafel van {table} is al gemarkeerd — klik op een as om een andere tafel te vergelijken
         </p>
         <ReferenceTable
+          table={table}
           highlighted={highlighted}
           onHighlight={n => setHighlighted(prev => prev === n ? null : n)}
         />
