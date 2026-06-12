@@ -110,8 +110,6 @@ function InputCell({ multiplier, value, confirmed, active, ghost, onChange, onFo
   const borderColor = confirmed ? '#86efac' : active ? '#946B29' : '#e0d4bb';
   const bg = confirmed ? '#f0fdf4' : active ? '#fffbf5' : '#ffffff';
   const textColor = confirmed ? '#166534' : '#4a3f2e';
-  const showPlaceholder = !value && !confirmed && !ghost;
-  const showGhost = !!ghost && !value && !confirmed;
 
   return (
     <div
@@ -125,24 +123,24 @@ function InputCell({ multiplier, value, confirmed, active, ghost, onChange, onFo
         transition: 'border-color 0.15s, background-color 0.15s, box-shadow 0.15s',
       }}
     >
-      {/* ×multiplier placeholder — shown when empty, no ghost */}
-      {showPlaceholder && (
-        <span
-          className="absolute inset-0 flex items-center justify-center font-fredoka font-semibold text-sm pointer-events-none select-none"
-          style={{ color: '#c4b59a' }}
-        >
-          ×{multiplier}
-        </span>
-      )}
-      {/* Ghost digit (even-table hint) — right-aligned, represents the units digit */}
-      {showGhost && (
-        <span
-          className="absolute right-2 font-fredoka font-bold text-xl pointer-events-none select-none"
-          style={{ color: '#c4b59a', opacity: 0.8 }}
-        >
-          {ghost}
-        </span>
-      )}
+      {/* Visual display layer — always rendered on top of the invisible input */}
+      <div className="absolute inset-0 flex items-center justify-end pr-2 pointer-events-none select-none">
+        {confirmed ? (
+          <span className="font-fredoka font-bold text-xl" style={{ color: textColor }}>{value}</span>
+        ) : (value || ghost) ? (
+          <span className="font-fredoka font-bold text-xl flex items-baseline">
+            {value && <span style={{ color: textColor }}>{value}</span>}
+            {/* Ghost units digit stays visible while student hasn't yet typed it */}
+            {ghost && !confirmed && (
+              <span style={{ color: '#c4b59a', opacity: 0.85 }}>{ghost}</span>
+            )}
+          </span>
+        ) : (
+          /* ×multiplier placeholder when completely empty */
+          <span className="font-fredoka font-semibold text-sm" style={{ color: '#c4b59a' }}>×{multiplier}</span>
+        )}
+      </div>
+      {/* Invisible input — captures keystrokes and caret position */}
       <input
         ref={inputRef}
         type="text"
@@ -166,8 +164,8 @@ function InputCell({ multiplier, value, confirmed, active, ghost, onChange, onFo
             e.preventDefault();
           }
         }}
-        className="w-full h-full bg-transparent font-fredoka font-bold text-xl outline-none caret-brand pr-2"
-        style={{ color: textColor, lineHeight: 1, textAlign: 'right' }}
+        className="w-full h-full bg-transparent outline-none caret-brand"
+        style={{ color: 'transparent', caretColor: '#946B29' }}
         tabIndex={active ? 0 : -1}
         aria-label={`${multiplier} maal`}
       />
