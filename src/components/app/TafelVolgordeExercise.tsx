@@ -80,12 +80,10 @@ const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 function ReferenceTable({
   table,
-  highlighted,
-  onHighlight,
+  stepMultiplier,
 }: {
   table: number;
-  highlighted: number | null;
-  onHighlight: (t: number) => void;
+  stepMultiplier: number | null;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -101,21 +99,16 @@ function ReferenceTable({
   }, []);
 
   function headerBg(n: number) {
-    if (n === table) return '#5c3a10';
-    if (n === highlighted) return '#5c3a10';
-    return '#946B29';
+    return n === table ? '#5c3a10' : '#946B29';
   }
   function cellBg(row: number, col: number) {
     const inTable = row === table || col === table;
-    const inHighlight = row === highlighted || col === highlighted;
-    if ((row === table && col === table) || (highlighted !== null && row === highlighted && col === highlighted)) return '#fbbf24';
-    if (inTable || inHighlight) return '#fef3c7';
+    // Highlight only the specific step cell within the active table's row/column
+    const isStep = stepMultiplier !== null &&
+      ((row === table && col === stepMultiplier) || (row === stepMultiplier && col === table));
+    if (isStep) return '#fbbf24';
+    if (inTable) return '#fef3c7';
     return row === col ? '#fef3dc' : '#ffffff';
-  }
-  function cellColor(row: number, col: number) {
-    if (row === highlighted && col === highlighted) return '#78350f';
-    if (row === highlighted || col === highlighted) return '#4a3f2e';
-    return '#4a3f2e';
   }
 
   return (
@@ -128,9 +121,8 @@ function ReferenceTable({
               {AXIS.map(j => (
                 <td
                   key={j}
-                  onClick={() => onHighlight(j)}
                   style={{ backgroundColor: headerBg(j), transition: 'background-color 0.2s' }}
-                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm cursor-pointer hover:brightness-125 select-none"
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none"
                 >
                   {j}
                 </td>
@@ -139,17 +131,16 @@ function ReferenceTable({
             {AXIS.map(i => (
               <tr key={i}>
                 <td
-                  onClick={() => onHighlight(i)}
                   style={{ backgroundColor: headerBg(i), transition: 'background-color 0.2s' }}
-                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm cursor-pointer hover:brightness-125 select-none"
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none"
                 >
                   {i}
                 </td>
                 {AXIS.map(j => (
                   <td
                     key={j}
-                    style={{ backgroundColor: cellBg(i, j), color: cellColor(i, j), transition: 'background-color 0.2s' }}
-                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none"
+                    style={{ backgroundColor: cellBg(i, j), transition: 'background-color 0.2s' }}
+                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink"
                   >
                     {i * j}
                   </td>
@@ -253,7 +244,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
   const [done, setDone] = useState(false);
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
-  const [highlighted, setHighlighted] = useState<number | null>(null);
+  const [stepMultiplier, setStepMultiplier] = useState<number | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -264,10 +255,10 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     const currentStatus = statuses.get(chip.id);
     if (currentStatus === 'correct') return;
 
-    // Highlight the corresponding cell in the reference table
+    // Highlight the step cell within the active table
     if (table > 0) {
       const mult = chip.value / table;
-      if (Number.isInteger(mult) && mult >= 1 && mult <= 10) setHighlighted(mult);
+      if (Number.isInteger(mult) && mult >= 1 && mult <= 10) setStepMultiplier(mult);
     }
 
     const isNextTarget = chip.isTarget && chip.targetStep === nextTargetStep;
@@ -317,6 +308,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     setDone(false);
     setStartMs(null);
     setEndMs(null);
+    setStepMultiplier(null);
     chipRefs.current.clear();
     wrongTimers.current.forEach(timer => clearTimeout(timer));
     wrongTimers.current.clear();
@@ -425,8 +417,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       <div className="space-y-1.5">
         <ReferenceTable
           table={table}
-          highlighted={highlighted}
-          onHighlight={n => setHighlighted(prev => prev === n ? null : n)}
+          stepMultiplier={stepMultiplier}
         />
       </div>
 

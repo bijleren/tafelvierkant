@@ -22,6 +22,7 @@ import type { FractionType } from '../components/app/TafelBreukenExercise';
 import TafelVolgordeExercise from '../components/app/TafelVolgordeExercise';
 import type { Direction as VolgordeDirection, Difficulty as VolgordeDifficulty } from '../components/app/TafelVolgordeExercise';
 import PatronenExercise from '../components/app/PatronenExercise';
+import AanvullenExercise from '../components/app/AanvullenExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -46,6 +47,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   breuken: 'Breuken',
   tafelbreuken: 'Tafels in breuken',
   patronen: 'Patronen',
+  aanvullen: 'Aanvullen',
 };
 
 export default function Home() {
@@ -178,7 +180,7 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde' || et === 'patronen') {
+    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde' || et === 'patronen' || et === 'aanvullen') {
       setAppPhase('configure');
       return;
     }
@@ -675,6 +677,11 @@ export default function Home() {
               <PatronenExercise selectedTables={game.selectedTables} />
             )}
 
+            {/* ── Aanvullen ── */}
+            {game.exerciseType === 'aanvullen' && (
+              <AanvullenExercise selectedTables={game.selectedTables} />
+            )}
+
             {/* ── Breuken ── */}
             {game.exerciseType === 'breuken' && (
               <BreukenExercise />
@@ -731,7 +738,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && (
+            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && (
               <>
                 {isQuiz && (
                   <QuizBar
