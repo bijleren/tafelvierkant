@@ -299,98 +299,87 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
         </div>
       </div>
 
-      {/* Input grid */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-4">
+      {/* Inputs (left) + NumPad (right) */}
+      <div className="flex gap-3 items-start">
 
-        {/* Pattern hint for even tables */}
-        {isEven && (
-          <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-            <span className="text-amber-600 text-sm mt-0.5">✦</span>
-            <p className="text-xs font-semibold text-amber-800 leading-relaxed">
-              Patroon: de laatste cijfers van rij 1 en rij 2 zijn hetzelfde. Zodra je het goed hebt, zie je alvast een grijs cijfer in de rij eronder.
-            </p>
+        {/* Two rows of inputs */}
+        <div className="flex-1 bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
+          <div className="grid grid-cols-5 gap-1.5">
+            {[0, 1, 2, 3, 4].map(i => (
+              <InputCell
+                key={i}
+                idx={i}
+                multiplier={i + 1}
+                value={inputs[i]}
+                confirmed={confirmed[i]}
+                active={activeIdx === i && !done}
+                ghost={getGhost(i)}
+                onChange={v => handleChange(i, v)}
+                onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
+                inputRef={el => { inputRefs.current[i] = el; }}
+              />
+            ))}
           </div>
-        )}
-
-        {/* Row 1: ×1 – ×5 */}
-        <div className="grid grid-cols-5 gap-2">
-          {[0, 1, 2, 3, 4].map(i => (
-            <InputCell
-              key={i}
-              idx={i}
-              multiplier={i + 1}
-              value={inputs[i]}
-              confirmed={confirmed[i]}
-              active={activeIdx === i && !done}
-              ghost={getGhost(i)}
-              onChange={v => handleChange(i, v)}
-              onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
-              inputRef={el => { inputRefs.current[i] = el; }}
-            />
-          ))}
+          <div className="grid grid-cols-5 gap-1.5">
+            {[5, 6, 7, 8, 9].map(i => (
+              <InputCell
+                key={i}
+                idx={i}
+                multiplier={i + 1}
+                value={inputs[i]}
+                confirmed={confirmed[i]}
+                active={activeIdx === i && !done}
+                ghost={getGhost(i)}
+                onChange={v => handleChange(i, v)}
+                onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
+                inputRef={el => { inputRefs.current[i] = el; }}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* Divider with pattern arrow for even tables */}
-        <div className="relative flex items-center gap-3">
-          <div className="flex-1 h-px bg-line" />
-          {isEven && (
-            <span className="text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">
-              ↕ zelfde laatste cijfer
-            </span>
-          )}
-          <div className="flex-1 h-px bg-line" />
-        </div>
-
-        {/* Row 2: ×6 – ×10 */}
-        <div className="grid grid-cols-5 gap-2">
-          {[5, 6, 7, 8, 9].map(i => (
-            <InputCell
-              key={i}
-              idx={i}
-              multiplier={i + 1}
-              value={inputs[i]}
-              confirmed={confirmed[i]}
-              active={activeIdx === i && !done}
-              ghost={getGhost(i)}
-              onChange={v => handleChange(i, v)}
-              onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
-              inputRef={el => { inputRefs.current[i] = el; }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* NumPad */}
-      {!done && (
-        <div className="bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
-          <p className="text-xs font-semibold text-ink-soft">
-            {table} × {activeIdx + 1} = <span className="font-bold text-ink">?</span>
-          </p>
-          <div className="flex gap-1.5">
-            {['1','2','3','4','5','6','7','8','9','0'].map(d => (
+        {/* NumPad */}
+        {!done && (
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-2.5 flex-shrink-0">
+            <p className="text-[11px] font-semibold text-ink-soft mb-2 text-center">
+              {table} × {activeIdx + 1} = <span className="font-bold text-ink">?</span>
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {['1','2','3','4','5','6','7','8','9'].map(d => (
+                <button
+                  key={d}
+                  type="button"
+                  onMouseDown={e => { e.preventDefault(); }}
+                  onClick={() => {
+                    if (numPadValue.length < 3) handleNumPadChange(numPadValue + d);
+                  }}
+                  className="w-11 h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
+                >
+                  {d}
+                </button>
+              ))}
               <button
-                key={d}
                 type="button"
                 onMouseDown={e => { e.preventDefault(); }}
                 onClick={() => {
-                  if (numPadValue.length < 3) handleNumPadChange(numPadValue + d);
+                  if (numPadValue.length < 3) handleNumPadChange(numPadValue + '0');
                 }}
-                className="flex-1 h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
+                className="w-11 h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
               >
-                {d}
+                0
               </button>
-            ))}
-            <button
-              type="button"
-              onMouseDown={e => { e.preventDefault(); }}
-              onClick={() => handleNumPadChange(numPadValue.slice(0, -1))}
-              className="w-11 h-11 rounded-xl border border-line bg-white text-ink-soft hover:bg-red-50 hover:border-red-200 hover:text-red-500 active:scale-95 transition-all select-none flex items-center justify-center text-lg"
-            >
-              ⌫
-            </button>
+              <button
+                type="button"
+                onMouseDown={e => { e.preventDefault(); }}
+                onClick={() => handleNumPadChange(numPadValue.slice(0, -1))}
+                className="col-span-2 h-11 rounded-xl border border-line bg-white text-ink-soft hover:bg-red-50 hover:border-red-200 hover:text-red-500 active:scale-95 transition-all select-none flex items-center justify-center text-lg"
+              >
+                ⌫
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Done banner */}
       {done && (
@@ -425,14 +414,14 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
 
       {/* Reference table */}
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-ink-soft px-1">
-          Tafel van {table} is al gemarkeerd — klik op een as om een andere tafel te vergelijken
-        </p>
         <ReferenceTable
           table={table}
           highlighted={highlighted}
           onHighlight={n => setHighlighted(prev => prev === n ? null : n)}
         />
+        <p className="text-xs font-semibold text-ink-soft px-1">
+          Tafel van {table} is al gemarkeerd — klik op een as om een andere tafel te vergelijken
+        </p>
       </div>
     </div>
   );
