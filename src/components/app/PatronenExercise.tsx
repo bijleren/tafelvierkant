@@ -106,63 +106,71 @@ interface InputCellProps {
   inputRef: (el: HTMLInputElement | null) => void;
 }
 
-function InputCell({ idx, multiplier, value, confirmed, active, ghost, onChange, onFocus, inputRef }: InputCellProps) {
+function InputCell({ multiplier, value, confirmed, active, ghost, onChange, onFocus, inputRef }: InputCellProps) {
   const borderColor = confirmed ? '#86efac' : active ? '#946B29' : '#e0d4bb';
   const bg = confirmed ? '#f0fdf4' : active ? '#fffbf5' : '#ffffff';
   const textColor = confirmed ? '#166534' : '#4a3f2e';
+  const showPlaceholder = !value && !confirmed && !ghost;
+  const showGhost = !!ghost && !value && !confirmed;
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <div
-        className="relative flex items-center justify-center rounded-xl transition-all"
-        style={{
-          width: '100%',
-          aspectRatio: '1',
-          border: `2px solid ${borderColor}`,
-          backgroundColor: bg,
-          boxShadow: active ? '0 0 0 3px rgba(148,107,41,0.15)' : confirmed ? '0 0 0 3px rgba(134,239,172,0.3)' : 'none',
-          transition: 'border-color 0.15s, background-color 0.15s, box-shadow 0.15s',
+    <div
+      className="relative flex items-center rounded-xl transition-all overflow-hidden"
+      style={{
+        width: '100%',
+        height: '2.75rem',
+        border: `2px solid ${borderColor}`,
+        backgroundColor: bg,
+        boxShadow: active ? '0 0 0 3px rgba(148,107,41,0.15)' : confirmed ? '0 0 0 3px rgba(134,239,172,0.3)' : 'none',
+        transition: 'border-color 0.15s, background-color 0.15s, box-shadow 0.15s',
+      }}
+    >
+      {/* ×multiplier placeholder — shown when empty, no ghost */}
+      {showPlaceholder && (
+        <span
+          className="absolute inset-0 flex items-center justify-center font-fredoka font-semibold text-sm pointer-events-none select-none"
+          style={{ color: '#c4b59a' }}
+        >
+          ×{multiplier}
+        </span>
+      )}
+      {/* Ghost digit (even-table hint) — right-aligned, represents the units digit */}
+      {showGhost && (
+        <span
+          className="absolute right-2 font-fredoka font-bold text-xl pointer-events-none select-none"
+          style={{ color: '#c4b59a', opacity: 0.8 }}
+        >
+          {ghost}
+        </span>
+      )}
+      <input
+        ref={inputRef}
+        type="text"
+        inputMode="numeric"
+        value={value}
+        readOnly={confirmed}
+        onFocus={onFocus}
+        onChange={() => {}}
+        onKeyDown={e => {
+          if (confirmed) { e.preventDefault(); return; }
+          const digit = /^[0-9]$/.test(e.key) ? e.key : null;
+          const numCode = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+          if (digit || numCode) {
+            e.preventDefault();
+            const d = digit ?? numCode![1];
+            onChange(value.length < 3 ? value + d : value);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            onChange(value.slice(0, -1));
+          } else {
+            e.preventDefault();
+          }
         }}
-      >
-        {/* Ghost digit overlay — visible when empty and not confirmed */}
-        {ghost && !value && !confirmed && (
-          <span
-            className="absolute inset-0 flex items-center justify-center font-fredoka font-bold text-xl pointer-events-none select-none"
-            style={{ color: '#c4b59a', opacity: 0.7 }}
-          >
-            {ghost}
-          </span>
-        )}
-        <input
-          ref={inputRef}
-          type="text"
-          inputMode="numeric"
-          value={value}
-          readOnly={confirmed}
-          onFocus={onFocus}
-          onChange={() => {}}
-          onKeyDown={e => {
-            if (confirmed) { e.preventDefault(); return; }
-            const digit = /^[0-9]$/.test(e.key) ? e.key : null;
-            const numCode = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
-            if (digit || numCode) {
-              e.preventDefault();
-              const d = digit ?? numCode![1];
-              onChange(value.length < 3 ? value + d : value);
-            } else if (e.key === 'Backspace') {
-              e.preventDefault();
-              onChange(value.slice(0, -1));
-            } else {
-              e.preventDefault();
-            }
-          }}
-          className="w-full h-full bg-transparent text-center font-fredoka font-bold text-xl outline-none caret-brand"
-          style={{ color: textColor, lineHeight: 1 }}
-          tabIndex={active ? 0 : -1}
-          aria-label={`${multiplier} maal`}
-        />
-      </div>
-      <span className="text-[11px] font-bold text-ink-soft select-none">×{multiplier}</span>
+        className="w-full h-full bg-transparent font-fredoka font-bold text-xl outline-none caret-brand pr-2"
+        style={{ color: textColor, lineHeight: 1, textAlign: 'right' }}
+        tabIndex={active ? 0 : -1}
+        aria-label={`${multiplier} maal`}
+      />
     </div>
   );
 }
@@ -307,24 +315,21 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
         )}
 
         {/* Row 1: ×1 – ×5 */}
-        <div className="space-y-1">
-          <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Rij 1 — ×1 t/m ×5</p>
-          <div className="grid grid-cols-5 gap-2">
-            {[0, 1, 2, 3, 4].map(i => (
-              <InputCell
-                key={i}
-                idx={i}
-                multiplier={i + 1}
-                value={inputs[i]}
-                confirmed={confirmed[i]}
-                active={activeIdx === i && !done}
-                ghost={getGhost(i)}
-                onChange={v => handleChange(i, v)}
-                onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
-                inputRef={el => { inputRefs.current[i] = el; }}
-              />
-            ))}
-          </div>
+        <div className="grid grid-cols-5 gap-2">
+          {[0, 1, 2, 3, 4].map(i => (
+            <InputCell
+              key={i}
+              idx={i}
+              multiplier={i + 1}
+              value={inputs[i]}
+              confirmed={confirmed[i]}
+              active={activeIdx === i && !done}
+              ghost={getGhost(i)}
+              onChange={v => handleChange(i, v)}
+              onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
+              inputRef={el => { inputRefs.current[i] = el; }}
+            />
+          ))}
         </div>
 
         {/* Divider with pattern arrow for even tables */}
@@ -339,24 +344,21 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
         </div>
 
         {/* Row 2: ×6 – ×10 */}
-        <div className="space-y-1">
-          <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Rij 2 — ×6 t/m ×10</p>
-          <div className="grid grid-cols-5 gap-2">
-            {[5, 6, 7, 8, 9].map(i => (
-              <InputCell
-                key={i}
-                idx={i}
-                multiplier={i + 1}
-                value={inputs[i]}
-                confirmed={confirmed[i]}
-                active={activeIdx === i && !done}
-                ghost={getGhost(i)}
-                onChange={v => handleChange(i, v)}
-                onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
-                inputRef={el => { inputRefs.current[i] = el; }}
-              />
-            ))}
-          </div>
+        <div className="grid grid-cols-5 gap-2">
+          {[5, 6, 7, 8, 9].map(i => (
+            <InputCell
+              key={i}
+              idx={i}
+              multiplier={i + 1}
+              value={inputs[i]}
+              confirmed={confirmed[i]}
+              active={activeIdx === i && !done}
+              ghost={getGhost(i)}
+              onChange={v => handleChange(i, v)}
+              onFocus={() => { if (!confirmed[i] && !done) setActiveIdx(i); }}
+              inputRef={el => { inputRefs.current[i] = el; }}
+            />
+          ))}
         </div>
       </div>
 
