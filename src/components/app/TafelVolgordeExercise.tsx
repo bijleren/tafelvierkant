@@ -37,16 +37,22 @@ function generateSequence(table: number, direction: Direction, difficulty: Diffi
     ? Array.from({ length: 10 }, (_, i) => (i + 1) * table)
     : Array.from({ length: 10 }, (_, i) => (10 - i) * table);
 
+  const tableMax = table * 10;
   const targetSet = new Set(steps);
+  // Track used values globally so no duplicates across all distractor groups
   const usedValues = new Set<number>(steps);
 
-  function pickDistractors(count: number): number[] {
+  function pickDistractors(stepIdx: number, count: number): number[] {
+    // Distractors stay within the table's range (1..tableMax).
+    // Only the LAST step's distractors may go up to tableMax+5,
+    // because by then most in-range numbers are already claimed.
+    const rangeMax = stepIdx === steps.length - 1 ? tableMax + 5 : tableMax;
     const result: number[] = [];
     const maxTries = count * 40;
     let tries = 0;
     while (result.length < count && tries < maxTries) {
       tries++;
-      const v = 1 + Math.floor(Math.random() * 100);
+      const v = 1 + Math.floor(Math.random() * rangeMax);
       if (usedValues.has(v)) continue;
       if (difficulty === 'eenvoudig' && targetSet.has(v)) continue;
       result.push(v);
@@ -58,7 +64,7 @@ function generateSequence(table: number, direction: Direction, difficulty: Diffi
   const chips: Chip[] = [];
   for (let si = 0; si < steps.length; si++) {
     const count = 2 + Math.floor(Math.random() * 4); // 2–5 distractors per step
-    const distractors = pickDistractors(count);
+    const distractors = pickDistractors(si, count);
     distractors.forEach((v, di) => {
       chips.push({ id: `d-${si}-${di}`, value: v, isTarget: false, targetStep: null });
     });
@@ -68,14 +74,12 @@ function generateSequence(table: number, direction: Direction, difficulty: Diffi
   // Shuffle all chips so targets aren't predictably at end of each group
   const shuffled = shuffle(chips);
 
-  // Guarantee 0–3 distractors appear before the very first target
-  const leadCount = Math.floor(Math.random() * 4); // 0, 1, 2, or 3
+  // Always place the first target at exactly position leadCount (0–3).
+  // Remove it from wherever shuffle put it, then re-insert at leadCount.
+  const leadCount = Math.floor(Math.random() * 4);
   const firstTargetIdx = shuffled.findIndex(c => c.targetStep === 0);
-  if (firstTargetIdx < leadCount) {
-    // Move the first target to position `leadCount`
-    const [firstTarget] = shuffled.splice(firstTargetIdx, 1);
-    shuffled.splice(leadCount, 0, firstTarget);
-  }
+  const [firstTarget] = shuffled.splice(firstTargetIdx, 1);
+  shuffled.splice(leadCount, 0, firstTarget);
 
   return shuffled;
 }
@@ -256,7 +260,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
   const [nextTargetStep, setNextTargetStep] = useState(0);
   const [wrongClicks, setWrongClicks] = useState(0);
   const [done, setDone] = useState(false);
-  const [startMs] = useState(() => Date.now());
+  const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<number | null>(null);
 
@@ -284,6 +288,8 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     const isNextTarget = chip.isTarget && chip.targetStep === nextTargetStep;
 
     if (isNextTarget) {
+      // Start timer on first correct click
+      if (startMs === null) setStartMs(Date.now());
       // Correct click
       setStatuses(prev => new Map(prev).set(chip.id, 'correct'));
       const newStep = nextTargetStep + 1;
@@ -331,6 +337,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     setNextTargetStep(0);
     setWrongClicks(0);
     setDone(false);
+    setStartMs(null);
     setEndMs(null);
     chipRefs.current.clear();
     wrongTimers.current.forEach(timer => clearTimeout(timer));
@@ -474,7 +481,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
           table={table}
           direction={direction}
           wrongClicks={wrongClicks}
-          elapsedMs={(endMs ?? Date.now()) - startMs}
+          elapsedMs={startMs ? (endMs ?? Date.now()) - startMs : 0}
           onRetry={handleRetry}
           onNew={handleNew}
         />
