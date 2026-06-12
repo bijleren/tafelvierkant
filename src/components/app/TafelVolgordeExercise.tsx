@@ -253,9 +253,11 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  const [table, setTable] = useState(() => pickRandom(tables));
-  const [direction, setDirection] = useState<Direction>(() => pickRandom(dirs));
-  const [chips, setChips] = useState<Chip[]>(() => generateSequence(pickRandom(tables), pickRandom(dirs), difficulty));
+  // Compute initial table + direction once so both state and chips use the same values
+  const initial = useRef({ table: pickRandom(tables), direction: pickRandom(dirs) as Direction });
+  const [table, setTable] = useState(initial.current.table);
+  const [direction, setDirection] = useState<Direction>(initial.current.direction);
+  const [chips, setChips] = useState<Chip[]>(() => generateSequence(initial.current.table, initial.current.direction, difficulty));
   const [statuses, setStatuses] = useState<Map<string, ChipStatus>>(() => new Map());
   const [nextTargetStep, setNextTargetStep] = useState(0);
   const [wrongClicks, setWrongClicks] = useState(0);
