@@ -203,7 +203,7 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
     if (!isEven) return null;
     if (j < 5) return null;
     if (!confirmed[j - 5]) return null;
-    if (inputs[j] || confirmed[j]) return null;
+    if (confirmed[j]) return null;
     return String(answers[j] % 10);
   }
 
