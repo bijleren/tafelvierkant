@@ -8,15 +8,33 @@ import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
 
-const OPTIONS = [
-  { value: 'square'    as ExerciseType, label: 'Tafelvierkant',    desc: 'Sleep de tegels op de juiste plek',      icon: LayoutGrid },
-  { value: 'quiz'      as ExerciseType, label: 'Quiz',             desc: 'Tik het juiste vakje aan',               icon: HelpCircle },
-  { value: 'view'      as ExerciseType, label: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant',         icon: Eye },
-  { value: 'tafeltest' as ExerciseType, label: 'Tafeltest',        desc: 'Typ het antwoord zo snel mogelijk',      icon: ClipboardList, locked: true },
-  { value: 'herkenning'as ExerciseType, label: 'Herkenning',       desc: 'Welke tafel hoort dit getal bij?',       icon: Search },
-  { value: 'breuken'      as ExerciseType, label: 'Breuken',             desc: 'Vereenvoudig breuken met de tabel',    icon: Divide },
-  { value: 'tafelbreuken' as ExerciseType, label: 'Tafels in breuken',   desc: 'Herhaal de tafels via breuken',        icon: Percent },
+const GROUPS = [
+  {
+    label: 'Tafelvierkant',
+    items: [
+      { value: 'view'   as ExerciseType, label: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant',      icon: Eye },
+      { value: 'square' as ExerciseType, label: 'Tafelvierkant',     desc: 'Sleep de tegels op de juiste plek',  icon: LayoutGrid },
+      { value: 'quiz'   as ExerciseType, label: 'Quiz',              desc: 'Tik het juiste vakje aan',           icon: HelpCircle },
+    ],
+  },
+  {
+    label: 'Tafels (her)kennen',
+    items: [
+      { value: 'tafeltest'  as ExerciseType, label: 'Tafeltest',  desc: 'Typ het antwoord zo snel mogelijk', icon: ClipboardList, locked: true },
+      { value: 'herkenning' as ExerciseType, label: 'Herkenning', desc: 'Welke tafel hoort dit getal bij?',   icon: Search },
+    ],
+  },
+  {
+    label: 'Tafels en breuken',
+    items: [
+      { value: 'breuken'      as ExerciseType, label: 'Breuken',           desc: 'Vereenvoudig breuken met de tabel', icon: Divide },
+      { value: 'tafelbreuken' as ExerciseType, label: 'Tafels in breuken', desc: 'Herhaal de tafels via breuken',     icon: Percent },
+    ],
+  },
 ] as const;
+
+// Flat list for the dropdown (needed for lookup)
+const OPTIONS = GROUPS.flatMap(g => g.items);
 
 // ─── Guest modal ──────────────────────────────────────────────────────────────
 
@@ -111,29 +129,38 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
   if (mode === 'pick') {
     return (
       <>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {OPTIONS.map(opt => {
-            const locked = opt.locked && !canTafeltest;
-            const Icon = opt.icon;
-            return (
-              <button
-                key={opt.value}
-                onClick={() => locked ? setShowGuestModal(true) : onChange(opt.value)}
-                className="relative flex flex-col items-start gap-3 p-4 bg-white border border-line rounded-2xl shadow-sm hover:border-brand-soft hover:bg-brand-tint/30 hover:shadow-md transition-all text-left group"
-              >
-                {locked && (
-                  <Lock className="absolute top-3 right-3 w-3.5 h-3.5 text-ink-soft/40" />
-                )}
-                <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-fredoka font-semibold text-base text-ink leading-tight">{opt.label}</p>
-                  <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
-                </div>
-              </button>
-            );
-          })}
+        <div className="space-y-5">
+          {GROUPS.map(group => (
+            <div key={group.label}>
+              <p className="text-[11px] font-bold text-ink-soft uppercase tracking-widest mb-2 px-0.5">
+                {group.label}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {group.items.map(opt => {
+                  const locked = 'locked' in opt && opt.locked && !canTafeltest;
+                  const Icon = opt.icon;
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => locked ? setShowGuestModal(true) : onChange(opt.value)}
+                      className="relative flex flex-col items-start gap-3 p-4 bg-white border border-line rounded-2xl shadow-sm hover:border-brand-soft hover:bg-brand-tint/30 hover:shadow-md transition-all text-left group"
+                    >
+                      {locked && (
+                        <Lock className="absolute top-3 right-3 w-3.5 h-3.5 text-ink-soft/40" />
+                      )}
+                      <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="font-fredoka font-semibold text-base text-ink leading-tight">{opt.label}</p>
+                        <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
         {showGuestModal && <TafeltestGuestModal onClose={() => setShowGuestModal(false)} />}
       </>
@@ -161,34 +188,43 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
 
         {dropdownOpen && (
           <div className="absolute left-0 top-[calc(100%+6px)] w-full bg-white border border-line rounded-xl shadow-xl z-20 overflow-hidden">
-            {OPTIONS.map(opt => {
-              const locked = opt.locked && !canTafeltest;
-              const Icon = opt.icon;
-              const isSelected = value === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  onClick={() => handleSelect(opt)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors border-b border-line/50 last:border-0 ${
-                    isSelected ? 'bg-brand-tint' : 'hover:bg-brand-tint/40'
-                  }`}
-                >
-                  <div className={`w-7 h-7 rounded-lg border flex items-center justify-center flex-shrink-0 ${
-                    isSelected ? 'bg-brand border-brand text-white' : 'bg-brand-tint border-brand-soft text-brand'
-                  }`}>
-                    <Icon className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className={`font-fredoka font-semibold text-sm leading-tight ${isSelected ? 'text-brand' : 'text-ink'}`}>
-                      {opt.label}
-                    </p>
-                    <p className="text-[11px] font-semibold text-ink-soft">{opt.desc}</p>
-                  </div>
-                  {locked && <Lock className="w-3.5 h-3.5 text-ink-soft/40 flex-shrink-0" />}
-                  {isSelected && !locked && <Check className="w-3.5 h-3.5 text-brand flex-shrink-0" />}
-                </button>
-              );
-            })}
+            {GROUPS.map((group, gi) => (
+              <div key={group.label}>
+                {gi > 0 && <div className="h-px bg-line mx-0" />}
+                <div className="px-4 pt-2.5 pb-1">
+                  <p className="text-[10px] font-bold text-ink-soft uppercase tracking-widest">{group.label}</p>
+                </div>
+                {group.items.map(opt => {
+                  const locked = 'locked' in opt && opt.locked && !canTafeltest;
+                  const Icon = opt.icon;
+                  const isSelected = value === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => handleSelect(opt as typeof OPTIONS[number])}
+                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                        isSelected ? 'bg-brand-tint' : 'hover:bg-brand-tint/40'
+                      }`}
+                    >
+                      <div className={`w-7 h-7 rounded-lg border flex items-center justify-center flex-shrink-0 ${
+                        isSelected ? 'bg-brand border-brand text-white' : 'bg-brand-tint border-brand-soft text-brand'
+                      }`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={`font-fredoka font-semibold text-sm leading-tight ${isSelected ? 'text-brand' : 'text-ink'}`}>
+                          {opt.label}
+                        </p>
+                        <p className="text-[11px] font-semibold text-ink-soft">{opt.desc}</p>
+                      </div>
+                      {locked && <Lock className="w-3.5 h-3.5 text-ink-soft/40 flex-shrink-0" />}
+                      {isSelected && !locked && <Check className="w-3.5 h-3.5 text-brand flex-shrink-0" />}
+                    </button>
+                  );
+                })}
+                <div className="pb-1" />
+              </div>
+            ))}
           </div>
         )}
       </div>
