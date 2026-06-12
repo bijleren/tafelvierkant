@@ -115,7 +115,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes }: 
   // Keyboard: Enter to submit, digits
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (phase === 'answered' && (e.key === 'Enter' || e.key === ' ')) {
+      if (phase === 'answered' && (e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === ' ')) {
         e.preventDefault();
         next();
       }
@@ -213,8 +213,22 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes }: 
                 type="text"
                 inputMode="numeric"
                 value={input}
-                onChange={e => setInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                onKeyDown={e => { if (e.key === 'Enter') submit(); }}
+                onKeyDown={e => {
+                  // Use e.code so AZERTY (&=1, é=2, "=3, '=4, etc.) works alongside QWERTY
+                  const codeMatch = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+                  if (codeMatch) {
+                    e.preventDefault();
+                    setInput(prev => prev.length < 4 ? prev + codeMatch[1] : prev);
+                    return;
+                  }
+                  if (e.code === 'Backspace') { e.preventDefault(); setInput(prev => prev.slice(0, -1)); return; }
+                  if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
+                  e.preventDefault();
+                }}
+                onChange={e => {
+                  // Fallback for mobile soft-keyboard (onKeyDown may not fire)
+                  setInput(e.target.value.replace(/\D/g, '').slice(0, 4));
+                }}
                 className="bg-transparent outline-none text-center font-fredoka font-bold text-3xl text-ink w-full caret-brand"
                 autoFocus
               />
