@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -14,7 +14,8 @@ const OPTIONS = [
   { value: 'view'      as ExerciseType, label: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant',         icon: Eye },
   { value: 'tafeltest' as ExerciseType, label: 'Tafeltest',        desc: 'Typ het antwoord zo snel mogelijk',      icon: ClipboardList, locked: true },
   { value: 'herkenning'as ExerciseType, label: 'Herkenning',       desc: 'Welke tafel hoort dit getal bij?',       icon: Search },
-  { value: 'breuken'   as ExerciseType, label: 'Breuken',          desc: 'Vereenvoudig breuken met de tabel',      icon: Divide },
+  { value: 'breuken'      as ExerciseType, label: 'Breuken',             desc: 'Vereenvoudig breuken met de tabel',    icon: Divide },
+  { value: 'tafelbreuken' as ExerciseType, label: 'Tafels in breuken',   desc: 'Herhaal de tafels via breuken',        icon: Percent },
 ] as const;
 
 // ─── Guest modal ──────────────────────────────────────────────────────────────

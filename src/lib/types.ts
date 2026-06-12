@@ -1,4 +1,4 @@
-export type ExerciseType = 'square' | 'quiz' | 'view' | 'tafeltest' | 'herkenning' | 'breuken';
+export type ExerciseType = 'square' | 'quiz' | 'view' | 'tafeltest' | 'herkenning' | 'breuken' | 'tafelbreuken';
 export type GameMode = 1 | 2 | 3;
 export type HalfTablePosition = 'top-left' | 'bottom-right';
 export type SelectionMode = 'tables' | 'answers';

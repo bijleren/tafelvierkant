@@ -17,6 +17,8 @@ import TafeltestQuestionCard from '../components/app/TafeltestQuestion';
 import TafeltestResults from '../components/app/TafeltestResults';
 import HerkenningExercise from '../components/app/HerkenningExercise';
 import BreukenExercise from '../components/app/BreukenExercise';
+import TafelBreukenExercise from '../components/app/TafelBreukenExercise';
+import type { FractionType } from '../components/app/TafelBreukenExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -38,6 +40,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   tafeltest: 'Tafeltest',
   herkenning: 'Herkenning',
   breuken: 'Breuken',
+  tafelbreuken: 'Tafels in breuken',
 };
 
 export default function Home() {
@@ -48,6 +51,7 @@ export default function Home() {
   const tafeltest = useTafeltest();
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
+  const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
@@ -165,7 +169,7 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken') {
+    if (et === 'herkenning' || et === 'breuken' || et === 'tafelbreuken') {
       setAppPhase('configure');
       return;
     }
@@ -351,36 +355,38 @@ export default function Home() {
             {/* Exercise type dropdown */}
             <ExerciseSelector mode="dropdown" value={game.exerciseType} onChange={handleExerciseChange} />
 
-            {/* Selection mode + picker — hidden for breuken */}
+            {/* Selection mode + picker — hidden for breuken; tafelbreuken always uses table mode */}
             {game.exerciseType !== 'breuken' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
 
-                {/* Toggle: tafels vs antwoorden */}
-                <div className="flex rounded-xl border border-line overflow-hidden">
-                  <button
-                    onClick={() => game.setSelectionMode('tables')}
-                    className={`flex-1 py-2 text-sm font-bold transition-colors ${
-                      game.selectionMode === 'tables'
-                        ? 'bg-brand text-white'
-                        : 'bg-white text-ink-soft hover:bg-brand-tint'
-                    }`}
-                  >
-                    Op tafel
-                  </button>
-                  <button
-                    onClick={() => game.setSelectionMode('answers')}
-                    className={`flex-1 py-2 text-sm font-bold transition-colors border-l border-line ${
-                      game.selectionMode === 'answers'
-                        ? 'bg-brand text-white'
-                        : 'bg-white text-ink-soft hover:bg-brand-tint'
-                    }`}
-                  >
-                    Op antwoord
-                  </button>
-                </div>
+                {/* Toggle: tafels vs antwoorden — not shown for tafelbreuken */}
+                {game.exerciseType !== 'tafelbreuken' && (
+                  <div className="flex rounded-xl border border-line overflow-hidden">
+                    <button
+                      onClick={() => game.setSelectionMode('tables')}
+                      className={`flex-1 py-2 text-sm font-bold transition-colors ${
+                        game.selectionMode === 'tables'
+                          ? 'bg-brand text-white'
+                          : 'bg-white text-ink-soft hover:bg-brand-tint'
+                      }`}
+                    >
+                      Op tafel
+                    </button>
+                    <button
+                      onClick={() => game.setSelectionMode('answers')}
+                      className={`flex-1 py-2 text-sm font-bold transition-colors border-l border-line ${
+                        game.selectionMode === 'answers'
+                          ? 'bg-brand text-white'
+                          : 'bg-white text-ink-soft hover:bg-brand-tint'
+                      }`}
+                    >
+                      Op antwoord
+                    </button>
+                  </div>
+                )}
 
                 {/* Tables selector */}
-                {game.selectionMode === 'tables' && (
+                {(game.selectionMode === 'tables' || game.exerciseType === 'tafelbreuken') && (
                   <>
                     <div className="grid grid-cols-5 gap-2">
                       {ALL_TABLES.map(n => (
@@ -407,7 +413,7 @@ export default function Home() {
                 )}
 
                 {/* Answer ranges selector */}
-                {game.selectionMode === 'answers' && (
+                {game.selectionMode === 'answers' && game.exerciseType !== 'tafelbreuken' && (
                   <div className="flex gap-2">
                     {ANSWER_RANGES.map(range => {
                       const active = game.selectedAnswerRanges.includes(range.key as AnswerRange);
@@ -484,24 +490,64 @@ export default function Home() {
               </div>
             )}
 
+            {game.exerciseType === 'tafelbreuken' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-2">
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuktype</p>
+                {(['stambreuk', 'echt'] as FractionType[]).map(type => {
+                  const isStam = type === 'stambreuk';
+                  const checked = tafelbreukTypes.includes(type);
+                  return (
+                    <label key={type} className="flex items-center gap-3 cursor-pointer select-none group">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={isStam}
+                        onChange={() => {
+                          if (isStam) return;
+                          setTafelbreukTypes(prev =>
+                            prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]
+                          );
+                        }}
+                        className="w-4 h-4 accent-brand"
+                      />
+                      <div>
+                        <p className="font-bold text-sm text-ink leading-tight">
+                          {isStam ? 'Stambreuken' : 'Echte breuken'}
+                          {isStam && <span className="ml-2 text-[10px] font-bold text-ink-soft/60 uppercase tracking-wide">altijd aan</span>}
+                        </p>
+                        <p className="text-[11px] font-semibold text-ink-soft">
+                          {isStam ? 'bijv. ⅓ van 21 = 7' : 'bijv. ²⁄₃ van 21 = 14'}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Start button */}
             <button
               onClick={handleStart}
-              disabled={game.exerciseType !== 'breuken' && (
-                game.selectionMode === 'tables' ? game.selectedTables.length === 0 : game.selectedAnswerRanges.length === 0
-              )}
+              disabled={
+                game.exerciseType === 'tafelbreuken'
+                  ? game.selectedTables.length === 0
+                  : game.exerciseType !== 'breuken' && (
+                      game.selectionMode === 'tables' ? game.selectedTables.length === 0 : game.selectedAnswerRanges.length === 0
+                    )
+              }
               className="w-full flex items-center justify-center gap-2.5 py-4 bg-brand hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-white font-fredoka font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
             >
               <Play className="w-5 h-5 fill-current" />
               Start oefening
             </button>
 
-            {game.exerciseType !== 'breuken' && game.selectionMode === 'tables' && game.selectedTables.length === 0 && (
+            {(game.exerciseType === 'tafelbreuken' || (game.exerciseType !== 'breuken' && game.selectionMode === 'tables'))
+              && game.selectedTables.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
                 Selecteer minimaal één tafel om te starten.
               </p>
             )}
-            {game.exerciseType !== 'breuken' && game.selectionMode === 'answers' && game.selectedAnswerRanges.length === 0 && (
+            {game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.selectionMode === 'answers' && game.selectedAnswerRanges.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
                 Selecteer minimaal één antwoordbereik om te starten.
               </p>
@@ -520,7 +566,12 @@ export default function Home() {
                   {EXERCISE_LABELS[game.exerciseType]}
                 </span>
                 {game.exerciseType !== 'breuken' && (
-                  <span className="text-xs font-bold text-ink-soft truncate">{tablesLabel}</span>
+                  <span className="text-xs font-bold text-ink-soft truncate">
+                    {game.exerciseType === 'tafelbreuken'
+                      ? (game.selectedTables.length === 10 ? 'Alle tafels' : `Tafels ${game.selectedTables.join(', ')}`)
+                      : tablesLabel
+                    }
+                  </span>
                 )}
               </div>
               {isView ? (
@@ -550,6 +601,14 @@ export default function Home() {
             {/* ── Breuken ── */}
             {game.exerciseType === 'breuken' && (
               <BreukenExercise />
+            )}
+
+            {/* ── Tafels in breuken ── */}
+            {game.exerciseType === 'tafelbreuken' && (
+              <TafelBreukenExercise
+                selectedTables={game.selectedTables}
+                fractionTypes={tafelbreukTypes}
+              />
             )}
 
             {/* ── Tafeltest ── */}
@@ -593,7 +652,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && (
+            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && (
               <>
                 {isQuiz && (
                   <QuizBar
