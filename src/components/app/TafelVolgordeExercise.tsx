@@ -63,7 +63,7 @@ function generateSequence(table: number, direction: Direction, difficulty: Diffi
 
   const chips: Chip[] = [];
   for (let si = 0; si < steps.length; si++) {
-    const count = 2 + Math.floor(Math.random() * 4); // 2–5 distractors per step
+    const count = Math.floor(Math.random() * 7); // 0–6 distractors per step
     const distractors = pickDistractors(si, count);
     distractors.forEach((v, di) => {
       chips.push({ id: `d-${si}-${di}`, value: v, isTarget: false, targetStep: null });
@@ -395,7 +395,6 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
           {chips.map(chip => {
             const status = statuses.get(chip.id);
             const style = getChipStyle(chip, status);
-            const isNextTarget = chip.isTarget && chip.targetStep === nextTargetStep && !done;
             return (
               <button
                 key={chip.id}
@@ -407,9 +406,8 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
                 disabled={status === 'correct' || done}
                 style={{
                   backgroundColor: style.backgroundColor,
-                  borderColor: isNextTarget ? '#946B29' : style.borderColor,
+                  borderColor: style.borderColor,
                   color: style.color,
-                  boxShadow: isNextTarget ? '0 0 0 2px #946B2940' : undefined,
                   transform: status === 'wrong' ? 'scale(0.95)' : 'scale(1)',
                   transition: 'background-color 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s',
                   flexShrink: 0,
