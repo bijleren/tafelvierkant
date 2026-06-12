@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { RotateCcw, Trophy, RefreshCw } from 'lucide-react';
 
 export type Direction = 'oplopend' | 'aflopend';
@@ -268,18 +268,6 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
   const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const wrongTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
-  // Scroll next pending target into center view
-  const scrollToNextPending = useCallback((afterStep: number) => {
-    const nextChip = chips.find(c => c.isTarget && c.targetStep === afterStep);
-    if (!nextChip) return;
-    const el = chipRefs.current.get(nextChip.id);
-    if (el) {
-      requestAnimationFrame(() => {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      });
-    }
-  }, [chips]);
-
   function handleChipClick(chip: Chip) {
     if (done) return;
     const currentStatus = statuses.get(chip.id);
@@ -297,8 +285,6 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       if (newStep >= 10) {
         setDone(true);
         setEndMs(Date.now());
-      } else {
-        scrollToNextPending(newStep);
       }
     } else {
       // Wrong click — flash red then reset
@@ -316,11 +302,6 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       wrongTimers.current.set(chip.id, t);
     }
   }
-
-  useEffect(() => {
-    // Scroll to the first target chip on mount
-    scrollToNextPending(0);
-  }, [scrollToNextPending]);
 
   useEffect(() => {
     return () => {
