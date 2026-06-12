@@ -21,6 +21,7 @@ import TafelBreukenExercise from '../components/app/TafelBreukenExercise';
 import type { FractionType } from '../components/app/TafelBreukenExercise';
 import TafelVolgordeExercise from '../components/app/TafelVolgordeExercise';
 import type { Direction as VolgordeDirection, Difficulty as VolgordeDifficulty } from '../components/app/TafelVolgordeExercise';
+import PatronenExercise from '../components/app/PatronenExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -44,6 +45,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   herkenning: 'Herkenning',
   breuken: 'Breuken',
   tafelbreuken: 'Tafels in breuken',
+  patronen: 'Patronen',
 };
 
 export default function Home() {
@@ -176,7 +178,7 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde') {
+    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde' || et === 'patronen') {
       setAppPhase('configure');
       return;
     }
@@ -666,6 +668,11 @@ export default function Home() {
                 directions={volgordeDirections}
                 difficulty={volgordeDifficulty}
               />
+            )}
+
+            {/* ── Patronen ── */}
+            {game.exerciseType === 'patronen' && (
+              <PatronenExercise selectedTables={game.selectedTables} />
             )}
 
             {/* ── Breuken ── */}

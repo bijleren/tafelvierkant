@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -30,6 +30,12 @@ const GROUPS = [
     items: [
       { value: 'breuken'      as ExerciseType, label: 'Breuken',           desc: 'Vereenvoudig breuken met de tabel', icon: Divide },
       { value: 'tafelbreuken' as ExerciseType, label: 'Tafels in breuken', desc: 'Herhaal de tafels via breuken',     icon: Percent },
+    ],
+  },
+  {
+    label: 'Tafels aanleren',
+    items: [
+      { value: 'patronen' as ExerciseType, label: 'Patronen', desc: 'Typ de tafel stap voor stap — ontdek het patroon', icon: Sparkles },
     ],
   },
 ] as const;
