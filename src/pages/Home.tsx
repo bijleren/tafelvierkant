@@ -52,6 +52,7 @@ export default function Home() {
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
   const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
+  const [tafelbreukStopping, setTafelbreukStopping] = useState(false);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
@@ -160,6 +161,7 @@ export default function Home() {
 
   function handleStart() {
     game.reset();
+    setTafelbreukStopping(false);
     if (isTafeltest) {
       tafeltest.handleTablesChange(game.selectedTables);
       timer.reset();
@@ -169,8 +171,12 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken' || et === 'tafelbreuken') {
+    if (et === 'herkenning' || et === 'breuken') {
       setAppPhase('configure');
+      return;
+    }
+    if (et === 'tafelbreuken') {
+      setTafelbreukStopping(true);
       return;
     }
     if (et === 'tafeltest') {
@@ -608,6 +614,8 @@ export default function Home() {
               <TafelBreukenExercise
                 selectedTables={game.selectedTables}
                 fractionTypes={tafelbreukTypes}
+                stopping={tafelbreukStopping}
+                onStopped={() => { setTafelbreukStopping(false); setAppPhase('configure'); }}
               />
             )}
 
