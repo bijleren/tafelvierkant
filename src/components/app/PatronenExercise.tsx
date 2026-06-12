@@ -299,11 +299,11 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
         </div>
       </div>
 
-      {/* Inputs (left) + NumPad (right) */}
+      {/* Inputs (left) + NumPad (right) — each 50% */}
       <div className="flex gap-3 items-start">
 
         {/* Two rows of inputs */}
-        <div className="flex-1 bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
+        <div className="w-1/2 bg-white border border-line rounded-2xl shadow-sm p-3 space-y-2">
           <div className="grid grid-cols-5 gap-1.5">
             {[0, 1, 2, 3, 4].map(i => (
               <InputCell
@@ -340,12 +340,9 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
 
         {/* NumPad */}
         {!done && (
-          <div className="bg-white border border-line rounded-2xl shadow-sm p-2.5 flex-shrink-0">
-            <p className="text-[11px] font-semibold text-ink-soft mb-2 text-center">
-              {table} × {activeIdx + 1} = <span className="font-bold text-ink">?</span>
-            </p>
-            <div className="grid grid-cols-3 gap-1.5">
-              {['1','2','3','4','5','6','7','8','9'].map(d => (
+          <div className="w-1/2 bg-white border border-line rounded-2xl shadow-sm p-2.5">
+            <div className="grid grid-cols-6 gap-1.5">
+              {['0','1','2','3','4','5'].map(d => (
                 <button
                   key={d}
                   type="button"
@@ -353,21 +350,24 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
                   onClick={() => {
                     if (numPadValue.length < 3) handleNumPadChange(numPadValue + d);
                   }}
-                  className="w-11 h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
+                  className="h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
                 >
                   {d}
                 </button>
               ))}
-              <button
-                type="button"
-                onMouseDown={e => { e.preventDefault(); }}
-                onClick={() => {
-                  if (numPadValue.length < 3) handleNumPadChange(numPadValue + '0');
-                }}
-                className="w-11 h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
-              >
-                0
-              </button>
+              {['6','7','8','9'].map(d => (
+                <button
+                  key={d}
+                  type="button"
+                  onMouseDown={e => { e.preventDefault(); }}
+                  onClick={() => {
+                    if (numPadValue.length < 3) handleNumPadChange(numPadValue + d);
+                  }}
+                  className="h-11 rounded-xl border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand-soft active:scale-95 transition-all select-none"
+                >
+                  {d}
+                </button>
+              ))}
               <button
                 type="button"
                 onMouseDown={e => { e.preventDefault(); }}

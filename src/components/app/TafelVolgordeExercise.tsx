@@ -39,14 +39,10 @@ function generateSequence(table: number, direction: Direction, difficulty: Diffi
 
   const tableMax = table * 10;
   const targetSet = new Set(steps);
-  // Track used values globally so no duplicates across all distractor groups
   const usedValues = new Set<number>(steps);
 
-  function pickDistractors(stepIdx: number, count: number): number[] {
-    // Distractors stay within the table's range (1..tableMax).
-    // Only the LAST step's distractors may go up to tableMax+5,
-    // because by then most in-range numbers are already claimed.
-    const rangeMax = stepIdx === steps.length - 1 ? tableMax + 5 : tableMax;
+  function pickDistractors(slotIdx: number, count: number): number[] {
+    const rangeMax = slotIdx >= steps.length - 2 ? tableMax + 5 : tableMax;
     const result: number[] = [];
     const maxTries = count * 40;
     let tries = 0;
@@ -58,30 +54,23 @@ function generateSequence(table: number, direction: Direction, difficulty: Diffi
       result.push(v);
       usedValues.add(v);
     }
-    return result;
+    return shuffle(result);
   }
 
+  // Layout: T0 [distractors] T1 [distractors] T2 ... T9
+  // Targets are always in strict order. Distractors only fill the gaps between them.
   const chips: Chip[] = [];
   for (let si = 0; si < steps.length; si++) {
-    const count = Math.floor(Math.random() * 7); // 0–6 distractors per step
-    const distractors = pickDistractors(si, count);
-    distractors.forEach((v, di) => {
-      chips.push({ id: `d-${si}-${di}`, value: v, isTarget: false, targetStep: null });
-    });
     chips.push({ id: `t-${si}`, value: steps[si], isTarget: true, targetStep: si });
+    if (si < steps.length - 1) {
+      const count = Math.floor(Math.random() * 7); // 0–6 distractors between consecutive targets
+      pickDistractors(si, count).forEach((v, di) => {
+        chips.push({ id: `d-${si}-${di}`, value: v, isTarget: false, targetStep: null });
+      });
+    }
   }
 
-  // Shuffle all chips so targets aren't predictably at end of each group
-  const shuffled = shuffle(chips);
-
-  // Always place the first target at exactly position leadCount (0–3).
-  // Remove it from wherever shuffle put it, then re-insert at leadCount.
-  const leadCount = Math.floor(Math.random() * 4);
-  const firstTargetIdx = shuffled.findIndex(c => c.targetStep === 0);
-  const [firstTarget] = shuffled.splice(firstTargetIdx, 1);
-  shuffled.splice(leadCount, 0, firstTarget);
-
-  return shuffled;
+  return chips;
 }
 
 // ─── Reference table ──────────────────────────────────────────────────────────
