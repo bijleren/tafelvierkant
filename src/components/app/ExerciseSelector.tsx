@@ -13,8 +13,8 @@ const GROUPS = [
     label: 'Tafelvierkant',
     items: [
       { value: 'view'   as ExerciseType, label: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant',      icon: Eye },
-      { value: 'square' as ExerciseType, label: 'Tafelvierkant',     desc: 'Sleep de tegels op de juiste plek',  icon: LayoutGrid },
-      { value: 'quiz'   as ExerciseType, label: 'Quiz',              desc: 'Tik het juiste vakje aan',           icon: HelpCircle },
+      { value: 'square' as ExerciseType, label: 'Vul tafelvierkant aan',     desc: 'Sleep de tegels op de juiste plek',  icon: LayoutGrid },
+      { value: 'quiz'   as ExerciseType, label: 'Los tafel op met tafelvierkant',              desc: 'Klik op het antwoord op de tafel',           icon: HelpCircle },
     ],
   },
   {
@@ -28,7 +28,7 @@ const GROUPS = [
   {
     label: 'Tafels en breuken',
     items: [
-      { value: 'breuken'      as ExerciseType, label: 'Breuken',           desc: 'Vereenvoudig breuken met de tabel', icon: Divide },
+      { value: 'breuken'      as ExerciseType, label: 'Breuken vereenvoudigen',           desc: 'Vereenvoudig breuken met de tabel', icon: Divide },
       { value: 'tafelbreuken' as ExerciseType, label: 'Tafels in breuken', desc: 'Herhaal de tafels via breuken',     icon: Percent },
     ],
   },
