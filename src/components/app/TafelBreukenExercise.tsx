@@ -108,7 +108,6 @@ function HintTable({
 
   function getCellBg(row: number, col: number): string {
     if (!hint) {
-      if (row * col === question.number) return '#fde68a';
       return row === col ? '#fef3dc' : '#fff';
     }
     const { pivotRow, pivotCol, numerator } = hint;
@@ -136,11 +135,6 @@ function HintTable({
   }
 
   function getCellText(row: number, col: number): string {
-    if (!hint) {
-      const { pivotRow, pivotCol } = { pivotRow: question.table, pivotCol: question.multiplier };
-      if ((row === pivotRow && col === pivotCol) || (row === pivotCol && col === pivotRow)) return '';
-      return String(row * col);
-    }
     return String(row * col);
   }
 
