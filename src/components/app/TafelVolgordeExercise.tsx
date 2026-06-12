@@ -34,8 +34,8 @@ function shuffle<T>(arr: T[]): T[] {
 
 function generateSequence(table: number, direction: Direction, difficulty: Difficulty): Chip[] {
   const steps = direction === 'oplopend'
-    ? Array.from({ length: 10 }, (_, i) => (i + 1) * table)
-    : Array.from({ length: 10 }, (_, i) => (10 - i) * table);
+    ? Array.from({ length: 11 }, (_, i) => i * table)
+    : Array.from({ length: 11 }, (_, i) => (10 - i) * table);
 
   const tableMax = table * 10;
   const targetSet = new Set(steps);
@@ -264,6 +264,12 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     const currentStatus = statuses.get(chip.id);
     if (currentStatus === 'correct') return;
 
+    // Highlight the corresponding cell in the reference table
+    if (table > 0) {
+      const mult = chip.value / table;
+      if (Number.isInteger(mult) && mult >= 1 && mult <= 10) setHighlighted(mult);
+    }
+
     const isNextTarget = chip.isTarget && chip.targetStep === nextTargetStep;
 
     if (isNextTarget) {
@@ -273,7 +279,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       setStatuses(prev => new Map(prev).set(chip.id, 'correct'));
       const newStep = nextTargetStep + 1;
       setNextTargetStep(newStep);
-      if (newStep >= 10) {
+      if (newStep >= 11) {
         setDone(true);
         setEndMs(Date.now());
       }
@@ -327,8 +333,8 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
   }
 
   const steps = direction === 'oplopend'
-    ? Array.from({ length: 10 }, (_, i) => (i + 1) * table)
-    : Array.from({ length: 10 }, (_, i) => (10 - i) * table);
+    ? Array.from({ length: 11 }, (_, i) => i * table)
+    : Array.from({ length: 11 }, (_, i) => (10 - i) * table);
 
   function getChipStyle(chip: Chip, status: ChipStatus | undefined): React.CSSProperties & { className?: string } {
     if (status === 'correct') return { backgroundColor: '#d6f0d6', borderColor: '#86efac', color: '#166534' };
@@ -357,7 +363,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
             <span className="text-sm font-bold text-wrong-line">{wrongClicks} {wrongClicks === 1 ? 'fout' : 'fouten'}</span>
           )}
           <div className="flex items-center gap-1.5">
-            {steps.map((_, i) => (
+            {Array(11).fill(0).map((_, i) => (
               <div
                 key={i}
                 className="w-2.5 h-2.5 rounded-full transition-colors"
@@ -367,7 +373,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
               />
             ))}
           </div>
-          <span className="text-sm font-bold text-ink-soft tabular-nums">{nextTargetStep}/10</span>
+          <span className="text-sm font-bold text-ink-soft tabular-nums">{nextTargetStep}/11</span>
         </div>
       </div>
 
@@ -415,29 +421,8 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
         </div>
       </div>
 
-      {/* Next target hint */}
-      {!done && nextTargetStep < 10 && (
-        <div className="flex items-center gap-2 px-1">
-          <span className="text-xs font-semibold text-ink-soft">
-            Zoek nu:{' '}
-            <span
-              className="font-bold text-ink px-1.5 py-0.5 rounded-md text-sm"
-              style={{ backgroundColor: '#fef3c7', color: '#78350f' }}
-            >
-              {steps[nextTargetStep]}
-            </span>
-          </span>
-          <span className="text-xs text-ink-soft">
-            (stap {nextTargetStep + 1} van 10)
-          </span>
-        </div>
-      )}
-
       {/* Reference table */}
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-ink-soft px-1">
-          Tafel van {table} is al gemarkeerd — klik op een as om een andere tafel te vergelijken
-        </p>
         <ReferenceTable
           table={table}
           highlighted={highlighted}
