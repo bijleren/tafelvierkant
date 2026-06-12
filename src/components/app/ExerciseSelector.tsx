@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -20,8 +20,9 @@ const GROUPS = [
   {
     label: 'Tafels (her)kennen',
     items: [
-      { value: 'tafeltest'  as ExerciseType, label: 'Tafeltest',  desc: 'Typ het antwoord zo snel mogelijk', icon: ClipboardList, locked: true },
-      { value: 'herkenning' as ExerciseType, label: 'Herkenning', desc: 'Welke tafel hoort dit getal bij?',   icon: Search },
+      { value: 'tafeltest'  as ExerciseType, label: 'Tafeltest',        desc: 'Typ het antwoord zo snel mogelijk',      icon: ClipboardList, locked: true },
+      { value: 'herkenning' as ExerciseType, label: 'Herkenning',       desc: 'Welke tafel hoort dit getal bij?',        icon: Search },
+      { value: 'volgorde'   as ExerciseType, label: 'Tafel in volgorde', desc: 'Klik de tafels in de juiste volgorde',   icon: ArrowRight },
     ],
   },
   {

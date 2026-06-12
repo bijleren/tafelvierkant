@@ -19,6 +19,8 @@ import HerkenningExercise from '../components/app/HerkenningExercise';
 import BreukenExercise from '../components/app/BreukenExercise';
 import TafelBreukenExercise from '../components/app/TafelBreukenExercise';
 import type { FractionType } from '../components/app/TafelBreukenExercise';
+import TafelVolgordeExercise from '../components/app/TafelVolgordeExercise';
+import type { Direction as VolgordeDirection, Difficulty as VolgordeDifficulty } from '../components/app/TafelVolgordeExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -38,6 +40,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   quiz: 'Quiz',
   view: 'Ingevuld bekijken',
   tafeltest: 'Tafeltest',
+  volgorde: 'Tafel in volgorde',
   herkenning: 'Herkenning',
   breuken: 'Breuken',
   tafelbreuken: 'Tafels in breuken',
@@ -52,6 +55,8 @@ export default function Home() {
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
   const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
+  const [volgordeDirections, setVolgordeDirections] = useState<VolgordeDirection[]>(['oplopend']);
+  const [volgordeDifficulty, setVolgordeDifficulty] = useState<VolgordeDifficulty>('eenvoudig');
   const [tafelbreukStopping, setTafelbreukStopping] = useState(false);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
@@ -171,7 +176,7 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken') {
+    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde') {
       setAppPhase('configure');
       return;
     }
@@ -535,6 +540,52 @@ export default function Home() {
               </div>
             )}
 
+            {game.exerciseType === 'volgorde' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-4">
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Richting</p>
+                  {(['oplopend', 'aflopend'] as VolgordeDirection[]).map(dir => (
+                    <label key={dir} className="flex items-center gap-3 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={volgordeDirections.includes(dir)}
+                        onChange={() => {
+                          setVolgordeDirections(prev => {
+                            const next = prev.includes(dir) ? prev.filter(d => d !== dir) : [...prev, dir];
+                            return next.length === 0 ? prev : next;
+                          });
+                        }}
+                        className="w-4 h-4 accent-brand"
+                      />
+                      <span className="font-bold text-sm text-ink capitalize">{dir}</span>
+                      <span className="text-xs text-ink-soft">{dir === 'oplopend' ? '1×, 2×, ... 10×' : '10×, 9×, ... 1×'}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Verwarrers</p>
+                  {(['eenvoudig', 'moeilijk'] as VolgordeDifficulty[]).map(diff => (
+                    <label key={diff} className="flex items-center gap-3 cursor-pointer select-none">
+                      <input
+                        type="radio"
+                        name="volgorde-difficulty"
+                        value={diff}
+                        checked={volgordeDifficulty === diff}
+                        onChange={() => setVolgordeDifficulty(diff)}
+                        className="w-4 h-4 accent-brand"
+                      />
+                      <div>
+                        <span className="font-bold text-sm text-ink capitalize">{diff}</span>
+                        <span className="ml-2 text-xs text-ink-soft">
+                          {diff === 'eenvoudig' ? 'Geen getallen uit de huidige tafel' : 'Kan ook tafelsgetallen bevatten'}
+                        </span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Start button */}
             <button
               onClick={handleStart}
@@ -606,6 +657,15 @@ export default function Home() {
             {/* ── Herkenning ── */}
             {game.exerciseType === 'herkenning' && (
               <HerkenningExercise selectedTables={herkenningTables} />
+            )}
+
+            {/* ── Tafel in volgorde ── */}
+            {game.exerciseType === 'volgorde' && (
+              <TafelVolgordeExercise
+                selectedTables={game.selectedTables}
+                directions={volgordeDirections}
+                difficulty={volgordeDifficulty}
+              />
             )}
 
             {/* ── Breuken ── */}
