@@ -13,6 +13,7 @@ import Actions from '../components/app/Actions';
 import TimerStats from '../components/app/TimerStats';
 import Confetti from '../components/app/Confetti';
 import SessionSummaryModal from '../components/app/SessionSummaryModal';
+import ConfirmStopModal from '../components/app/ConfirmStopModal';
 import TafeltestQuestionCard from '../components/app/TafeltestQuestion';
 import TafeltestResults from '../components/app/TafeltestResults';
 import HerkenningExercise from '../components/app/HerkenningExercise';
@@ -67,6 +68,9 @@ export default function Home() {
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
+  const [showStopConfirm, setShowStopConfirm] = useState(false);
+  const runStartRef = useRef<number | null>(null);
+  const liveStatsRef = useRef({ correct: 0, mistakes: 0 });
   const [showScanner, setShowScanner] = useState(false);
   const [switchToast, setSwitchToast] = useState('');
 
@@ -173,6 +177,8 @@ export default function Home() {
   function handleStart() {
     game.reset();
     setTafelbreukStopping(false);
+    runStartRef.current = Date.now();
+    liveStatsRef.current = { correct: 0, mistakes: 0 };
     if (isTafeltest) {
       tafeltest.handleTablesChange(game.selectedTables);
       timer.reset();
@@ -182,22 +188,57 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde' || et === 'patronen' || et === 'aanvullen' || et === 'zoek-fout') {
+    if (et === 'view') {
       setAppPhase('configure');
       return;
     }
-    if (et === 'tafelbreuken') {
-      setTafelbreukStopping(true);
+    if (et === 'square' || et === 'quiz') {
+      handleStop(); // shows SessionSummaryModal with full stats
       return;
     }
+    // All other exercise types: show simple confirmation modal
+    setShowStopConfirm(true);
+  }
+
+  const handleConfirmStopUnified = useCallback(async () => {
+    const et = game.exerciseType;
+    const elapsedMs = runStartRef.current ? Date.now() - runStartRef.current : 0;
+
     if (et === 'tafeltest') {
+      await saveTafeltestSession({
+        studentId: activeStudent?.id ?? '',
+        schoolId: activeSchool?.id ?? '',
+        selectedTables: tafeltest.selectedTables,
+        tableSecondFactor: tafeltest.tableSecondFactor,
+        elapsedMs: timer.elapsed,
+        questions: tafeltest.questions,
+        completed: false,
+      });
       tafeltest.reset();
       timer.reset();
-      setAppPhase('configure');
-      return;
+    } else if (et !== 'view') {
+      await saveExerciseTablesquareSession({
+        studentId: activeStudent?.id ?? '',
+        schoolId: activeSchool?.id ?? '',
+        exerciseType: et,
+        gameMode: game.gameMode,
+        selectedTables: game.selectedTables,
+        halfTable: game.halfTable,
+        elapsedMs,
+        correctCount: liveStatsRef.current.correct,
+        totalActive: game.totalActive,
+        mistakeCount: liveStatsRef.current.mistakes,
+      }, false);
     }
-    handleStop();
-  }
+
+    setShowStopConfirm(false);
+
+    if (et === 'tafelbreuken') {
+      setTafelbreukStopping(true);
+      return; // onStopped callback handles setAppPhase('configure')
+    }
+    setAppPhase('configure');
+  }, [game, activeStudent, activeSchool, tafeltest, timer]);
 
   function handleTafeltestRetry() {
     timer.reset();
@@ -676,7 +717,11 @@ export default function Home() {
 
             {/* ── Herkenning ── */}
             {game.exerciseType === 'herkenning' && (
-              <HerkenningExercise selectedTables={herkenningTables} />
+              <HerkenningExercise
+                selectedTables={herkenningTables}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
+              />
             )}
 
             {/* ── Tafel in volgorde ── */}
@@ -685,17 +730,25 @@ export default function Home() {
                 selectedTables={game.selectedTables}
                 directions={volgordeDirections}
                 difficulty={volgordeDifficulty}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
               />
             )}
 
             {/* ── Patronen ── */}
             {game.exerciseType === 'patronen' && (
-              <PatronenExercise selectedTables={game.selectedTables} />
+              <PatronenExercise
+                selectedTables={game.selectedTables}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+              />
             )}
 
             {/* ── Aanvullen ── */}
             {game.exerciseType === 'aanvullen' && (
-              <AanvullenExercise selectedTables={game.selectedTables} />
+              <AanvullenExercise
+                selectedTables={game.selectedTables}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+              />
             )}
 
             {/* ── Zoek de fout ── */}
@@ -703,12 +756,17 @@ export default function Home() {
               <ZoekDeFoutExercise
                 isActive={game.isActive}
                 highlightMode={game.highlightMode}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
               />
             )}
 
             {/* ── Breuken ── */}
             {game.exerciseType === 'breuken' && (
-              <BreukenExercise />
+              <BreukenExercise
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
+              />
             )}
 
             {/* ── Tafels in breuken ── */}
@@ -857,6 +915,15 @@ export default function Home() {
           snapshot={stopSnapshot}
           onConfirm={handleConfirmStop}
           onCancel={handleCancelStop}
+        />
+      )}
+
+      {showStopConfirm && (
+        <ConfirmStopModal
+          exerciseLabel={EXERCISE_LABELS[game.exerciseType]}
+          elapsedMs={runStartRef.current ? Date.now() - runStartRef.current : 0}
+          onConfirm={handleConfirmStopUnified}
+          onCancel={() => setShowStopConfirm(false)}
         />
       )}
 

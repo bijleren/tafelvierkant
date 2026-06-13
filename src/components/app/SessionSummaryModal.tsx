@@ -55,7 +55,7 @@ export default function SessionSummaryModal({ snapshot, onConfirm, onCancel }: P
   const pct = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 0;
   const avg = correctCount > 0 ? (elapsedMs / (correctCount * 1000)).toFixed(1) : '—';
 
-  const willSave = exerciseType !== 'view' && elapsedMs >= 60_000;
+  const willSave = exerciseType !== 'view' && elapsedMs >= 30_000;
 
   // Close on Escape
   useEffect(() => {
@@ -120,7 +120,7 @@ export default function SessionSummaryModal({ snapshot, onConfirm, onCancel }: P
         }`}>
           {willSave
             ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Sessie wordt opgeslagen</>
-            : <><XCircle className="w-4 h-4 flex-shrink-0" /> Niet opgeslagen (minimaal 1 minuut vereist)</>
+            : <><XCircle className="w-4 h-4 flex-shrink-0" /> Niet opgeslagen (minimaal 30 seconden vereist)</>
           }
         </div>
 

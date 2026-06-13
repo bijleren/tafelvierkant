@@ -13,6 +13,8 @@ interface WrongCell {
 interface Props {
   isActive: (row: number, col: number) => boolean;
   highlightMode: boolean;
+  onCorrect?: () => void;
+  onMistake?: () => void;
 }
 
 function formatTime(ms: number): string {
@@ -27,7 +29,7 @@ function pickWrongValue(correct: number, allProducts: number[]): number {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-export default function ZoekDeFoutExercise({ isActive, highlightMode }: Props) {
+export default function ZoekDeFoutExercise({ isActive, highlightMode, onCorrect, onMistake }: Props) {
   const [round, setRound] = useState(0);
   const [wrongCell, setWrongCell] = useState<WrongCell | null>(null);
   const [found, setFound] = useState(false);
@@ -121,8 +123,10 @@ export default function ZoekDeFoutExercise({ isActive, highlightMode }: Props) {
       setFound(true);
       setCellFeedback(new Map([[key, 'correct']]));
       setElapsedMs(Date.now() - (startMs ?? Date.now()));
+      onCorrect?.();
     } else {
       setAttempts(a => a + 1);
+      onMistake?.();
       setCellFeedback(prev => new Map(prev).set(key, 'wrong'));
       setTimeout(() => {
         setCellFeedback(prev => { const n = new Map(prev); n.delete(key); return n; });

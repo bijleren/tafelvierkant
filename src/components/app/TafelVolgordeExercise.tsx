@@ -8,6 +8,8 @@ export interface VolgordeProps {
   selectedTables: number[];
   directions: Direction[];
   difficulty: Difficulty;
+  onCorrect?: () => void;
+  onMistake?: () => void;
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -225,7 +227,7 @@ function SummaryOverlay({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function TafelVolgordeExercise({ selectedTables, directions, difficulty }: VolgordeProps) {
+export default function TafelVolgordeExercise({ selectedTables, directions, difficulty, onCorrect, onMistake }: VolgordeProps) {
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
   const dirs = directions.length > 0 ? directions : ['oplopend'] as Direction[];
 
@@ -268,6 +270,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       if (startMs === null) setStartMs(Date.now());
       // Correct click
       setStatuses(prev => new Map(prev).set(chip.id, 'correct'));
+      onCorrect?.();
       const newStep = nextTargetStep + 1;
       setNextTargetStep(newStep);
       if (newStep >= 11) {
@@ -278,6 +281,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       // Wrong click — flash red then reset
       if (currentStatus === 'wrong') return;
       setWrongClicks(w => w + 1);
+      onMistake?.();
       setStatuses(prev => new Map(prev).set(chip.id, 'wrong'));
       const t = setTimeout(() => {
         setStatuses(prev => {

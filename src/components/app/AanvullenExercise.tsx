@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 
 export interface AanvullenProps {
   selectedTables: number[];
+  onCorrect?: () => void;
 }
 
 const TABLE_PX = 418;
@@ -151,7 +152,7 @@ function pickRound(tables: number[], prevTable: number | null): Round {
   return { table, blankIdx };
 }
 
-export default function AanvullenExercise({ selectedTables }: AanvullenProps) {
+export default function AanvullenExercise({ selectedTables, onCorrect }: AanvullenProps) {
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   const [round, setRound] = useState<Round>(() => pickRound(tables, null));
@@ -186,6 +187,7 @@ export default function AanvullenExercise({ selectedTables }: AanvullenProps) {
     if (parseInt(cleaned, 10) === correctAnswer) {
       setFlash(true);
       setStreak(s => s + 1);
+      onCorrect?.();
       flashTimer.current = setTimeout(() => {
         setFlash(false);
         setInputValue('');

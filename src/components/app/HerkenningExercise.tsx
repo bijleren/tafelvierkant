@@ -144,11 +144,15 @@ function RecognitionTable({ phase, chosen, validTables, products, onTableClick }
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-interface Props { selectedTables: number[] }
+interface Props {
+  selectedTables: number[];
+  onCorrect?: () => void;
+  onMistake?: () => void;
+}
 
 const ALL_BUTTONS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-export default function HerkenningExercise({ selectedTables }: Props) {
+export default function HerkenningExercise({ selectedTables, onCorrect, onMistake }: Props) {
   const [question, setQuestion] = useState<Question>(() => generateQuestion(selectedTables));
   const [phase, setPhase] = useState<Phase>('asking');
   const [chosen, setChosen] = useState<number | null>(null);
@@ -183,7 +187,9 @@ export default function HerkenningExercise({ selectedTables }: Props) {
     if (phase !== 'asking') return;
     setChosen(t);
     setPhase('answered');
-    setScore(s => ({ correct: s.correct + (question.validTables.has(t) ? 1 : 0), total: s.total + 1 }));
+    const isCorrect = question.validTables.has(t);
+    setScore(s => ({ correct: s.correct + (isCorrect ? 1 : 0), total: s.total + 1 }));
+    if (isCorrect) onCorrect?.(); else onMistake?.();
   }
 
   function btnCls(t: number): string {

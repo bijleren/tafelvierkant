@@ -3,6 +3,7 @@ import { RotateCcw, RefreshCw, Trophy } from 'lucide-react';
 
 export interface PatronenProps {
   selectedTables: number[];
+  onCorrect?: () => void;
 }
 
 // ─── Reference table ──────────────────────────────────────────────────────────
@@ -175,7 +176,7 @@ function InputCell({ multiplier, value, confirmed, active, ghost, onChange, onFo
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function PatronenExercise({ selectedTables }: PatronenProps) {
+export default function PatronenExercise({ selectedTables, onCorrect }: PatronenProps) {
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   function pickRandom<T>(arr: T[]): T {
@@ -235,6 +236,7 @@ export default function PatronenExercise({ selectedTables }: PatronenProps) {
       const newConfirmed = [...confirmed];
       newConfirmed[idx] = true;
       setConfirmed(newConfirmed);
+      onCorrect?.();
 
       const allDone = newConfirmed.every(Boolean);
       if (allDone) {

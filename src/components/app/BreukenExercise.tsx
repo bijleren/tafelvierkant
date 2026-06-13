@@ -194,7 +194,7 @@ function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onC
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function BreukenExercise() {
+export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: () => void; onMistake?: () => void }) {
   const [question, setQuestion] = useState<FractionQuestion>(generateQuestion);
   const [phase, setPhase] = useState<Phase>('pickFactor');
   const [chosenFactor, setChosenFactor] = useState<number | null>(null);
@@ -266,6 +266,7 @@ export default function BreukenExercise() {
     if (resultN === null || resultD === null) return;
     const correct = parseInt(inputN) === resultN && parseInt(inputD) === resultD;
     setScore(s => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
+    if (correct) onCorrect?.(); else onMistake?.();
     setFractionError(!correct);
     setPhase('done');
   }
