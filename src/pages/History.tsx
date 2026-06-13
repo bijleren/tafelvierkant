@@ -633,6 +633,16 @@ type Tab = 'oefenen' | 'testdata';
 export default function History() {
   const { activeStudent, activeSchool } = useStudent();
   const [tab, setTab] = useState<Tab>('oefenen');
+  const [tafelTestCount, setTafelTestCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!activeStudent) return;
+    supabase
+      .from('tafeltest_sessions')
+      .select('id', { count: 'exact', head: true })
+      .eq('student_id', activeStudent.id)
+      .then(({ count }) => setTafelTestCount(count ?? 0));
+  }, [activeStudent?.id]);
 
   if (!activeStudent || !activeSchool) return null;
 
@@ -659,29 +669,38 @@ export default function History() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-2 mb-2">
+        {/* Tab bar */}
+        <div className="bg-white border border-line rounded-2xl p-1 flex gap-1 mb-4 shadow-sm">
           <button
             onClick={() => setTab('oefenen')}
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
               tab === 'oefenen'
-                ? 'bg-brand-dark border-brand-dark text-white shadow-sm'
-                : 'bg-white border-line text-ink-soft hover:border-brand-soft hover:text-ink'
+                ? 'bg-brand-dark text-white shadow-sm'
+                : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
             }`}
           >
-            <Grid3X3 className="w-4 h-4" />
+            <Grid3X3 className="w-4 h-4 flex-shrink-0" />
             Oefensessies
           </button>
           <button
             onClick={() => setTab('testdata')}
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
               tab === 'testdata'
-                ? 'bg-brand-dark border-brand-dark text-white shadow-sm'
-                : 'bg-white border-line text-ink-soft hover:border-brand-soft hover:text-ink'
+                ? 'bg-brand-dark text-white shadow-sm'
+                : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
             }`}
           >
-            <ClipboardList className="w-4 h-4" />
+            <ClipboardList className="w-4 h-4 flex-shrink-0" />
             Testdata
+            {tafelTestCount !== null && tafelTestCount > 0 && (
+              <span className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
+                tab === 'testdata'
+                  ? 'bg-white/25 text-white'
+                  : 'bg-brand-tint text-brand-dark border border-brand-soft'
+              }`}>
+                {tafelTestCount}
+              </span>
+            )}
           </button>
         </div>
 
