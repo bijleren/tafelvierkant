@@ -55,35 +55,51 @@ function MiniGrid({
   );
 }
 
-// ── 1. Square: tiles drop into empty grid ─────────────────────────────────────
+// ── 1. Square: tiles drop into filled grid (structure always visible) ──────────
 
 function SquareAnim() {
-  const values = [
-    [2, 4, 0, 8],
-    [3, 0, 9, 0],
-    [0, 8, 0, 16],
-    [5, 0, 15, 0],
-  ];
+  // 4×4 corner of the multiplication table (rows 1-4, cols 1-4)
+  // "empty" cells animate their tile dropping in; the ghost value is always shown
+  const rows = [1, 2, 3, 4];
+  const cols = [1, 2, 3, 4];
+  // which cells get the "tile drop" animation (the rest are pre-filled)
+  const animated = new Set(['1-3', '2-2', '3-1', '3-3', '4-2', '4-4']);
+  let animIdx = 0;
   return (
     <Wrapper>
-      <div style={{ display: 'inline-grid', gridTemplateColumns: 'repeat(4, 18px)', gap: 2 }}>
-        {values.flatMap((row, r) =>
-          row.map((v, c) => {
-            const delay = (r * 4 + c) * 0.12;
-            const isEmpty = v === 0;
+      <div style={{ display: 'inline-grid', gridTemplateColumns: `repeat(4, 18px)`, gap: 2 }}>
+        {rows.flatMap(r =>
+          cols.map(c => {
+            const v = r * c;
+            const key = `${r}-${c}`;
+            const isAnimated = animated.has(key);
+            const delay = isAnimated ? (animIdx++ * 0.45) : 0;
             return (
               <div
-                key={`${r}-${c}`}
+                key={key}
                 style={{
-                  width: 18, height: 18, borderRadius: 3,
+                  width: 18, height: 18, borderRadius: 3, position: 'relative',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 8, fontWeight: 700, color: CELL_TEXT,
-                  background: isEmpty ? 'rgba(148,107,41,0.12)' : OK_BG,
-                  border: isEmpty ? `1.5px dashed ${BRAND}40` : 'none',
-                  animation: isEmpty ? 'none' : `ex-tile-drop 2.8s ease ${delay}s infinite`,
+                  fontSize: 8, fontWeight: 700,
+                  background: CELL_BG,
+                  color: isAnimated ? 'rgba(74,63,46,0.25)' : CELL_TEXT,
+                  overflow: 'hidden',
                 }}
               >
-                {isEmpty ? '' : v}
+                {/* ghost value always visible */}
+                {v}
+                {/* animated tile overlays it */}
+                {isAnimated && (
+                  <div style={{
+                    position: 'absolute', inset: 0, borderRadius: 3,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 8, fontWeight: 700, color: CELL_TEXT,
+                    background: OK_BG,
+                    animation: `ex-tile-drop 3.2s ease ${delay}s infinite`,
+                  }}>
+                    {v}
+                  </div>
+                )}
               </div>
             );
           })
@@ -93,32 +109,45 @@ function SquareAnim() {
   );
 }
 
-// ── 2. Quiz: cursor taps cells in sequence ───────────────────────────────────
+// ── 2. Quiz: single cell glows green ─────────────────────────────────────────
 
 function QuizAnim() {
-  const cells = [6, 12, 18, 24, 30, 36, 42, 48, 54];
+  // 3×3 grid from table, one cell pulses green to show "answering"
+  const grid = [
+    [6, 12, 18],
+    [24, 30, 36],
+    [42, 48, 54],
+  ];
+  const glowRow = 1, glowCol = 1; // 30 = 5×6
   return (
     <Wrapper>
       <div style={{ display: 'inline-grid', gridTemplateColumns: 'repeat(3, 22px)', gap: 2 }}>
-        {cells.map((v, i) => (
-          <div
-            key={i}
-            style={{
-              width: 22, height: 22, borderRadius: 4,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 9, fontWeight: 700,
-              animation: `ex-cell-select 2.7s ease ${i * 0.3}s infinite`,
-            }}
-          >
-            {v}
-          </div>
-        ))}
+        {grid.flatMap((row, r) =>
+          row.map((v, c) => {
+            const isGlow = r === glowRow && c === glowCol;
+            return (
+              <div
+                key={`${r}-${c}`}
+                style={{
+                  width: 22, height: 22, borderRadius: 4,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 9, fontWeight: 700, color: isGlow ? '#2e7d32' : CELL_TEXT,
+                  background: isGlow ? OK_BG : CELL_BG,
+                  boxShadow: isGlow ? '0 0 0 2px #4CAF5060' : 'none',
+                  animation: isGlow ? 'ex-glow-green 2s ease-in-out infinite' : 'none',
+                }}
+              >
+                {v}
+              </div>
+            );
+          })
+        )}
       </div>
     </Wrapper>
   );
 }
 
-// ── 3. View: colored table fades in ─────────────────────────────────────────
+// ── 3. View: static colored table (no animation needed) ──────────────────────
 
 function ViewAnim() {
   const rows = 4, cols = 4;
@@ -137,7 +166,6 @@ function ViewAnim() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 8, fontWeight: 700, color: CELL_TEXT,
                   background: bg,
-                  animation: `ex-grid-reveal 3s ease ${(r * cols + c) * 0.08}s infinite`,
                 }}
               >
                 {v}
@@ -213,10 +241,10 @@ function TafeltestAnim() {
   );
 }
 
-// ── 6. Herkenning: numbers + table badge ─────────────────────────────────────
+// ── 6. Herkenning: numbers + table badge (tafel van 7) ───────────────────────
 
 function HerkenningAnim() {
-  const nums = [12, 24, 36, 48];
+  const nums = [7, 14, 21, 28];
   return (
     <Wrapper>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -244,31 +272,40 @@ function HerkenningAnim() {
             animation: 'ex-answer-reveal 3s ease 1.2s infinite',
           }}
         >
-          ✓ tafel van 12
+          ✓ tafel van 7
         </div>
       </div>
     </Wrapper>
   );
 }
 
-// ── 7. Volgorde: numbers light up in sequence ─────────────────────────────────
+// ── 7. Volgorde: multiples with impostor; must click in order ────────────────
 
 function VolgordeAnim() {
-  const nums = [6, 12, 18, 24, 30];
+  // 4, 8, 11(impostor!), 12, 16 — user must click 4→8→12→16 and skip 11
+  const items = [
+    { v: 4,  correct: true },
+    { v: 8,  correct: true },
+    { v: 11, correct: false },  // wrong number in between
+    { v: 12, correct: true },
+    { v: 16, correct: true },
+  ];
   return (
     <Wrapper>
-      <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-        {nums.map((n, i) => (
+      <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+        {items.map((item, i) => (
           <div
-            key={n}
+            key={item.v}
             style={{
               width: 24, height: 24, borderRadius: 6,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 9, fontWeight: 700,
-              animation: `ex-seq-light 3s ease ${i * 0.5}s infinite`,
+              background: item.correct ? CELL_BG : WRONG_BG,
+              color: item.correct ? CELL_TEXT : '#c0392b',
+              animation: item.correct ? `ex-seq-light 3.5s ease ${i * 0.55}s infinite` : 'none',
             }}
           >
-            {n}
+            {item.v}
           </div>
         ))}
       </div>
@@ -276,14 +313,28 @@ function VolgordeAnim() {
   );
 }
 
-// ── 8. Breuken: fraction simplifies ─────────────────────────────────────────
+// ── 8. Breuken: fraction simplifies with ÷ shown on both numerator/denominator
 
-function Fraction({ top, bottom, color = CELL_TEXT }: { top: string; bottom: string; color?: string }) {
+function FractionWithDiv({
+  top, bottom, divBy, color = CELL_TEXT, showDiv = false,
+}: {
+  top: string; bottom: string; divBy?: string; color?: string; showDiv?: boolean;
+}) {
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 1, fontFamily: "'Fredoka', sans-serif", fontWeight: 700, color }}>
-      <span style={{ fontSize: 14, lineHeight: 1 }}>{top}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 13, lineHeight: 1 }}>
+        <span>{top}</span>
+        {showDiv && divBy && (
+          <span style={{ fontSize: 9, color: BRAND, animation: 'ex-fraction-morph 3s ease 0.5s infinite' }}>:{divBy}</span>
+        )}
+      </div>
       <div style={{ width: '100%', height: 2, background: color, borderRadius: 1 }} />
-      <span style={{ fontSize: 14, lineHeight: 1 }}>{bottom}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 13, lineHeight: 1 }}>
+        <span>{bottom}</span>
+        {showDiv && divBy && (
+          <span style={{ fontSize: 9, color: BRAND, animation: 'ex-fraction-morph 3s ease 0.5s infinite' }}>:{divBy}</span>
+        )}
+      </div>
     </div>
   );
 }
@@ -292,11 +343,10 @@ function BreukenAnim() {
   return (
     <Wrapper>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 700, color: CELL_TEXT, fontFamily: "'Fredoka', sans-serif" }}>
-        <Fraction top="6" bottom="9" />
-        <div style={{ animation: 'ex-fraction-morph 3s ease 0.4s infinite', color: '#946B29' }}>÷3</div>
+        <FractionWithDiv top="6" bottom="9" divBy="3" showDiv />
         <div style={{ color: '#888', fontSize: 12 }}>=</div>
         <div style={{ animation: 'ex-fraction-morph 3s ease 0.9s infinite' }}>
-          <Fraction top="2" bottom="3" color={BRAND} />
+          <FractionWithDiv top="2" bottom="3" color={BRAND} />
         </div>
       </div>
     </Wrapper>

@@ -87,3 +87,8 @@
   40%,78% { opacity:1; clip-path:inset(0 0% 0 0);   }
   92%,100%{ opacity:0; clip-path:inset(0 0% 0 0);   }
 }
+
+@keyframes ex-glow-green {
+  0%,100% { background:#d6f0d6; box-shadow:0 0 0 2px #4CAF5060; }
+  40%,60% { background:#b6e7b8; box-shadow:0 0 0 4px #4CAF5090, 0 0 8px #4CAF5050; }
+}
