@@ -1,46 +1,191 @@
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Grid3X3, Zap, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck, School, HeartHandshake, Search, Divide } from 'lucide-react';
+import {
+  ArrowRight, Grid3X3, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck,
+  HeartHandshake, Search, Divide, HelpCircle, Percent, Sparkles, PenLine, ScanSearch,
+  ChevronLeft, ChevronRight,
+} from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 
 const MODES = [
   {
-    icon: <Grid3X3 className="w-7 h-7 text-brand" />,
-    label: 'Tafelvierkant',
-    desc: 'Sleep of tik de juiste antwoorden op de lege vakjes in het tafelvierkant.',
+    icon: Grid3X3,
+    label: 'Vul tafelvierkant aan',
+    desc: 'Sleep of tik de juiste antwoorden op de lege vakjes. Constructief leren — je bouwt de structuur zelf op.',
     color: 'bg-brand-tint border-brand-soft',
+    iconColor: 'text-brand',
+    group: 'Tafelvierkant',
   },
   {
-    icon: <Zap className="w-7 h-7 text-amber-500" />,
+    icon: HelpCircle,
     label: 'Quiz',
-    desc: 'Tik het juiste vakje zo snel mogelijk aan. Oefenen met tempo.',
+    desc: 'Klik het juiste vakje zo snel mogelijk aan. Leer het tafelvierkant gebruiken als hulpmiddel.',
     color: 'bg-amber-50 border-amber-200',
+    iconColor: 'text-amber-500',
+    group: 'Tafelvierkant',
   },
   {
-    icon: <Eye className="w-7 h-7 text-sky-500" />,
-    label: 'Ingevuld',
-    desc: 'Bekijk het volledige tafelvierkant als geheugensteuntje.',
+    icon: Eye,
+    label: 'Ingevuld bekijken',
+    desc: 'Bekijk het volledige tafelvierkant in één oogopslag. Patroonherkenning en naslag.',
     color: 'bg-sky-50 border-sky-200',
+    iconColor: 'text-sky-500',
+    group: 'Tafelvierkant',
   },
   {
-    icon: <Search className="w-7 h-7 text-violet-500" />,
-    label: 'Herkenning',
-    desc: 'Bij welke tafel passen deze getallen? Patroonherkenning als brug naar automatisering.',
-    color: 'bg-violet-50 border-violet-200',
-  },
-  {
-    icon: <Divide className="w-7 h-7 text-rose-500" />,
-    label: 'Breuken',
-    desc: 'Vereenvoudig breuken met het tafelvierkant als hulpmiddel.',
+    icon: ScanSearch,
+    label: 'Zoek de fout',
+    desc: 'Eén getal in het vierkant klopt niet — vind het zo snel mogelijk. Traint kritisch kijken.',
     color: 'bg-rose-50 border-rose-200',
+    iconColor: 'text-rose-500',
+    group: 'Tafelvierkant',
   },
   {
-    icon: <ClipboardList className="w-7 h-7 text-emerald-500" />,
+    icon: ClipboardList,
     label: 'Tafeltest',
-    desc: 'Typ het antwoord op elke som. Vergelijkbaar met een echte tafeltest.',
+    desc: 'Typ het antwoord zo snel mogelijk. Meet echte automatisering met timing per som.',
     color: 'bg-emerald-50 border-emerald-200',
+    iconColor: 'text-emerald-600',
+    group: 'Tafels (her)kennen',
     badge: 'Account vereist',
   },
-];
+  {
+    icon: Search,
+    label: 'Herkenning',
+    desc: 'Bij welke tafel passen deze getallen? Patroondenken als brug naar automatisering.',
+    color: 'bg-violet-50 border-violet-200',
+    iconColor: 'text-violet-500',
+    group: 'Tafels (her)kennen',
+  },
+  {
+    icon: ArrowRight,
+    label: 'Tafel in volgorde',
+    desc: 'Klik de veelvouden in de juiste volgorde aan. Traint het geordend denken over een tafel.',
+    color: 'bg-cyan-50 border-cyan-200',
+    iconColor: 'text-cyan-600',
+    group: 'Tafels (her)kennen',
+  },
+  {
+    icon: Divide,
+    label: 'Breuken vereenvoudigen',
+    desc: 'Gebruik het tafelvierkant om breuken stap voor stap te vereenvoudigen.',
+    color: 'bg-orange-50 border-orange-200',
+    iconColor: 'text-orange-500',
+    group: 'Tafels en breuken',
+  },
+  {
+    icon: Percent,
+    label: 'Tafels in breuken',
+    desc: 'Herhaal de tafels via stambreuken en echte breuken. Rekenen en breuken in één oefening.',
+    color: 'bg-pink-50 border-pink-200',
+    iconColor: 'text-pink-500',
+    group: 'Tafels en breuken',
+  },
+  {
+    icon: Sparkles,
+    label: 'Patronen',
+    desc: 'Typ de volledige tafel stap voor stap. Bij even tafels ontdek je het patroon in de eenheidscijfers.',
+    color: 'bg-indigo-50 border-indigo-200',
+    iconColor: 'text-indigo-500',
+    group: 'Tafels aanleren',
+  },
+  {
+    icon: PenLine,
+    label: 'Aanvullen',
+    desc: 'Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.',
+    color: 'bg-teal-50 border-teal-200',
+    iconColor: 'text-teal-600',
+    group: 'Tafels aanleren',
+  },
+] as const;
+
+function ModesCarousel() {
+  const [idx, setIdx] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const total = MODES.length;
+
+  function prev() { setIdx(i => Math.max(0, i - 1)); }
+  function next() { setIdx(i => Math.min(total - 1, i + 1)); }
+
+  function onTouchStart(e: React.TouchEvent) {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) dx > 0 ? prev() : next();
+    touchStartX.current = null;
+    touchStartY.current = null;
+  }
+
+  return (
+    <div className="relative select-none">
+      <button
+        onClick={prev}
+        disabled={idx === 0}
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 -ml-2 sm:-ml-4 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
+      >
+        <ChevronLeft className="w-4 h-4" />
+      </button>
+
+      <div className="overflow-hidden mx-8 sm:mx-10" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div
+          className="flex transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${idx * 100}%)` }}
+        >
+          {MODES.map((mode, i) => {
+            const Icon = mode.icon;
+            return (
+              <div key={mode.label} className="flex-shrink-0 w-full px-1">
+                <div className={`rounded-2xl border-2 p-6 h-full ${mode.color} ${i === idx ? 'shadow-md' : 'shadow-sm'} transition-shadow`}>
+                  <div className="flex items-start gap-4">
+                    <div className={`p-3 bg-white rounded-xl border border-white/80 shadow-sm flex-shrink-0 ${mode.iconColor}`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-bold text-brand/60 uppercase tracking-widest mb-1">{mode.group}</p>
+                      <h3 className="font-fredoka font-bold text-lg text-ink leading-tight">{mode.label}</h3>
+                      {'badge' in mode && mode.badge && (
+                        <span className="inline-block mt-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                          {mode.badge}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm font-semibold text-ink-soft leading-relaxed">{mode.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <button
+        onClick={next}
+        disabled={idx === total - 1}
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-2 sm:-mr-4 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
+      >
+        <ChevronRight className="w-4 h-4" />
+      </button>
+
+      <div className="flex flex-col items-center gap-2 mt-5">
+        <p className="text-xs font-bold text-ink-soft tabular-nums">{idx + 1} / {total}</p>
+        <div className="flex gap-1.5 flex-wrap justify-center">
+          {MODES.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setIdx(i)}
+              className={`rounded-full transition-all duration-200 ${i === idx ? 'w-5 h-2 bg-brand' : 'w-2 h-2 bg-line hover:bg-brand-soft'}`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const AUDIENCE = [
   {
@@ -181,29 +326,10 @@ export default function Landing() {
           />
         </div>
         <script src="https://player.vimeo.com/api/player.js" />
-        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Zes oefenvormen</h2>
+        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Elf oefenvormen</h2>
         <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning en breuken.</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {MODES.map(mode => (
-            <div key={mode.label} className={`relative bg-white rounded-2xl border p-5 shadow-sm ${mode.color}`}>
-              {mode.badge && (
-                <span className="absolute top-3 right-3 text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
-                  {mode.badge}
-                </span>
-              )}
-              <div className="flex items-start gap-4">
-                <div className="p-2.5 bg-white rounded-xl border border-line shadow-sm flex-shrink-0">
-                  {mode.icon}
-                </div>
-                <div>
-                  <h3 className="font-fredoka font-semibold text-lg text-ink leading-tight">{mode.label}</h3>
-                  <p className="mt-1 text-sm font-semibold text-ink-soft leading-relaxed">{mode.desc}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ModesCarousel />
       </section>
 
       {/* ───── FOR WHOM ───── */}

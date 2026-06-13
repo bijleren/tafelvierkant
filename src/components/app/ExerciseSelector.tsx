@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
   LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch,
-  ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -101,140 +100,6 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-// ─── Pick carousel ───────────────────────────────────────────────────────────
-
-type CarouselItem = typeof OPTIONS[number] & { group: string };
-
-function PickCarousel({
-  items, canTafeltest, onChange, onGuestModal, showGuestModal, onCloseGuestModal,
-}: {
-  items: CarouselItem[];
-  canTafeltest: boolean;
-  onChange: (v: ExerciseType) => void;
-  onGuestModal: () => void;
-  showGuestModal: boolean;
-  onCloseGuestModal: () => void;
-}) {
-  const [idx, setIdx] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  const total = items.length;
-
-  function prev() { setIdx(i => Math.max(0, i - 1)); }
-  function next() { setIdx(i => Math.min(total - 1, i + 1)); }
-
-  function handleTouchStart(e: React.TouchEvent) {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  }
-  function handleTouchEnd(e: React.TouchEvent) {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const dy = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-      dx > 0 ? prev() : next();
-    }
-    touchStartX.current = null;
-    touchStartY.current = null;
-  }
-
-  const item = items[idx];
-  const Icon = item.icon;
-  const locked = 'locked' in item && item.locked && !canTafeltest;
-
-  return (
-    <>
-      <div className="relative select-none">
-        {/* Prev arrow */}
-        <button
-          onClick={prev}
-          disabled={idx === 0}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 -ml-1 w-8 h-8 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        {/* Card viewport */}
-        <div
-          className="overflow-hidden mx-8"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div
-            ref={trackRef}
-            className="flex transition-transform duration-300 ease-out"
-            style={{ transform: `translateX(-${idx * 100}%)` }}
-          >
-            {items.map((it, i) => {
-              const Ic = it.icon;
-              const lk = 'locked' in it && it.locked && !canTafeltest;
-              return (
-                <div key={it.value} className="flex-shrink-0 w-full px-1">
-                  <div className={`relative bg-white border-2 rounded-2xl p-6 flex flex-col items-center text-center gap-4 shadow-sm transition-shadow ${i === idx ? 'border-brand-soft shadow-md' : 'border-line'}`}>
-                    {lk && <Lock className="absolute top-4 right-4 w-4 h-4 text-ink-soft/40" />}
-                    <span className="text-[10px] font-bold text-brand/70 uppercase tracking-widest bg-brand-tint border border-brand-soft/50 px-2.5 py-1 rounded-full">
-                      {it.group}
-                    </span>
-                    <div className="w-16 h-16 rounded-2xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand">
-                      <Ic className="w-7 h-7" />
-                    </div>
-                    <div>
-                      <h3 className="font-fredoka font-bold text-xl text-ink leading-tight">{it.label}</h3>
-                      <p className="text-sm font-semibold text-ink-soft mt-1.5 leading-relaxed max-w-xs">{it.desc}</p>
-                    </div>
-                    <button
-                      onClick={() => {
-                        if (lk) { onGuestModal(); return; }
-                        onChange(it.value);
-                      }}
-                      className={`w-full py-3 font-fredoka font-bold text-base rounded-xl transition-colors shadow-sm ${
-                        lk
-                          ? 'bg-ink-soft/10 text-ink-soft border border-line'
-                          : 'bg-brand hover:bg-brand-dark text-white'
-                      }`}
-                    >
-                      {lk ? 'Account vereist' : 'Kies deze oefening'}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Next arrow */}
-        <button
-          onClick={next}
-          disabled={idx === total - 1}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-1 w-8 h-8 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Counter + dots */}
-      <div className="flex flex-col items-center gap-2 mt-3">
-        <p className="text-xs font-bold text-ink-soft tabular-nums">{idx + 1} / {total}</p>
-        <div className="flex gap-1.5">
-          {items.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              className={`rounded-full transition-all duration-200 ${
-                i === idx ? 'w-5 h-2 bg-brand' : 'w-2 h-2 bg-line hover:bg-brand-soft'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-
-      {showGuestModal && <TafeltestGuestModal onClose={onCloseGuestModal} />}
-    </>
-  );
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 interface Props {
@@ -268,19 +133,46 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
     setDropdownOpen(false);
   }
 
-  // ── Pick mode: carousel ──────────────────────────────────────────────────
+  // ── Pick mode: big cards ──────────────────────────────────────────────────
 
   if (mode === 'pick') {
-    const allItems = GROUPS.flatMap(g => g.items.map(i => ({ ...i, group: g.label })));
     return (
-      <PickCarousel
-        items={allItems}
-        canTafeltest={canTafeltest}
-        onChange={onChange}
-        onGuestModal={() => setShowGuestModal(true)}
-        showGuestModal={showGuestModal}
-        onCloseGuestModal={() => setShowGuestModal(false)}
-      />
+      <>
+        <div className="space-y-5">
+          {GROUPS.map(group => (
+            <div key={group.label}>
+              <p className="text-[11px] font-bold text-ink-soft uppercase tracking-widest mb-2 px-0.5">
+                {group.label}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {group.items.map(opt => {
+                  const locked = 'locked' in opt && opt.locked && !canTafeltest;
+                  const Icon = opt.icon;
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => locked ? setShowGuestModal(true) : onChange(opt.value)}
+                      className="relative flex flex-col items-start gap-3 p-4 bg-white border border-line rounded-2xl shadow-sm hover:border-brand-soft hover:bg-brand-tint/30 hover:shadow-md transition-all text-left group"
+                    >
+                      {locked && (
+                        <Lock className="absolute top-3 right-3 w-3.5 h-3.5 text-ink-soft/40" />
+                      )}
+                      <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="font-fredoka font-semibold text-base text-ink leading-tight">{opt.label}</p>
+                        <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        {showGuestModal && <TafeltestGuestModal onClose={() => setShowGuestModal(false)} />}
+      </>
     );
   }
 
