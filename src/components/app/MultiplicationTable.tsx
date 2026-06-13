@@ -106,13 +106,12 @@ function InactiveCell({ row, col, show, correct }: { row: number; col: number; s
   return (
     <td
       style={{
-        backgroundColor: isDiag ? CELL_COLORS.inactiveDiag : CELL_COLORS.inactive,
-        opacity: show ? 1 : 0.55,
-        transition: 'opacity 0.2s',
+        backgroundColor: isDiag ? '#c8c4bc' : '#d8d4ce',
+        transition: 'background-color 0.2s',
       }}
-      className="w-[42px] h-[42px] border border-[#e0d4bb] text-center"
+      className="w-[42px] h-[42px] border border-[#ccc8c0] text-center"
     >
-      {show && <span className="font-fredoka font-bold text-[15px] text-[#9a8c70]">{correct}</span>}
+      {show && <span className="font-fredoka font-semibold text-[14px] text-[#a8a49c]">{correct}</span>}
     </td>
   );
 }
