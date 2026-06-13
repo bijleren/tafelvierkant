@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 
@@ -20,9 +21,15 @@ export function TileVisual({ value, selected = false }: { value: number; selecte
 
 function DraggableTile({ tile, selected, onClick }: { tile: Tile; selected: boolean; onClick: () => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: tile.id });
+  const elRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (selected) elRef.current?.focus({ preventScroll: true });
+  }, [selected]);
+
   return (
     <div
-      ref={setNodeRef}
+      ref={el => { setNodeRef(el); elRef.current = el; }}
       style={{ transform: CSS.Translate.toString(transform), opacity: isDragging ? 0 : 1, touchAction: 'none' }}
       {...listeners}
       {...attributes}

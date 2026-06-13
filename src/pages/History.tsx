@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft, CheckCircle2, XCircle, Clock, Target, Zap, AlertCircle,
-  Grid3X3, ClipboardList, ChevronDown, ChevronUp, Timer
+  Grid3X3, ClipboardList, ChevronDown, ChevronUp, Timer, Filter
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useStudent } from '../contexts/StudentContext';
@@ -12,9 +12,11 @@ import TafeltestHeatmap from '../components/app/TafeltestHeatmap';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
+type ExerciseType = 'square' | 'quiz' | 'herkenning' | 'breuken' | 'tafelbreuken' | 'volgorde' | 'patronen' | 'aanvullen' | 'zoek-fout';
+
 interface ExerciseSession {
   id: string;
-  exercise_type: 'square' | 'quiz';
+  exercise_type: ExerciseType;
   game_mode: number | null;
   tables_selected: number[];
   half_table: boolean;
@@ -114,15 +116,54 @@ function MiniSparkline({ sessions }: { sessions: ExerciseSession[] }) {
   );
 }
 
-function exerciseLabel(type: 'square' | 'quiz', mode: number | null) {
-  if (type === 'quiz') return 'Quiz';
-  const modes: Record<number, string> = { 1: 'Modus 1', 2: 'Modus 2', 3: 'Modus 3' };
-  return modes[mode ?? 1] ?? 'Vierkant';
+const EXERCISE_LABELS: Record<ExerciseType, string> = {
+  square: 'Tafelvierkant',
+  quiz: 'Quiz',
+  herkenning: 'Herkenning',
+  breuken: 'Breuken',
+  tafelbreuken: 'Tafels in breuken',
+  volgorde: 'Tafel in volgorde',
+  patronen: 'Patronen',
+  aanvullen: 'Aanvullen',
+  'zoek-fout': 'Zoek de fout',
+};
+
+function exerciseLabel(type: ExerciseType, mode: number | null) {
+  if (type === 'square' && mode != null) {
+    const modeLabel: Record<number, string> = { 1: 'M1', 2: 'M2', 3: 'M3' };
+    return `Tafelvierkant ${modeLabel[mode] ?? ''}`.trim();
+  }
+  return EXERCISE_LABELS[type] ?? type;
+}
+
+type DateRange = 'all' | 'week' | 'month' | '3months';
+
+const DATE_RANGE_LABELS: Record<DateRange, string> = {
+  all: 'Alles',
+  week: 'Deze week',
+  month: 'Deze maand',
+  '3months': 'Laatste 3 maanden',
+};
+
+function dateRangeStart(range: DateRange): Date | null {
+  const now = new Date();
+  if (range === 'week') {
+    const d = new Date(now); d.setDate(d.getDate() - 7); return d;
+  }
+  if (range === 'month') {
+    const d = new Date(now); d.setMonth(d.getMonth() - 1); return d;
+  }
+  if (range === '3months') {
+    const d = new Date(now); d.setMonth(d.getMonth() - 3); return d;
+  }
+  return null;
 }
 
 function OefenTab({ studentId }: { studentId: string }) {
   const [sessions, setSessions] = useState<ExerciseSession[]>([]);
   const [loading, setLoading] = useState(true);
+  const [typeFilter, setTypeFilter] = useState<ExerciseType | 'all'>('all');
+  const [dateRange, setDateRange] = useState<DateRange>('all');
 
   useEffect(() => {
     setLoading(true);
@@ -131,23 +172,40 @@ function OefenTab({ studentId }: { studentId: string }) {
       .select('*')
       .eq('student_id', studentId)
       .order('created_at', { ascending: false })
-      .limit(100)
+      .limit(200)
       .then(({ data }) => {
         setSessions((data as ExerciseSession[]) ?? []);
         setLoading(false);
       });
   }, [studentId]);
 
+  const presentTypes = useMemo(() => {
+    const types = new Set(sessions.map(s => s.exercise_type));
+    return Array.from(types).sort();
+  }, [sessions]);
+
+  const filtered = useMemo(() => {
+    const from = dateRangeStart(dateRange);
+    return sessions.filter(s => {
+      if (typeFilter !== 'all' && s.exercise_type !== typeFilter) return false;
+      if (from && new Date(s.created_at) < from) return false;
+      return true;
+    });
+  }, [sessions, typeFilter, dateRange]);
+
   if (loading) return <Spinner />;
   if (sessions.length === 0) return <EmptyState label="Nog geen oefensessies opgeslagen" />;
 
-  const totalSessions = sessions.length;
-  const totalPracticeTime = sessions.reduce((s, r) => s + r.duration_seconds, 0);
-  const avgScore = Math.round(sessions.reduce((s, r) => s + r.completion_pct, 0) / totalSessions);
-  const completedCount = sessions.filter(s => s.completed).length;
+  const totalSessions = filtered.length;
+  const totalPracticeTime = filtered.reduce((s, r) => s + r.duration_seconds, 0);
+  const avgScore = totalSessions > 0
+    ? Math.round(filtered.reduce((s, r) => s + r.completion_pct, 0) / totalSessions)
+    : 0;
+  const completedCount = filtered.filter(s => s.completed).length;
 
   return (
     <div className="space-y-4 mt-2">
+      {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { val: totalSessions, lbl: 'sessies' },
@@ -162,7 +220,7 @@ function OefenTab({ studentId }: { studentId: string }) {
         ))}
       </div>
 
-      {sessions.length >= 3 && (
+      {sessions.length >= 3 && typeFilter === 'all' && (
         <div className="bg-white border border-line rounded-2xl p-4">
           <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Score verloop</p>
           <MiniSparkline sessions={sessions} />
@@ -173,16 +231,87 @@ function OefenTab({ studentId }: { studentId: string }) {
         </div>
       )}
 
+      {/* Filters */}
+      <div className="bg-white border border-line rounded-2xl p-4 space-y-3">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-ink-soft uppercase tracking-wide">
+          <Filter className="w-3.5 h-3.5" />
+          Filters
+        </div>
+
+        {/* Type filter */}
+        {presentTypes.length > 1 && (
+          <div>
+            <p className="text-[11px] font-semibold text-ink-soft mb-1.5">Oefentype</p>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                onClick={() => setTypeFilter('all')}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                  typeFilter === 'all'
+                    ? 'bg-brand border-brand text-white'
+                    : 'bg-white border-line text-ink-soft hover:border-brand-soft hover:text-ink'
+                }`}
+              >
+                Alles
+              </button>
+              {presentTypes.map(t => (
+                <button
+                  key={t}
+                  onClick={() => setTypeFilter(t)}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                    typeFilter === t
+                      ? 'bg-brand border-brand text-white'
+                      : 'bg-white border-line text-ink-soft hover:border-brand-soft hover:text-ink'
+                  }`}
+                >
+                  {EXERCISE_LABELS[t] ?? t}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Date range filter */}
+        <div>
+          <p className="text-[11px] font-semibold text-ink-soft mb-1.5">Periode</p>
+          <div className="flex flex-wrap gap-1.5">
+            {(Object.keys(DATE_RANGE_LABELS) as DateRange[]).map(r => (
+              <button
+                key={r}
+                onClick={() => setDateRange(r)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                  dateRange === r
+                    ? 'bg-brand border-brand text-white'
+                    : 'bg-white border-line text-ink-soft hover:border-brand-soft hover:text-ink'
+                }`}
+              >
+                {DATE_RANGE_LABELS[r]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-2">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide px-1">Sessiehistorie</p>
-        {sessions.map(s => (
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide px-1">
+          Sessiehistorie
+          {filtered.length !== sessions.length && (
+            <span className="ml-1.5 font-semibold normal-case text-brand">({filtered.length} van {sessions.length})</span>
+          )}
+        </p>
+        {filtered.length === 0 ? (
+          <div className="bg-white border border-line rounded-2xl p-8 text-center">
+            <p className="font-fredoka font-bold text-base text-ink-soft">Geen sessies gevonden voor deze filters</p>
+          </div>
+        ) : filtered.map(s => (
           <div key={s.id} className="bg-white border border-line rounded-2xl p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-fredoka font-bold text-sm text-ink">{exerciseLabel(s.exercise_type, s.game_mode)}</span>
-                <span className="text-xs font-bold text-ink-soft bg-brand-tint px-2 py-0.5 rounded-lg">
-                  Tafels {s.tables_selected.join(', ')}
-                </span>
+                {s.tables_selected?.length > 0 && (
+                  <span className="text-xs font-bold text-ink-soft bg-brand-tint px-2 py-0.5 rounded-lg">
+                    Tafels {s.tables_selected.join(', ')}
+                  </span>
+                )}
                 {s.half_table && (
                   <span className="text-xs font-bold text-ink-soft bg-brand-tint px-2 py-0.5 rounded-lg">Half tafel</span>
                 )}
