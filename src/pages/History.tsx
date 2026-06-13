@@ -302,7 +302,24 @@ function OefenTab({ studentId }: { studentId: string }) {
           <div className="bg-white border border-line rounded-2xl p-8 text-center">
             <p className="font-fredoka font-bold text-base text-ink-soft">Geen sessies gevonden voor deze filters</p>
           </div>
-        ) : filtered.map(s => (
+        ) : filtered.map(s => {
+          const isZoekFout = s.exercise_type === 'zoek-fout';
+          const totalClicks = s.correct_answers + s.mistake_count;
+          const statsGrid = isZoekFout
+            ? [
+                { Icon: Clock, val: formatDuration(s.duration_seconds), lbl: 'duur' },
+                { Icon: Target, val: String(s.correct_answers), lbl: 'gevonden' },
+                { Icon: XCircle, val: s.mistake_count, lbl: 'foute klikken' },
+                { Icon: Zap, val: s.avg_seconds_per_answer != null ? `${s.avg_seconds_per_answer}s` : '—', lbl: 'per fout' },
+              ]
+            : [
+                { Icon: Clock, val: formatDuration(s.duration_seconds), lbl: 'duur' },
+                { Icon: Target, val: `${s.correct_answers}/${s.total_questions}`, lbl: 'goed' },
+                { Icon: XCircle, val: s.mistake_count, lbl: 'fouten' },
+                { Icon: Zap, val: s.avg_seconds_per_answer != null ? `${s.avg_seconds_per_answer}s` : '—', lbl: 'per antw.' },
+              ];
+
+          return (
           <div key={s.id} className="bg-white border border-line rounded-2xl p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
@@ -322,17 +339,21 @@ function OefenTab({ studentId }: { studentId: string }) {
               </div>
             </div>
             <div className="flex items-center justify-between text-xs font-semibold text-ink-soft mb-0.5">
-              <span>nauwkeurigheid</span>
-              <span>{s.correct_answers}/{s.correct_answers + s.mistake_count} geprobeerd &middot; {s.total_questions} totaal</span>
+              {isZoekFout ? (
+                <>
+                  <span>kliknauwkeurigheid</span>
+                  <span>{s.correct_answers} gevonden &middot; {totalClicks} klikken totaal</span>
+                </>
+              ) : (
+                <>
+                  <span>nauwkeurigheid</span>
+                  <span>{s.correct_answers}/{s.correct_answers + s.mistake_count} geprobeerd &middot; {s.total_questions} totaal</span>
+                </>
+              )}
             </div>
             <ScoreBar pct={s.completion_pct} />
             <div className="grid grid-cols-4 gap-2">
-              {[
-                { Icon: Clock, val: formatDuration(s.duration_seconds), lbl: 'duur' },
-                { Icon: Target, val: `${s.correct_answers}/${s.total_questions}`, lbl: 'goed' },
-                { Icon: XCircle, val: s.mistake_count, lbl: 'fouten' },
-                { Icon: Zap, val: s.avg_seconds_per_answer != null ? `${s.avg_seconds_per_answer}s` : '—', lbl: 'per antw.' },
-              ].map(({ Icon, val, lbl }) => (
+              {statsGrid.map(({ Icon, val, lbl }) => (
                 <div key={lbl} className="flex flex-col items-center gap-1 p-2 bg-brand-tint rounded-xl">
                   <Icon className="w-3.5 h-3.5 text-ink-soft" />
                   <span className="text-xs font-bold text-ink">{val}</span>
@@ -341,7 +362,8 @@ function OefenTab({ studentId }: { studentId: string }) {
               ))}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -182,6 +182,9 @@ export default function Home() {
     if (isTafeltest) {
       tafeltest.handleTablesChange(game.selectedTables);
       timer.reset();
+    } else if (game.exerciseType === 'herkenning') {
+      timer.reset();
+      timer.start();
     }
     setAppPhase('running');
   }
@@ -217,6 +220,13 @@ export default function Home() {
       tafeltest.reset();
       timer.reset();
     } else if (et !== 'view') {
+      if (et === 'herkenning') timer.stop();
+      // For zoek-fout: rounds completed; for herkenning: total questions attempted
+      const totalActive = et === 'zoek-fout'
+        ? liveStatsRef.current.correct
+        : et === 'herkenning'
+          ? liveStatsRef.current.correct + liveStatsRef.current.mistakes
+          : game.totalActive;
       await saveExerciseTablesquareSession({
         studentId: activeStudent?.id ?? '',
         schoolId: activeSchool?.id ?? '',
@@ -226,7 +236,7 @@ export default function Home() {
         halfTable: game.halfTable,
         elapsedMs,
         correctCount: liveStatsRef.current.correct,
-        totalActive: game.totalActive,
+        totalActive,
         mistakeCount: liveStatsRef.current.mistakes,
       }, false);
     }
@@ -705,13 +715,20 @@ export default function Home() {
                   Terug
                 </button>
               ) : (
+                <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+                  {game.exerciseType === 'herkenning' && (
+                    <span className="font-fredoka font-bold text-sm text-ink tabular-nums bg-brand-tint border border-brand-soft px-2.5 py-1.5 rounded-xl">
+                      {timer.timeStr}
+                    </span>
+                  )}
                 <button
                   onClick={handleStopRunning}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0 ml-3"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors"
                 >
                   <StopCircle className="w-4 h-4" />
                   Stop
                 </button>
+                </div>
               )}
             </div>
 
