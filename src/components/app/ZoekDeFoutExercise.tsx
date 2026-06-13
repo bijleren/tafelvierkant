@@ -78,7 +78,7 @@ export default function ZoekDeFoutExercise({ isActive, highlightMode }: Props) {
     setFound(false);
     setAttempts(0);
     setElapsedMs(0);
-    setStartMs(null);
+    setStartMs(Date.now());
     setCellFeedback(new Map());
     setCountdown(null);
   }, [isActive]);
@@ -115,8 +115,6 @@ export default function ZoekDeFoutExercise({ isActive, highlightMode }: Props) {
 
   function handleCellClick(row: number, col: number) {
     if (found || !wrongCell) return;
-    if (startMs === null) setStartMs(Date.now());
-
     const key = `${row}-${col}`;
 
     if (row === wrongCell.row && col === wrongCell.col) {
