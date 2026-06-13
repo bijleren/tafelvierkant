@@ -328,10 +328,19 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
     ? Array.from({ length: 11 }, (_, i) => i * table)
     : Array.from({ length: 11 }, (_, i) => (10 - i) * table);
 
-  function getChipStyle(chip: Chip, status: ChipStatus | undefined): React.CSSProperties & { className?: string } {
-    if (status === 'correct') return { backgroundColor: '#d6f0d6', borderColor: '#86efac', color: '#166534' };
-    if (status === 'wrong') return { backgroundColor: '#fee2e2', borderColor: '#fca5a5', color: '#991b1b' };
-    return { backgroundColor: '#ffffff', borderColor: '#e0d4bb', color: '#4a3f2e' };
+  // Before the first correct click, highlight step-0 chip and grey the rest
+  const awaitingStart = nextTargetStep === 0 && !done;
+
+  function getChipStyle(chip: Chip, status: ChipStatus | undefined): { style: React.CSSProperties; pulse: boolean } {
+    if (status === 'correct') return { style: { backgroundColor: '#d6f0d6', borderColor: '#86efac', color: '#166534' }, pulse: false };
+    if (status === 'wrong') return { style: { backgroundColor: '#fee2e2', borderColor: '#fca5a5', color: '#991b1b' }, pulse: false };
+    if (awaitingStart) {
+      if (chip.targetStep === 0) {
+        return { style: { backgroundColor: '#dcfce7', borderColor: '#4ade80', color: '#166534' }, pulse: true };
+      }
+      return { style: { backgroundColor: '#f3f0eb', borderColor: '#d4cfc5', color: '#b0a898' }, pulse: false };
+    }
+    return { style: { backgroundColor: '#ffffff', borderColor: '#e0d4bb', color: '#4a3f2e' }, pulse: false };
   }
 
   return (
@@ -381,7 +390,8 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
         >
           {chips.map(chip => {
             const status = statuses.get(chip.id);
-            const style = getChipStyle(chip, status);
+            const { style, pulse } = getChipStyle(chip, status);
+            const isGreyed = awaitingStart && chip.targetStep !== 0 && status !== 'wrong';
             return (
               <button
                 key={chip.id}
@@ -390,7 +400,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
                   else chipRefs.current.delete(chip.id);
                 }}
                 onClick={() => handleChipClick(chip)}
-                disabled={status === 'correct' || done}
+                disabled={status === 'correct' || done || (isGreyed)}
                 style={{
                   backgroundColor: style.backgroundColor,
                   borderColor: style.borderColor,
@@ -401,7 +411,8 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
                   minWidth: '3.5rem',
                 }}
                 className={`h-14 w-14 flex items-center justify-center rounded-xl border-2 font-fredoka font-bold text-lg select-none
-                  ${status === 'correct' ? 'cursor-default' : 'cursor-pointer hover:brightness-95 active:scale-95'}
+                  ${status === 'correct' || isGreyed ? 'cursor-default' : 'cursor-pointer hover:brightness-95 active:scale-95'}
+                  ${pulse ? 'animate-pulse' : ''}
                 `}
               >
                 {chip.value}
