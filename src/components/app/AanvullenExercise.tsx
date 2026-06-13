@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { Lightbulb } from 'lucide-react';
 
 export interface AanvullenProps {
   selectedTables: number[];
@@ -8,7 +9,7 @@ export interface AanvullenProps {
 const TABLE_PX = 418;
 const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-function ReferenceTable({ table }: { table: number }) {
+function ReferenceTable({ table, highlightMultiplier }: { table: number; highlightMultiplier: number | null }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -26,10 +27,19 @@ function ReferenceTable({ table }: { table: number }) {
     return n === table ? '#5c3a10' : '#946B29';
   }
   function cellBg(row: number, col: number) {
+    const isAnswer = highlightMultiplier !== null &&
+      ((row === table && col === highlightMultiplier) || (row === highlightMultiplier && col === table));
+    if (isAnswer) return '#86efac'; // bright green highlight for hint
     const inTable = row === table || col === table;
     if (row === table && col === table) return '#fbbf24';
     if (inTable) return '#fef3c7';
     return row === col ? '#fef3dc' : '#ffffff';
+  }
+
+  function cellTextColor(row: number, col: number) {
+    const isAnswer = highlightMultiplier !== null &&
+      ((row === table && col === highlightMultiplier) || (row === highlightMultiplier && col === table));
+    return isAnswer ? '#166534' : '#4a3f2e';
   }
 
   return (
@@ -60,8 +70,8 @@ function ReferenceTable({ table }: { table: number }) {
                 {AXIS.map(j => (
                   <td
                     key={j}
-                    style={{ backgroundColor: cellBg(i, j), transition: 'background-color 0.2s' }}
-                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink"
+                    style={{ backgroundColor: cellBg(i, j), color: cellTextColor(i, j), transition: 'background-color 0.2s' }}
+                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none"
                   >
                     {i * j}
                   </td>
@@ -159,6 +169,7 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
   const [inputValue, setInputValue] = useState('');
   const [flash, setFlash] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [hint, setHint] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -191,6 +202,7 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
       flashTimer.current = setTimeout(() => {
         setFlash(false);
         setInputValue('');
+        setHint(false);
         setRound(pickRound(tables, table));
       }, 500);
     }
@@ -213,11 +225,27 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
             — {table} × {blankIdx + 1} = ?
           </span>
         </div>
-        {streak > 0 && (
-          <span className="font-fredoka font-bold text-sm text-brand tabular-nums flex-shrink-0">
-            {streak} goed
-          </span>
-        )}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {streak > 0 && (
+            <span className="font-fredoka font-bold text-sm text-brand tabular-nums">
+              {streak} goed
+            </span>
+          )}
+          <button
+            type="button"
+            onMouseDown={e => e.preventDefault()}
+            onClick={() => setHint(h => !h)}
+            title="Hint: markeer het antwoord in de tabel"
+            className={`flex items-center gap-1 px-2 py-1 rounded-xl border text-xs font-fredoka font-semibold transition-all select-none ${
+              hint
+                ? 'bg-green-100 border-green-300 text-green-700'
+                : 'bg-white border-line text-ink-soft hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700'
+            }`}
+          >
+            <Lightbulb className="w-3.5 h-3.5" />
+            Hint
+          </button>
+        </div>
       </div>
 
       {/* Inputs (left) + NumPad (right) — each 50% */}
@@ -292,7 +320,7 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
       </div>
 
       {/* Reference table */}
-      <ReferenceTable table={table} />
+      <ReferenceTable table={table} highlightMultiplier={hint ? blankIdx + 1 : null} />
     </div>
   );
 }
