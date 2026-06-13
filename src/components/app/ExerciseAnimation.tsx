@@ -1,3 +1,4 @@
+import React from 'react';
 import type { ExerciseType } from '../../lib/types';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -360,7 +361,7 @@ function TafelBreukenAnim() {
     <Wrapper>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: "'Fredoka', sans-serif", fontWeight: 700, color: CELL_TEXT }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 13 }}>
-          <Fraction top="1" bottom="3" />
+          <FractionWithDiv top="1" bottom="3" />
           <span style={{ fontSize: 11 }}>van 21</span>
           <span style={{ color: '#888' }}>=</span>
         </div>
