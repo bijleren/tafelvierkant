@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -12,9 +12,10 @@ const GROUPS = [
   {
     label: 'Tafelvierkant',
     items: [
-      { value: 'view'   as ExerciseType, label: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant',      icon: Eye },
-      { value: 'square' as ExerciseType, label: 'Vul tafelvierkant aan',     desc: 'Sleep de tegels op de juiste plek',  icon: LayoutGrid },
-      { value: 'quiz'   as ExerciseType, label: 'Los tafel op met tafelvierkant',              desc: 'Klik op het antwoord op de tafel',           icon: HelpCircle },
+      { value: 'view'      as ExerciseType, label: 'Ingevuld bekijken',             desc: 'Bekijk het volledige vierkant',           icon: Eye },
+      { value: 'square'   as ExerciseType, label: 'Vul tafelvierkant aan',        desc: 'Sleep de tegels op de juiste plek',       icon: LayoutGrid },
+      { value: 'quiz'     as ExerciseType, label: 'Los tafel op met tafelvierkant', desc: 'Klik op het antwoord op de tafel',       icon: HelpCircle },
+      { value: 'zoek-fout' as ExerciseType, label: 'Zoek de fout',                desc: 'Vind het foutieve getal in het vierkant', icon: ScanSearch },
     ],
   },
   {

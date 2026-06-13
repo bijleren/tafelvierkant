@@ -23,6 +23,7 @@ import TafelVolgordeExercise from '../components/app/TafelVolgordeExercise';
 import type { Direction as VolgordeDirection, Difficulty as VolgordeDifficulty } from '../components/app/TafelVolgordeExercise';
 import PatronenExercise from '../components/app/PatronenExercise';
 import AanvullenExercise from '../components/app/AanvullenExercise';
+import ZoekDeFoutExercise from '../components/app/ZoekDeFoutExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -48,6 +49,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   tafelbreuken: 'Tafels in breuken',
   patronen: 'Patronen',
   aanvullen: 'Aanvullen',
+  'zoek-fout': 'Zoek de fout',
 };
 
 export default function Home() {
@@ -180,7 +182,7 @@ export default function Home() {
 
   function handleStopRunning() {
     const et = game.exerciseType;
-    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde' || et === 'patronen' || et === 'aanvullen') {
+    if (et === 'herkenning' || et === 'breuken' || et === 'volgorde' || et === 'patronen' || et === 'aanvullen' || et === 'zoek-fout') {
       setAppPhase('configure');
       return;
     }
@@ -477,6 +479,20 @@ export default function Home() {
               </div>
             )}
 
+            {game.exerciseType === 'zoek-fout' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Opties</p>
+                <Settings
+                  halfTable={game.halfTable}
+                  onHalfTable={game.setHalfTable}
+                  halfPos={game.halfPos}
+                  onHalfPos={game.setHalfPos}
+                  highlightMode={game.highlightMode}
+                  onHighlight={game.setHighlightMode}
+                />
+              </div>
+            )}
+
             {game.exerciseType === 'quiz' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
                 <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
@@ -682,6 +698,14 @@ export default function Home() {
               <AanvullenExercise selectedTables={game.selectedTables} />
             )}
 
+            {/* ── Zoek de fout ── */}
+            {game.exerciseType === 'zoek-fout' && (
+              <ZoekDeFoutExercise
+                isActive={game.isActive}
+                highlightMode={game.highlightMode}
+              />
+            )}
+
             {/* ── Breuken ── */}
             {game.exerciseType === 'breuken' && (
               <BreukenExercise />
@@ -738,7 +762,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && (
+            {!isTafeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
               <>
                 {isQuiz && (
                   <QuizBar

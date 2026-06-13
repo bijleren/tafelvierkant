@@ -90,7 +90,7 @@ function CompactNumPad({ value, onChange, maxLength = 2 }: {
       <button
         type="button"
         onClick={() => onChange(value.slice(0, -1))}
-        className="h-[18px] rounded-md border border-line bg-white text-[11px] text-ink-soft hover:bg-red-50 hover:border-red-300 hover:text-red-500 active:scale-95 transition-all select-none"
+        className="h-[18px] rounded-md border border-red-200 bg-red-50 text-[11px] text-red-400 hover:bg-red-100 hover:border-red-300 hover:text-red-600 active:scale-95 transition-all select-none"
       >
         ⌫
       </button>
@@ -281,7 +281,7 @@ export default function BreukenExercise() {
 
       {/* Score header */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuken vereenvoudigen</p>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuken vereenvoudigen: Klik op de grootste gemeenschappelijke deler (GGD)</p>
         {score.total > 0 && (
           <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} goed</p>
         )}
