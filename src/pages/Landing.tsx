@@ -223,7 +223,7 @@ export default function Landing() {
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/app"
+              to="/oefenen"
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
             >
               Start oefenen <ArrowRight className="w-5 h-5" />
@@ -333,7 +333,7 @@ export default function Landing() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/app"
+            to="/oefenen"
             className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
           >
             Start oefenen <ArrowRight className="w-5 h-5" />

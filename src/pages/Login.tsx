@@ -19,7 +19,7 @@ export default function Login() {
     const { error } = await signIn(email, password);
     setLoading(false);
     if (error) setError('Ongeldig e-mailadres of wachtwoord.');
-    else navigate('/app');
+    else navigate('/oefenen');
   }
 
   return (
@@ -129,12 +129,12 @@ export default function Login() {
 
         {/* Back + guest links */}
         <div className="mt-5 flex items-center justify-center gap-6">
-          <Link to="/app" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+          <Link to="/oefenen" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Terug naar de app
           </Link>
           <span className="text-ink-soft/30">&bull;</span>
-          <Link to="/app" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+          <Link to="/oefenen" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
             Verder zonder account
           </Link>
         </div>

@@ -73,7 +73,7 @@ export default function RenewSuccess() {
 
             <div className="space-y-2.5">
               <Link
-                to="/app"
+                to="/oefenen"
                 className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-xl transition-colors"
               >
                 Naar de app <ArrowRight className="w-4 h-4" />

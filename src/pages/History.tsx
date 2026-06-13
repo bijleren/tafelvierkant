@@ -652,7 +652,7 @@ export default function History() {
         {/* Header */}
         <div className="pt-6 pb-4">
           <Link
-            to="/app"
+            to="/oefenen"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand transition-colors mb-4"
           >
             <ChevronLeft className="w-4 h-4" />

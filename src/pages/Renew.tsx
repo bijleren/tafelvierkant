@@ -51,7 +51,7 @@ export default function Renew() {
           {/* Footer CTA */}
           <div className="px-7 pb-6 flex flex-col sm:flex-row gap-3">
             <Link
-              to="/app"
+              to="/oefenen"
               className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold rounded-xl shadow transition-all hover:-translate-y-0.5"
             >
               Start oefenen <ArrowRight className="w-4 h-4" />

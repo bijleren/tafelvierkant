@@ -42,7 +42,7 @@ function LandingWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-// For /app — accessible to guests AND logged-in users; shows pickers when setup is incomplete
+// For /oefenen — accessible to guests AND logged-in users; shows pickers when setup is incomplete
 function AppWrapper({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const { activeSchool, loadingSchools, activeStudent, loadingStudents, isKioskMode, loginWithHash } = useStudent();
@@ -112,7 +112,8 @@ export default function App() {
               <Route path="/" element={<LandingWrapper><Landing /></LandingWrapper>} />
               <Route path="/pricing" element={<LandingWrapper><Pricing /></LandingWrapper>} />
               <Route path="/waarom" element={<LandingWrapper><Waarom /></LandingWrapper>} />
-              <Route path="/app" element={<AppWrapper><Home /></AppWrapper>} />
+              <Route path="/oefenen" element={<AppWrapper><Home /></AppWrapper>} />
+              <Route path="/app" element={<Navigate to="/oefenen" replace />} />
               <Route path="/history" element={<ProtectedWrapper><History /></ProtectedWrapper>} />
               <Route path="/renew" element={<LandingWrapper><Renew /></LandingWrapper>} />
               <Route path="/renew/success" element={<LandingWrapper><RenewSuccess /></LandingWrapper>} />

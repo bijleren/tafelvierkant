@@ -180,7 +180,7 @@ export default function Pricing() {
             Probeer 90 dagen <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
-            to="/app"
+            to="/oefenen"
             className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-2xl border border-line shadow-sm transition-all hover:-translate-y-0.5"
           >
             Eerst uitproberen <ChevronRight className="w-4 h-4" />
@@ -388,7 +388,7 @@ export default function Pricing() {
               Registreren <ArrowRight className="w-5 h-5" />
             </Link>
             <Link
-              to="/app"
+              to="/oefenen"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-lg rounded-2xl border border-line shadow-sm transition-all hover:-translate-y-0.5"
             >
               Eerst uitproberen

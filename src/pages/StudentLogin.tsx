@@ -106,7 +106,7 @@ export default function StudentLogin() {
       setScanning(false);
       startScanner();
     } else {
-      navigateRef.current('/app');
+      navigateRef.current('/oefenen');
     }
   }
 
@@ -124,7 +124,7 @@ export default function StudentLogin() {
         'Inloggen mislukt. Probeer opnieuw.'
       );
     } else {
-      navigate('/app');
+      navigate('/oefenen');
     }
   }
 
@@ -279,7 +279,7 @@ export default function StudentLogin() {
             Leerkracht inloggen
           </Link>
           <span className="text-ink-soft/30">&bull;</span>
-          <Link to="/app" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
+          <Link to="/oefenen" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
             Verder zonder account
           </Link>
         </div>
