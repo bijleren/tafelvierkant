@@ -1,14 +1,24 @@
-import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Grid3X3, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck,
   HeartHandshake, Search, Divide, HelpCircle, Percent, Sparkles, PenLine, ScanSearch,
-  ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
+import ExerciseAnimation from '../components/app/ExerciseAnimation';
+import type { ExerciseType } from '../lib/types';
 
-const MODES = [
+const MODES: {
+  type: ExerciseType;
+  icon: React.FC<{ className?: string }>;
+  label: string;
+  desc: string;
+  color: string;
+  iconColor: string;
+  group: string;
+  badge?: string;
+}[] = [
   {
+    type: 'square',
     icon: Grid3X3,
     label: 'Vul tafelvierkant aan',
     desc: 'Sleep of tik de juiste antwoorden op de lege vakjes. Constructief leren — je bouwt de structuur zelf op.',
@@ -17,6 +27,7 @@ const MODES = [
     group: 'Tafelvierkant',
   },
   {
+    type: 'quiz',
     icon: HelpCircle,
     label: 'Quiz',
     desc: 'Klik het juiste vakje zo snel mogelijk aan. Leer het tafelvierkant gebruiken als hulpmiddel.',
@@ -25,6 +36,7 @@ const MODES = [
     group: 'Tafelvierkant',
   },
   {
+    type: 'view',
     icon: Eye,
     label: 'Ingevuld bekijken',
     desc: 'Bekijk het volledige tafelvierkant in één oogopslag. Patroonherkenning en naslag.',
@@ -33,6 +45,7 @@ const MODES = [
     group: 'Tafelvierkant',
   },
   {
+    type: 'zoek-fout',
     icon: ScanSearch,
     label: 'Zoek de fout',
     desc: 'Eén getal in het vierkant klopt niet — vind het zo snel mogelijk. Traint kritisch kijken.',
@@ -41,6 +54,7 @@ const MODES = [
     group: 'Tafelvierkant',
   },
   {
+    type: 'tafeltest',
     icon: ClipboardList,
     label: 'Tafeltest',
     desc: 'Typ het antwoord zo snel mogelijk. Meet echte automatisering met timing per som.',
@@ -50,6 +64,7 @@ const MODES = [
     badge: 'Account vereist',
   },
   {
+    type: 'herkenning',
     icon: Search,
     label: 'Herkenning',
     desc: 'Bij welke tafel passen deze getallen? Patroondenken als brug naar automatisering.',
@@ -58,6 +73,7 @@ const MODES = [
     group: 'Tafels (her)kennen',
   },
   {
+    type: 'volgorde',
     icon: ArrowRight,
     label: 'Tafel in volgorde',
     desc: 'Klik de veelvouden in de juiste volgorde aan. Traint het geordend denken over een tafel.',
@@ -66,6 +82,7 @@ const MODES = [
     group: 'Tafels (her)kennen',
   },
   {
+    type: 'breuken',
     icon: Divide,
     label: 'Breuken vereenvoudigen',
     desc: 'Gebruik het tafelvierkant om breuken stap voor stap te vereenvoudigen.',
@@ -74,6 +91,7 @@ const MODES = [
     group: 'Tafels en breuken',
   },
   {
+    type: 'tafelbreuken',
     icon: Percent,
     label: 'Tafels in breuken',
     desc: 'Herhaal de tafels via stambreuken en echte breuken. Rekenen en breuken in één oefening.',
@@ -82,14 +100,16 @@ const MODES = [
     group: 'Tafels en breuken',
   },
   {
+    type: 'patronen',
     icon: Sparkles,
     label: 'Patronen',
-    desc: 'Typ de volledige tafel stap voor stap. Bij even tafels ontdek je het patroon in de eenheidscijfers.',
+    desc: 'Typ de volledige tafel stap voor stap. Ontdek het patroon in de eenheidscijfers.',
     color: 'bg-indigo-50 border-indigo-200',
     iconColor: 'text-indigo-500',
     group: 'Tafels aanleren',
   },
   {
+    type: 'aanvullen',
     icon: PenLine,
     label: 'Aanvullen',
     desc: 'Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.',
@@ -97,95 +117,7 @@ const MODES = [
     iconColor: 'text-teal-600',
     group: 'Tafels aanleren',
   },
-] as const;
-
-function ModesCarousel() {
-  const [idx, setIdx] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-  const total = MODES.length;
-
-  function prev() { setIdx(i => Math.max(0, i - 1)); }
-  function next() { setIdx(i => Math.min(total - 1, i + 1)); }
-
-  function onTouchStart(e: React.TouchEvent) {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  }
-  function onTouchEnd(e: React.TouchEvent) {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const dy = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) dx > 0 ? prev() : next();
-    touchStartX.current = null;
-    touchStartY.current = null;
-  }
-
-  return (
-    <div className="relative select-none">
-      <button
-        onClick={prev}
-        disabled={idx === 0}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 -ml-2 sm:-ml-4 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-
-      <div className="overflow-hidden mx-8 sm:mx-10" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div
-          className="flex transition-transform duration-300 ease-out"
-          style={{ transform: `translateX(-${idx * 100}%)` }}
-        >
-          {MODES.map((mode, i) => {
-            const Icon = mode.icon;
-            return (
-              <div key={mode.label} className="flex-shrink-0 w-full px-1">
-                <div className={`rounded-2xl border-2 p-6 h-full ${mode.color} ${i === idx ? 'shadow-md' : 'shadow-sm'} transition-shadow`}>
-                  <div className="flex items-start gap-4">
-                    <div className={`p-3 bg-white rounded-xl border border-white/80 shadow-sm flex-shrink-0 ${mode.iconColor}`}>
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-bold text-brand/60 uppercase tracking-widest mb-1">{mode.group}</p>
-                      <h3 className="font-fredoka font-bold text-lg text-ink leading-tight">{mode.label}</h3>
-                      {'badge' in mode && mode.badge && (
-                        <span className="inline-block mt-1 text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
-                          {mode.badge}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <p className="mt-4 text-sm font-semibold text-ink-soft leading-relaxed">{mode.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <button
-        onClick={next}
-        disabled={idx === total - 1}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-2 sm:-mr-4 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-
-      <div className="flex flex-col items-center gap-2 mt-5">
-        <p className="text-xs font-bold text-ink-soft tabular-nums">{idx + 1} / {total}</p>
-        <div className="flex gap-1.5 flex-wrap justify-center">
-          {MODES.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              className={`rounded-full transition-all duration-200 ${i === idx ? 'w-5 h-2 bg-brand' : 'w-2 h-2 bg-line hover:bg-brand-soft'}`}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+];
 
 const AUDIENCE = [
   {
@@ -329,7 +261,25 @@ export default function Landing() {
         <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Elf oefenvormen</h2>
         <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning en breuken.</p>
 
-        <ModesCarousel />
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {MODES.map(mode => (
+            <div key={mode.type} className={`rounded-2xl border p-4 ${mode.color} flex flex-col gap-3`}>
+              <div className="h-16 rounded-xl bg-white/60 overflow-hidden flex items-center justify-center">
+                <ExerciseAnimation type={mode.type} />
+              </div>
+              <div>
+                <p className="text-[9px] font-bold text-brand/60 uppercase tracking-widest mb-0.5">{mode.group}</p>
+                <h3 className="font-fredoka font-bold text-sm text-ink leading-tight">{mode.label}</h3>
+                {mode.badge && (
+                  <span className="inline-block mt-1 text-[9px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                    {mode.badge}
+                  </span>
+                )}
+                <p className="mt-1 text-xs font-semibold text-ink-soft leading-relaxed">{mode.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ───── FOR WHOM ───── */}

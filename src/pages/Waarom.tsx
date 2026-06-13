@@ -1,13 +1,13 @@
-import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Eye, Layers, Zap, BarChart2, Brain, Clock,
   Target, CheckCircle2, XCircle, Repeat2, TrendingUp,
   Divide, Hash, Square, Minimize2, Lightbulb, Accessibility, Users2, GraduationCap,
   Search, ClipboardList, LayoutGrid, HelpCircle, Percent, Sparkles, PenLine, ScanSearch,
-  ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
+import ExerciseAnimation from '../components/app/ExerciseAnimation';
+import type { ExerciseType } from '../lib/types';
 
 // ─── Static demo heatmap ──────────────────────────────────────────────────────
 
@@ -120,204 +120,28 @@ function DemoHeatmap({ mode }: { mode: 'correct' | 'speed' }) {
   );
 }
 
-// ─── Exercise type carousel ───────────────────────────────────────────────────
+// ─── Exercise types data ──────────────────────────────────────────────────────
 
-const EXERCISE_ITEMS = [
-  {
-    icon: LayoutGrid,
-    step: '01',
-    group: 'Tafelvierkant',
-    label: 'Vul tafelvierkant aan',
-    desc: 'De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Dit is constructief leren — je verwerkt de structuur, je drilt niet.',
-    color: 'bg-brand-tint border-brand-soft',
-    iconColor: 'text-brand',
-  },
-  {
-    icon: HelpCircle,
-    step: '02',
-    group: 'Tafelvierkant',
-    label: 'Quiz',
-    desc: 'Herkenning: Leer de tafels opzoeken. Klik op het antwoord in het vierkant. Zo leer je het hulpmiddel gebruiken.',
-    color: 'bg-sky-50 border-sky-200',
-    iconColor: 'text-sky-600',
-  },
-  {
-    icon: Eye,
-    step: '03',
-    group: 'Tafelvierkant',
-    label: 'Ingevuld bekijken',
-    desc: 'Het volledige tafelvierkant in één oogopslag. Gebruik dit om patronen te bespreken, fouten te situeren, of gewoon om te controleren.',
-    color: 'bg-amber-50 border-amber-200',
-    iconColor: 'text-amber-600',
-  },
-  {
-    icon: ScanSearch,
-    step: '04',
-    group: 'Tafelvierkant',
-    label: 'Zoek de fout',
-    desc: 'Het vierkant staat ingevuld maar één getal klopt niet. Vind het foutieve getal zo snel mogelijk. Traint kritisch kijken en patroonherkenning.',
-    color: 'bg-rose-50 border-rose-200',
-    iconColor: 'text-rose-600',
-  },
-  {
-    icon: ClipboardList,
-    step: '05',
-    group: 'Tafels (her)kennen',
-    label: 'Tafeltest',
-    desc: 'Typ het antwoord zo snel mogelijk. Dit meet echte automatisering. Krijg inzicht in nauwkeurigheid en snelheid per som.',
-    color: 'bg-emerald-50 border-emerald-200',
-    iconColor: 'text-emerald-600',
-  },
-  {
-    icon: Search,
-    step: '06',
-    group: 'Tafels (her)kennen',
-    label: 'Herkenning',
-    desc: 'Gegeven een reeks getallen: bij welke tafel passen ze allemaal? Dit traint patroondenken en het zien van gemeenschappelijke factoren.',
-    color: 'bg-violet-50 border-violet-200',
-    iconColor: 'text-violet-600',
-  },
-  {
-    icon: ArrowRight,
-    step: '07',
-    group: 'Tafels (her)kennen',
-    label: 'Tafel in volgorde',
-    desc: 'Klik de veelvouden van een tafel in de juiste volgorde aan. Traint het geordend denken en de mentale lijn van een tafel.',
-    color: 'bg-cyan-50 border-cyan-200',
-    iconColor: 'text-cyan-600',
-  },
-  {
-    icon: Divide,
-    step: '08',
-    group: 'Tafels en breuken',
-    label: 'Breuken vereenvoudigen',
-    desc: 'Het tafelvierkant als hulpmiddel bij breuken. De leerling kiest een gemeenschappelijke deler en vereenvoudigt de breuk stap voor stap.',
-    color: 'bg-orange-50 border-orange-200',
-    iconColor: 'text-orange-600',
-  },
-  {
-    icon: Percent,
-    step: '09',
-    group: 'Tafels en breuken',
-    label: 'Tafels in breuken',
-    desc: 'Herhaal de tafels via breuken. Een stambreuk of echte breuk van een getal: de leerling redeneert vanuit de tafel naar de breukwaarde.',
-    color: 'bg-pink-50 border-pink-200',
-    iconColor: 'text-pink-600',
-  },
-  {
-    icon: Sparkles,
-    step: '10',
-    group: 'Tafels aanleren',
-    label: 'Patronen',
-    desc: 'Typ de volledige tafel in stap voor stap. Bij even tafels zijn de eenheidscijfers van de tweede rij gelijk aan de eerste — ontdek het patroon.',
-    color: 'bg-indigo-50 border-indigo-200',
-    iconColor: 'text-indigo-600',
-  },
-  {
-    icon: PenLine,
-    step: '11',
-    group: 'Tafels aanleren',
-    label: 'Aanvullen',
-    desc: 'Vul het ontbrekende getal in de rij aan. Gegeven zijn 9 van de 10 veelvouden — de leerling vindt de ontbrekende.',
-    color: 'bg-teal-50 border-teal-200',
-    iconColor: 'text-teal-600',
-  },
-] as const;
-
-function ExerciseCarousel() {
-  const [idx, setIdx] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-  const total = EXERCISE_ITEMS.length;
-
-  function prev() { setIdx(i => Math.max(0, i - 1)); }
-  function next() { setIdx(i => Math.min(total - 1, i + 1)); }
-
-  function handleTouchStart(e: React.TouchEvent) {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  }
-  function handleTouchEnd(e: React.TouchEvent) {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const dy = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-      dx > 0 ? prev() : next();
-    }
-    touchStartX.current = null;
-    touchStartY.current = null;
-  }
-
-  return (
-    <div className="relative select-none">
-      {/* Prev arrow */}
-      <button
-        onClick={prev}
-        disabled={idx === 0}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 -ml-2 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-
-      {/* Viewport */}
-      <div
-        className="overflow-hidden mx-8"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        <div
-          className="flex transition-transform duration-300 ease-out"
-          style={{ transform: `translateX(-${idx * 100}%)` }}
-        >
-          {EXERCISE_ITEMS.map((item, i) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.step} className="flex-shrink-0 w-full px-1">
-                <div className={`rounded-2xl border-2 p-6 h-full ${item.color} ${i === idx ? 'shadow-md' : 'shadow-sm'} transition-shadow`}>
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className={`w-12 h-12 rounded-2xl bg-white/80 border border-white flex items-center justify-center flex-shrink-0 shadow-sm ${item.iconColor}`}>
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold text-brand/60 uppercase tracking-widest">Stap {item.step} · {item.group}</p>
-                      <h3 className="font-fredoka font-bold text-xl text-ink leading-tight mt-0.5">{item.label}</h3>
-                    </div>
-                  </div>
-                  <p className="text-sm font-semibold text-ink-soft leading-relaxed">{item.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Next arrow */}
-      <button
-        onClick={next}
-        disabled={idx === total - 1}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-2 w-9 h-9 flex items-center justify-center rounded-full bg-white border border-line shadow-sm text-ink-soft hover:text-brand hover:border-brand-soft disabled:opacity-0 disabled:pointer-events-none transition-all"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-
-      {/* Counter + dots */}
-      <div className="flex flex-col items-center gap-2 mt-5">
-        <p className="text-xs font-bold text-ink-soft tabular-nums">{idx + 1} / {total}</p>
-        <div className="flex gap-1.5 flex-wrap justify-center">
-          {EXERCISE_ITEMS.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              className={`rounded-full transition-all duration-200 ${
-                i === idx ? 'w-5 h-2 bg-brand' : 'w-2 h-2 bg-line hover:bg-brand-soft'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+const EXERCISE_ITEMS: {
+  type: ExerciseType;
+  step: string;
+  group: string;
+  label: string;
+  desc: string;
+  color: string;
+}[] = [
+  { type: 'square',       step: '01', group: 'Tafelvierkant',       label: 'Vul tafelvierkant aan',    color: 'bg-brand-tint border-brand-soft',   desc: 'De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Constructief leren — je verwerkt de structuur, je drilt niet.' },
+  { type: 'quiz',         step: '02', group: 'Tafelvierkant',       label: 'Quiz',                     color: 'bg-sky-50 border-sky-200',          desc: 'Klik op het antwoord in het tafelvierkant. Zo leer je het hulpmiddel gebruiken en de structuur kennen.' },
+  { type: 'view',         step: '03', group: 'Tafelvierkant',       label: 'Ingevuld bekijken',        color: 'bg-amber-50 border-amber-200',      desc: 'Het volledige tafelvierkant in één oogopslag. Gebruik dit om patronen te bespreken, fouten te situeren, of gewoon te controleren.' },
+  { type: 'zoek-fout',    step: '04', group: 'Tafelvierkant',       label: 'Zoek de fout',             color: 'bg-rose-50 border-rose-200',        desc: 'Het vierkant staat ingevuld maar één getal klopt niet. Vind het zo snel mogelijk. Traint kritisch kijken en patroonherkenning.' },
+  { type: 'tafeltest',    step: '05', group: 'Tafels (her)kennen',  label: 'Tafeltest',                color: 'bg-emerald-50 border-emerald-200',  desc: 'Typ het antwoord zo snel mogelijk. Meet echte automatisering. Krijg inzicht in nauwkeurigheid en snelheid per som.' },
+  { type: 'herkenning',   step: '06', group: 'Tafels (her)kennen',  label: 'Herkenning',               color: 'bg-violet-50 border-violet-200',    desc: 'Gegeven een reeks getallen: bij welke tafel passen ze allemaal? Traint patroondenken en het zien van gemeenschappelijke factoren.' },
+  { type: 'volgorde',     step: '07', group: 'Tafels (her)kennen',  label: 'Tafel in volgorde',        color: 'bg-cyan-50 border-cyan-200',        desc: 'Klik de veelvouden van een tafel in de juiste volgorde aan. Traint het geordend denken en de mentale lijn van een tafel.' },
+  { type: 'breuken',      step: '08', group: 'Tafels en breuken',   label: 'Breuken vereenvoudigen',   color: 'bg-orange-50 border-orange-200',    desc: 'Het tafelvierkant als hulpmiddel bij breuken. Kies een gemeenschappelijke deler en vereenvoudig stap voor stap.' },
+  { type: 'tafelbreuken', step: '09', group: 'Tafels en breuken',   label: 'Tafels in breuken',        color: 'bg-pink-50 border-pink-200',        desc: 'Herhaal de tafels via breuken. Redeneer vanuit de tafelstructuur naar de breukwaarde.' },
+  { type: 'patronen',     step: '10', group: 'Tafels aanleren',     label: 'Patronen',                 color: 'bg-indigo-50 border-indigo-200',    desc: 'Typ de volledige tafel stap voor stap. Bij even tafels ontdek je het patroon in de eenheidscijfers.' },
+  { type: 'aanvullen',    step: '11', group: 'Tafels aanleren',     label: 'Aanvullen',                color: 'bg-teal-50 border-teal-200',        desc: 'Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.' },
+];
 
 // ─── Section components ───────────────────────────────────────────────────────
 
@@ -439,7 +263,20 @@ export default function Waarom() {
           Begrip, herkenning, patroondenken en automatisering zijn verschillende dingen.
           De oefeningen bouwen die vaardigheden in de juiste volgorde op.
         </p>
-        <ExerciseCarousel />
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {EXERCISE_ITEMS.map(item => (
+            <div key={item.type} className={`rounded-2xl border p-4 ${item.color} flex flex-col gap-3`}>
+              <div className="h-16 rounded-xl bg-white/60 overflow-hidden flex items-center justify-center">
+                <ExerciseAnimation type={item.type} />
+              </div>
+              <div>
+                <p className="text-[9px] font-bold text-brand/60 uppercase tracking-widest mb-0.5">Stap {item.step} · {item.group}</p>
+                <h3 className="font-fredoka font-bold text-sm text-ink leading-tight">{item.label}</h3>
+                <p className="mt-1 text-xs font-semibold text-ink-soft leading-relaxed">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ── Altijd het volledig vierkant ── */}

@@ -7,6 +7,7 @@ import {
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
+import ExerciseAnimation from './ExerciseAnimation';
 
 const GROUPS = [
   {
@@ -152,17 +153,17 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
                     <button
                       key={opt.value}
                       onClick={() => locked ? setShowGuestModal(true) : onChange(opt.value)}
-                      className="relative flex flex-col items-start gap-3 p-4 bg-white border border-line rounded-2xl shadow-sm hover:border-brand-soft hover:bg-brand-tint/30 hover:shadow-md transition-all text-left group"
+                      className="relative flex flex-col gap-3 p-3 bg-white border border-line rounded-2xl shadow-sm hover:border-brand-soft hover:bg-brand-tint/30 hover:shadow-md transition-all text-left group"
                     >
                       {locked && (
-                        <Lock className="absolute top-3 right-3 w-3.5 h-3.5 text-ink-soft/40" />
+                        <Lock className="absolute top-2.5 right-2.5 w-3.5 h-3.5 text-ink-soft/40" />
                       )}
-                      <div className="w-10 h-10 rounded-xl bg-brand-tint border border-brand-soft flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
-                        <Icon className="w-5 h-5" />
+                      <div className="h-14 rounded-xl bg-brand-tint/40 overflow-hidden flex items-center justify-center">
+                        <ExerciseAnimation type={opt.value} />
                       </div>
                       <div>
-                        <p className="font-fredoka font-semibold text-base text-ink leading-tight">{opt.label}</p>
-                        <p className="text-xs font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
+                        <p className="font-fredoka font-semibold text-sm text-ink leading-tight">{opt.label}</p>
+                        <p className="text-[11px] font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
                       </div>
                     </button>
                   );
