@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { jsPDF } from 'jspdf';
-import { Download, FileImage, Loader } from 'lucide-react';
+import { Download, FileImage, Loader, Printer, Camera, ChevronRight } from 'lucide-react';
 
 export interface WebwijzerStudent {
   id: string;
@@ -308,7 +308,36 @@ export function WebwijzerCard({ student }: Props) {
 
   return (
     <div className="bg-white border border-line rounded-2xl p-5 shadow-sm space-y-4">
-      <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Webwijzer-kaart</p>
+      <div>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-1">Webwijzer-kaart</p>
+        <p className="text-sm font-semibold text-ink leading-relaxed">
+          Download en print deze kaart uit voor de leerling. De leerling kan inloggen door de kaart voor de webcam te houden — de QR-code wordt automatisch herkend.
+        </p>
+      </div>
+
+      {/* How it works steps */}
+      <div className="flex items-center gap-1.5 bg-brand-tint rounded-xl px-3 py-2.5">
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <Download className="w-3.5 h-3.5 text-brand" />
+          </div>
+          <span className="text-xs font-bold text-ink truncate">Download</span>
+        </div>
+        <ChevronRight className="w-3.5 h-3.5 text-ink-soft/40 flex-shrink-0" />
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <Printer className="w-3.5 h-3.5 text-brand" />
+          </div>
+          <span className="text-xs font-bold text-ink truncate">Print &amp; knip</span>
+        </div>
+        <ChevronRight className="w-3.5 h-3.5 text-ink-soft/40 flex-shrink-0" />
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <Camera className="w-3.5 h-3.5 text-brand" />
+          </div>
+          <span className="text-xs font-bold text-ink truncate">Scan &amp; login</span>
+        </div>
+      </div>
 
       {/* Card preview */}
       <div className="flex justify-center">
@@ -332,29 +361,34 @@ export function WebwijzerCard({ student }: Props) {
       )}
 
       {/* Download buttons */}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={downloadPng}
-          disabled={rendering || downloading !== null}
-          className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
-        >
-          {downloading === 'png'
-            ? <Loader className="w-4 h-4 animate-spin" />
-            : <FileImage className="w-4 h-4" />}
-          PNG
-        </button>
-        <button
-          type="button"
-          onClick={downloadPdf}
-          disabled={rendering || downloading !== null}
-          className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
-        >
-          {downloading === 'pdf'
-            ? <Loader className="w-4 h-4 animate-spin" />
-            : <Download className="w-4 h-4" />}
-          PDF
-        </button>
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={downloadPng}
+            disabled={rendering || downloading !== null}
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
+          >
+            {downloading === 'png'
+              ? <Loader className="w-4 h-4 animate-spin" />
+              : <FileImage className="w-4 h-4" />}
+            PNG
+          </button>
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={rendering || downloading !== null}
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-brand-tint hover:bg-brand-soft/40 border border-brand-soft/60 text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors disabled:opacity-50"
+          >
+            {downloading === 'pdf'
+              ? <Loader className="w-4 h-4 animate-spin" />
+              : <Printer className="w-4 h-4" />}
+            PDF afdrukken
+          </button>
+        </div>
+        <p className="text-xs font-semibold text-ink-soft/60 text-center">
+          PDF bevat 3 kaartjes op A4 — klaar om uit te knippen
+        </p>
       </div>
     </div>
   );
