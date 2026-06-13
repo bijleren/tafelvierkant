@@ -191,6 +191,8 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
   const [done, setDone] = useState(false);
   const [startMs] = useState(() => Date.now());
   const [endMs, setEndMs] = useState<number | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const countdownRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>(Array(10).fill(null));
   const confirmTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -242,6 +244,7 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
       if (allDone) {
         setDone(true);
         setEndMs(Date.now());
+        setCountdown(3);
       } else {
         // Find next unconfirmed
         const next = newConfirmed.findIndex((c, i) => !c && i > idx) ?? -1;
@@ -253,7 +256,17 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
     }
   }
 
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown === 0) { startNew(pickRandom(tables)); return; }
+    countdownRef.current = setTimeout(() => setCountdown(c => (c ?? 1) - 1), 1000);
+    return () => { if (countdownRef.current) clearTimeout(countdownRef.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countdown]);
+
   function startNew(t: number) {
+    if (countdownRef.current) { clearTimeout(countdownRef.current); countdownRef.current = null; }
+    setCountdown(null);
     setTable(t);
     setInputs(Array(10).fill(''));
     setConfirmed(Array(10).fill(false));
@@ -406,9 +419,12 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
             </button>
             <button
               onClick={handleNext}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-sm rounded-xl transition-colors shadow-sm"
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-white font-fredoka font-bold text-sm rounded-xl transition-colors shadow-sm ${
+                countdown !== null ? 'bg-ok-line hover:bg-green-700' : 'bg-brand hover:bg-brand-dark'
+              }`}
             >
-              <RefreshCw className="w-4 h-4" /> Nieuwe tafel
+              <RefreshCw className="w-4 h-4" />
+              {countdown !== null ? countdown : 'Nieuwe tafel'}
             </button>
           </div>
         </div>
