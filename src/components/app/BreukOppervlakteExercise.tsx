@@ -78,17 +78,44 @@ function AreaGrid({
   answered: boolean;
   isCorrect: boolean;
   showHint: boolean;
-  onCellClick?: (row: number) => void;
+  onCellClick?: (row: number, col: number) => void;
 }) {
   const { table: rows, multiplier: cols, numerator } = question;
   const dim = Math.max(rows, cols);
   const cellPx = dim <= 4 ? 42 : dim <= 5 ? 36 : dim <= 6 ? 30 : dim <= 7 ? 26 : dim <= 8 ? 22 : dim <= 9 ? 19 : 17;
   const gap = cellPx >= 30 ? 3 : 2;
 
+  const [hover, setHover] = useState<{ r: number; c: number } | null>(null);
+
+  // Count how many squares are selected by the current hover
+  const hoverCount = hover ? (hover.r + 1) * (hover.c + 1) : null;
+
+  function cellBg(r: number, c: number): string {
+    if (answered) {
+      if (r < numerator) return isCorrect ? '#22c55e' : '#ef4444';
+      return '#e8dfd0';
+    }
+    // hover rectangle: top-left to (hover.r, hover.c)
+    if (hover && r <= hover.r && c <= hover.c) {
+      // darker amber if this cell is also in the hint zone
+      return (showHint && r < numerator) ? '#d97706' : '#fbbf24';
+    }
+    // hint zone: top numerator rows
+    if (showHint && r < numerator) return '#946B29';
+    return '#e8dfd0';
+  }
+
   return (
     <div className="flex flex-col items-center gap-2 select-none">
+      {/* instruction */}
+      {!answered && (
+        <span className="font-fredoka font-semibold text-sm text-ink leading-tight text-center">
+          Klik de juiste hoeveelheid aan.
+        </span>
+      )}
+
       {/* column label */}
-      <span className="font-fredoka font-semibold text-sm text-ink-soft leading-tight text-center">
+      <span className="font-fredoka font-semibold text-xs text-ink-soft leading-tight text-center">
         {cols} per rij
       </span>
 
@@ -114,59 +141,55 @@ function AreaGrid({
             gridTemplateRows: `repeat(${rows}, ${cellPx}px)`,
             gap: `${gap}px`,
           }}
+          onMouseLeave={() => !answered && setHover(null)}
         >
           {Array.from({ length: rows }, (_, r) =>
-            Array.from({ length: cols }, (_, c) => {
-              const highlighted = r < numerator;
-              let bg = highlighted ? '#946B29' : '#e8dfd0';
-              if (answered && highlighted) bg = isCorrect ? '#22c55e' : '#ef4444';
-              return (
-                <div
-                  key={`${r}-${c}`}
-                  onClick={() => onCellClick?.(r)}
-                  style={{
-                    width: cellPx, height: cellPx,
-                    background: bg,
-                    borderRadius: 3,
-                    cursor: !answered ? 'pointer' : 'default',
-                    transition: 'background 0.2s',
-                    boxSizing: 'border-box',
-                    border: (!answered && highlighted) ? '2px solid rgba(148,107,41,0.5)' : '2px solid transparent',
-                  }}
-                />
-              );
-            })
+            Array.from({ length: cols }, (_, c) => (
+              <div
+                key={`${r}-${c}`}
+                onMouseEnter={() => !answered && setHover({ r, c })}
+                onClick={() => !answered && onCellClick?.(r, c)}
+                style={{
+                  width: cellPx, height: cellPx,
+                  background: cellBg(r, c),
+                  borderRadius: 3,
+                  cursor: !answered ? 'pointer' : 'default',
+                  transition: 'background 0.08s',
+                  boxSizing: 'border-box',
+                }}
+              />
+            ))
           )}
         </div>
 
-        {/* right brace + hint label */}
+        {/* right brace + labels */}
         <div
           className="flex flex-col ml-1"
           style={{ height: rows * (cellPx + gap) - gap }}
         >
-          {/* top section: highlighted rows */}
-          <div
-            className="flex items-center gap-1"
-            style={{ height: numerator * (cellPx + gap) - gap }}
-          >
-            <div className="flex flex-col h-full" style={{ width: 10 }}>
-              <div className="flex-1 border-t-2 border-r-2 border-brand rounded-tr-sm" />
-              <div className="flex-1 border-b-2 border-r-2 border-brand rounded-br-sm" />
-            </div>
-            <div className="flex flex-col justify-center h-full">
-              <span className="font-fredoka font-bold text-xs text-brand whitespace-nowrap leading-tight">
-                {numerator} {numerator === 1 ? 'rij' : 'rijen'}
-              </span>
-              {showHint && (
-                <span className="font-fredoka font-semibold text-xs text-brand whitespace-nowrap leading-tight animate-pulse">
+          {/* hint: top numerator rows bracket */}
+          {showHint && (
+            <div
+              className="flex items-center gap-1"
+              style={{ height: numerator * (cellPx + gap) - gap }}
+            >
+              <div className="flex flex-col h-full" style={{ width: 10 }}>
+                <div className="flex-1 border-t-2 border-r-2 border-brand rounded-tr-sm" />
+                <div className="flex-1 border-b-2 border-r-2 border-brand rounded-br-sm" />
+              </div>
+              <div className="flex flex-col justify-center h-full gap-0.5">
+                <span className="font-fredoka font-bold text-xs text-brand whitespace-nowrap leading-none">
+                  {numerator} {numerator === 1 ? 'rij' : 'rijen'}
+                </span>
+                <span className="font-fredoka font-semibold text-xs text-brand whitespace-nowrap leading-none">
                   = {question.answer}
                 </span>
-              )}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* bottom section: remaining rows */}
-          {rows > numerator && (
+          {/* remaining rows bracket (only shown with hint) */}
+          {showHint && rows > numerator && (
             <div
               className="flex items-center gap-1"
               style={{ height: (rows - numerator) * (cellPx + gap) }}
@@ -183,12 +206,21 @@ function AreaGrid({
         </div>
       </div>
 
-      {/* hint: show per-row breakdown */}
+      {/* live hover count */}
+      {!answered && hoverCount !== null && (
+        <div className="mt-0.5 px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg text-center">
+          <span className="font-fredoka font-bold text-sm text-amber-800">
+            {hover!.r + 1} × {hover!.c + 1} = {hoverCount}
+          </span>
+        </div>
+      )}
+
+      {/* hint text */}
       {showHint && !answered && (
-        <div className="mt-1 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-center">
+        <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-center">
           <p className="font-fredoka font-semibold text-xs text-amber-800">
             1 rij = {cols} vakjes
-            {numerator > 1 && <span className="ml-2">→ {numerator} × {cols} = {question.answer}</span>}
+            {numerator > 1 && <> → {numerator} × {cols} = {question.answer}</>}
           </p>
         </div>
       )}
@@ -311,10 +343,9 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, next]);
 
-  function handleCellClick(row: number) {
+  function handleCellClick(row: number, col: number) {
     if (phase !== 'asking' || !question) return;
-    const clickedAnswer = (row + 1) * question.multiplier;
-    setInput(String(clickedAnswer));
+    setInput(String((row + 1) * (col + 1)));
   }
 
   function handleRetry() {
