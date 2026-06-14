@@ -1,15 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { CheckCircle, XCircle, RefreshCw, Trophy, RotateCcw, ChevronLeft } from 'lucide-react';
-import NumPad from './NumPad';
+import { CheckCircle, XCircle, RefreshCw, Trophy, RotateCcw, ChevronLeft, Lightbulb } from 'lucide-react';
 
 export type FractionType = 'stambreuk' | 'echt';
 
 interface Question {
-  table: number;      // d — denominator (rows of the rectangle)
+  table: number;      // d — denominator (rows)
   multiplier: number; // m — cols per row
   numerator: number;  // n — highlighted rows
-  number: number;     // N = d × m (total squares)
-  answer: number;     // n × m (highlighted squares = the answer)
+  number: number;     // N = d × m
+  answer: number;     // n × m
   type: FractionType;
 }
 
@@ -18,12 +17,13 @@ export interface Props {
   fractionTypes: FractionType[];
   stopping?: boolean;
   onStopped?: () => void;
+  /** Controlled from parent running header */
+  hintActive?: boolean;
 }
 
 type Phase = 'asking' | 'answered' | 'summary';
 
 const SESSION_LENGTH = 20;
-const TABLE_PX = 462; // 11 cols × 42 px
 
 // ─── Math helpers ──────────────────────────────────────────────────────────────
 
@@ -59,36 +59,44 @@ function generateQuestion(tables: number[], types: FractionType[], prev: Questio
 
 // ─── Fraction label ────────────────────────────────────────────────────────────
 
-function Fraction({ n, d, size = 'lg' }: { n: number; d: number; size?: 'sm' | 'md' | 'lg' }) {
-  const cls = size === 'lg' ? 'text-3xl' : size === 'md' ? 'text-2xl' : 'text-lg';
+function Fraction({ n, d }: { n: number; d: number }) {
   return (
     <div className="inline-flex flex-col items-center leading-none select-none" style={{ gap: 0 }}>
-      <span className={`font-fredoka font-bold ${cls} text-ink`}>{n}</span>
-      <div className={`w-full ${size === 'lg' ? 'h-[3px]' : 'h-[2px]'} bg-ink rounded-full my-0.5`} />
-      <span className={`font-fredoka font-bold ${cls} text-ink`}>{d}</span>
+      <span className="font-fredoka font-bold text-3xl text-ink">{n}</span>
+      <div className="w-full h-[3px] bg-ink rounded-full my-0.5" />
+      <span className="font-fredoka font-bold text-3xl text-ink">{d}</span>
     </div>
   );
 }
 
-// ─── Area visualization ────────────────────────────────────────────────────────
+// ─── Area grid ─────────────────────────────────────────────────────────────────
 
-function AreaGrid({ question, answered, isCorrect }: { question: Question; answered: boolean; isCorrect: boolean }) {
+function AreaGrid({
+  question, answered, isCorrect, showHint, onCellClick,
+}: {
+  question: Question;
+  answered: boolean;
+  isCorrect: boolean;
+  showHint: boolean;
+  onCellClick?: (row: number) => void;
+}) {
   const { table: rows, multiplier: cols, numerator } = question;
-  const maxDim = Math.max(rows, cols);
-  const cellPx = maxDim <= 4 ? 34 : maxDim <= 6 ? 27 : maxDim <= 8 ? 21 : 17;
-  const gap = maxDim <= 6 ? 3 : 2;
+  const dim = Math.max(rows, cols);
+  const cellPx = dim <= 4 ? 42 : dim <= 5 ? 36 : dim <= 6 ? 30 : dim <= 7 ? 26 : dim <= 8 ? 22 : dim <= 9 ? 19 : 17;
+  const gap = cellPx >= 30 ? 3 : 2;
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 select-none">
       {/* column label */}
-      <span className="font-fredoka font-semibold text-sm text-ink-soft">
+      <span className="font-fredoka font-semibold text-sm text-ink-soft leading-tight text-center">
         {cols} per rij
       </span>
-      <div className="flex items-start gap-2">
-        {/* row label */}
+
+      <div className="flex items-start gap-1.5">
+        {/* row label on left */}
         <div
           className="flex items-center justify-center"
-          style={{ width: cellPx + 4, height: rows * (cellPx + gap) - gap }}
+          style={{ width: 20, height: rows * (cellPx + gap) - gap }}
         >
           <span
             className="font-fredoka font-bold text-sm text-brand whitespace-nowrap"
@@ -98,154 +106,92 @@ function AreaGrid({ question, answered, isCorrect }: { question: Question; answe
           </span>
         </div>
 
-        {/* grid */}
-        <div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: `repeat(${cols}, ${cellPx}px)`,
-              gridTemplateRows: `repeat(${rows}, ${cellPx}px)`,
-              gap: `${gap}px`,
-            }}
-          >
-            {Array.from({ length: rows }, (_, r) =>
-              Array.from({ length: cols }, (_, c) => {
-                const isHighlighted = r < numerator;
-                let bg = isHighlighted ? '#946B29' : '#e8dfd0';
-                if (answered && isHighlighted) bg = isCorrect ? '#22c55e' : '#ef4444';
-                return (
-                  <div
-                    key={`${r}-${c}`}
-                    style={{ width: cellPx, height: cellPx, background: bg, borderRadius: 3, transition: 'background 0.25s' }}
-                  />
-                );
-              })
-            )}
-          </div>
-
-          {/* bracket showing highlighted section */}
-          <div className="flex items-start mt-1.5">
-            <div
-              style={{
-                width: cols * (cellPx + gap) - gap,
-                height: numerator * (cellPx + gap) - gap,
-                position: 'absolute',
-                marginTop: -(numerator * (cellPx + gap) - gap + 4),
-                pointerEvents: 'none',
-              }}
-            />
-          </div>
+        {/* the grid */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${cols}, ${cellPx}px)`,
+            gridTemplateRows: `repeat(${rows}, ${cellPx}px)`,
+            gap: `${gap}px`,
+          }}
+        >
+          {Array.from({ length: rows }, (_, r) =>
+            Array.from({ length: cols }, (_, c) => {
+              const highlighted = r < numerator;
+              let bg = highlighted ? '#946B29' : '#e8dfd0';
+              if (answered && highlighted) bg = isCorrect ? '#22c55e' : '#ef4444';
+              return (
+                <div
+                  key={`${r}-${c}`}
+                  onClick={() => onCellClick?.(r)}
+                  style={{
+                    width: cellPx, height: cellPx,
+                    background: bg,
+                    borderRadius: 3,
+                    cursor: !answered ? 'pointer' : 'default',
+                    transition: 'background 0.2s',
+                    boxSizing: 'border-box',
+                    border: (!answered && highlighted) ? '2px solid rgba(148,107,41,0.5)' : '2px solid transparent',
+                  }}
+                />
+              );
+            })
+          )}
         </div>
 
-        {/* brace on right showing highlighted rows vs total */}
-        <div className="flex flex-col justify-between ml-1" style={{ height: rows * (cellPx + gap) - gap }}>
-          {/* top brace for highlighted rows */}
+        {/* right brace + hint label */}
+        <div
+          className="flex flex-col ml-1"
+          style={{ height: rows * (cellPx + gap) - gap }}
+        >
+          {/* top section: highlighted rows */}
           <div
-            className="flex items-center"
+            className="flex items-center gap-1"
             style={{ height: numerator * (cellPx + gap) - gap }}
           >
-            <div className="flex flex-col items-center h-full justify-center gap-0.5">
-              <div className="w-3 border-t-2 border-r-2 border-brand rounded-tr-sm" style={{ height: '50%' }} />
-              <div className="w-3 border-b-2 border-r-2 border-brand rounded-br-sm" style={{ height: '50%' }} />
+            <div className="flex flex-col h-full" style={{ width: 10 }}>
+              <div className="flex-1 border-t-2 border-r-2 border-brand rounded-tr-sm" />
+              <div className="flex-1 border-b-2 border-r-2 border-brand rounded-br-sm" />
             </div>
-            <span className="font-fredoka font-bold text-sm text-brand ml-1 whitespace-nowrap">
-              {numerator} {numerator === 1 ? 'rij' : 'rijen'} = ?
-            </span>
+            <div className="flex flex-col justify-center h-full">
+              <span className="font-fredoka font-bold text-xs text-brand whitespace-nowrap leading-tight">
+                {numerator} {numerator === 1 ? 'rij' : 'rijen'}
+              </span>
+              {showHint && (
+                <span className="font-fredoka font-semibold text-xs text-brand whitespace-nowrap leading-tight animate-pulse">
+                  = {question.answer}
+                </span>
+              )}
+            </div>
           </div>
+
+          {/* bottom section: remaining rows */}
+          {rows > numerator && (
+            <div
+              className="flex items-center gap-1"
+              style={{ height: (rows - numerator) * (cellPx + gap) }}
+            >
+              <div className="flex flex-col h-full" style={{ width: 10 }}>
+                <div className="flex-1 border-t-2 border-r-2 border-[#c8b89a] rounded-tr-sm" />
+                <div className="flex-1 border-b-2 border-r-2 border-[#c8b89a] rounded-br-sm" />
+              </div>
+              <span className="font-fredoka font-semibold text-xs text-ink-soft whitespace-nowrap leading-tight">
+                {rows - numerator} {(rows - numerator) === 1 ? 'rij' : 'rijen'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* fraction label below */}
-      <div className="flex items-center gap-2 mt-1">
-        <Fraction n={numerator} d={rows} />
-        <span className="font-fredoka font-semibold text-lg text-ink-soft">van</span>
-        <span className="font-fredoka font-bold text-3xl text-ink">{question.number}</span>
-        <span className="font-fredoka font-semibold text-lg text-ink-soft">=</span>
-        <span className="font-fredoka font-bold text-3xl text-brand">?</span>
-      </div>
-    </div>
-  );
-}
-
-// ─── Interactive tablesquare ───────────────────────────────────────────────────
-
-function TableSquare({
-  question, answered, userAnswer,
-}: {
-  question: Question;
-  answered: boolean;
-  userAnswer: number | null;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const obs = new ResizeObserver(([entry]) => {
-      const scale = Math.min(1, entry.contentRect.width / TABLE_PX);
-      el.style.setProperty('--sq-scale', String(scale));
-    });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  const CELL = 42;
-  const hdr = '#8B6914';
-  const hdrHighlight = '#f59e0b';
-
-  function cellBg(r: number, c: number) {
-    if (!answered) return r === c ? '#f3e9d6' : '#ffffff';
-    const isAnswer = r === question.numerator && c === question.multiplier;
-    const isWrongAnswer = userAnswer !== null && userAnswer === r * c && r * c !== question.answer;
-    if (isAnswer) return '#bbf7d0';
-    if (isWrongAnswer) return '#fecaca';
-    return r === c ? '#f3e9d6' : '#ffffff';
-  }
-
-  function cellBorder(r: number, c: number) {
-    if (!answered) return '1px solid #e0d4bb';
-    const isAnswer = r === question.numerator && c === question.multiplier;
-    if (isAnswer) return '2px solid #22c55e';
-    return '1px solid #e0d4bb';
-  }
-
-  return (
-    <div
-      ref={containerRef}
-      className="w-full flex justify-center"
-      style={{ '--sq-scale': '1' } as React.CSSProperties}
-    >
-      <div style={{ zoom: 'var(--sq-scale)' as unknown as number }}>
-        <table className="border-collapse rounded-2xl overflow-hidden shadow-sm bg-white" style={{ width: TABLE_PX }}>
-          <tbody>
-            <tr>
-              <td style={{ width: CELL, height: CELL, backgroundColor: hdr }} className="text-center border border-[#c8a840] font-fredoka font-bold text-base text-white">×</td>
-              {[1,2,3,4,5,6,7,8,9,10].map(j => (
-                <td key={j} style={{ width: CELL, height: CELL, backgroundColor: j === question.multiplier ? hdrHighlight : hdr }} className="text-center border border-[#c8a840] font-fredoka font-bold text-base text-white">{j}</td>
-              ))}
-            </tr>
-            {[1,2,3,4,5,6,7,8,9,10].map(i => (
-              <tr key={i}>
-                <td style={{ width: CELL, height: CELL, backgroundColor: i === question.table ? hdrHighlight : hdr }} className="text-center border border-[#c8a840] font-fredoka font-bold text-base text-white">{i}</td>
-                {[1,2,3,4,5,6,7,8,9,10].map(j => (
-                  <td
-                    key={j}
-                    style={{ width: CELL, height: CELL, backgroundColor: cellBg(i, j), border: cellBorder(i, j), transition: 'background-color 0.15s' }}
-                    className="text-center font-fredoka font-bold text-[17px] text-ink select-none"
-                  >
-                    {i * j}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!answered && (
-          <p className="text-[11px] font-semibold text-ink-soft mt-1.5 text-center">
-            Rij {question.table} (geel) × {question.multiplier} kolommen — zoek <span className="font-bold text-ink">{question.numerator}</span> × {question.multiplier}
+      {/* hint: show per-row breakdown */}
+      {showHint && !answered && (
+        <div className="mt-1 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-center">
+          <p className="font-fredoka font-semibold text-xs text-amber-800">
+            1 rij = {cols} vakjes
+            {numerator > 1 && <span className="ml-2">→ {numerator} × {cols} = {question.answer}</span>}
           </p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -303,16 +249,16 @@ function SummaryOverlay({ correct, total, elapsedMs, onRetry, onBack }: {
 
 // ─── Main component ────────────────────────────────────────────────────────────
 
-export default function BreukOppervlakteExercise({ selectedTables, fractionTypes, stopping, onStopped }: Props) {
+export default function BreukOppervlakteExercise({ selectedTables, fractionTypes, stopping, onStopped, hintActive }: Props) {
   const [question, setQuestion] = useState<Question | null>(null);
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState<Phase>('asking');
   const [correct, setCorrect] = useState(0);
   const [total, setTotal] = useState(0);
+  const [showHint, setShowHint] = useState(false);
   const [startMs] = useState(() => Date.now());
   const [endMs, setEndMs] = useState<number | null>(null);
 
-  const inputRef = useRef<HTMLInputElement>(null);
   const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const qRef = useRef<Question | null>(null);
   const totalRef = useRef(0);
@@ -334,7 +280,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
     setQuestion(q);
     setInput('');
     setPhase('asking');
-    setTimeout(() => inputRef.current?.focus(), 50);
+    setShowHint(false);
   }, [selectedTables, fractionTypes]);
 
   useEffect(() => { next(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -365,9 +311,18 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, next]);
 
+  function handleCellClick(row: number) {
+    if (phase !== 'asking' || !question) return;
+    const clickedAnswer = (row + 1) * question.multiplier;
+    setInput(String(clickedAnswer));
+  }
+
   function handleRetry() {
     setCorrect(0); setTotal(0); totalRef.current = 0; setEndMs(null); setPhase('asking'); next();
   }
+
+  // Sync hint from parent prop
+  const effectiveHint = hintActive ?? showHint;
 
   if (phase === 'summary') {
     return (
@@ -406,6 +361,19 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-ink-soft">{total}/{SESSION_LENGTH}</span>
+          {!answered && hintActive === undefined && (
+            <button
+              onClick={() => setShowHint(v => !v)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 border font-fredoka font-semibold text-sm rounded-xl transition-colors ${
+                showHint
+                  ? 'bg-amber-50 border-amber-300 text-amber-700'
+                  : 'bg-white border-line text-ink-soft hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700'
+              }`}
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              Hint
+            </button>
+          )}
           <button
             onClick={handleRetry}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-brand-tint border border-line text-ink-soft hover:text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors"
@@ -415,96 +383,107 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
         </div>
       </div>
 
-      {/* Question card */}
-      <div className={`bg-white border-2 rounded-2xl p-5 shadow-sm transition-colors ${
+      {/* Main two-column card */}
+      <div className={`bg-white border-2 rounded-2xl shadow-sm transition-colors ${
         !answered ? 'border-line' : isCorrect ? 'border-correct-line bg-correct-bg' : 'border-wrong-line bg-wrong-bg'
       }`}>
+        <div className="flex flex-col md:flex-row gap-0 divide-y md:divide-y-0 md:divide-x divide-line">
 
-        {/* Area visualization */}
-        <div className="flex justify-center mb-4">
-          <AreaGrid question={question} answered={answered} isCorrect={isCorrect} />
-        </div>
-
-        {/* Answer row */}
-        <div className="flex items-center justify-center gap-3 flex-wrap">
-          <Fraction n={question.numerator} d={question.table} />
-          <span className="font-fredoka font-semibold text-xl text-ink-soft">van</span>
-          <span className="font-fredoka font-bold text-3xl text-ink">{question.number}</span>
-          <span className="font-fredoka font-semibold text-xl text-ink-soft">=</span>
-
-          {!answered ? (
-            <div
-              className="min-w-[64px] h-12 px-3 bg-brand-tint border-2 border-brand-soft rounded-xl flex items-center justify-center cursor-text"
-              onClick={() => inputRef.current?.focus()}
-            >
-              <input
-                ref={inputRef}
-                type="text"
-                inputMode="numeric"
-                value={input}
-                onKeyDown={e => {
-                  const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
-                  if (m) { e.preventDefault(); setInput(p => p.length < 4 ? p + m[1] : p); return; }
-                  if (e.code === 'Backspace') { e.preventDefault(); setInput(p => p.slice(0, -1)); return; }
-                  if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
-                  e.preventDefault();
-                }}
-                onChange={e => setInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                className="bg-transparent outline-none text-center font-fredoka font-bold text-2xl text-ink w-full caret-brand"
-                autoFocus
-              />
-            </div>
-          ) : isCorrect ? (
-            <span className="font-fredoka font-bold text-4xl text-correct-line">{question.answer}</span>
-          ) : (
-            <div className="flex flex-col items-center gap-0.5">
-              <span className="font-fredoka font-bold text-2xl text-wrong-line line-through opacity-60">{input}</span>
-              <span className="font-fredoka font-bold text-2xl text-correct-line">{question.answer}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Feedback */}
-        {answered && (
-          <div className="flex flex-col items-center gap-1 mt-3">
-            {isCorrect
-              ? <CheckCircle className="w-6 h-6 text-correct-line" />
-              : <XCircle className="w-6 h-6 text-wrong-line" />
-            }
-            <p className="text-xs font-semibold text-ink-soft">
-              {question.number} : {question.table} × {question.numerator} = {question.answer}
-            </p>
-            {isCorrect && <p className="text-xs font-semibold text-correct-line">Automatisch verder…</p>}
+          {/* LEFT: area grid */}
+          <div className="flex-1 flex items-center justify-center p-5">
+            <AreaGrid
+              question={question}
+              answered={answered}
+              isCorrect={isCorrect}
+              showHint={effectiveHint}
+              onCellClick={!answered ? handleCellClick : undefined}
+            />
           </div>
-        )}
-      </div>
 
-      {/* NumPad + submit */}
-      {!answered && (
-        <div className="space-y-2">
-          <NumPad value={input} onChange={setInput} maxLength={4} />
-          <button
-            onClick={submit}
-            disabled={input === ''}
-            className="w-full py-2.5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
-          >
-            Controleer
-          </button>
+          {/* RIGHT: answer controls */}
+          <div className="flex flex-col justify-center gap-4 p-5 md:w-72 shrink-0">
+
+            {/* Equation + answer display */}
+            <div className="flex items-center justify-center gap-2.5 flex-wrap">
+              <Fraction n={question.numerator} d={question.table} />
+              <span className="font-fredoka font-semibold text-xl text-ink-soft">van</span>
+              <span className="font-fredoka font-bold text-3xl text-ink">{question.number}</span>
+              <span className="font-fredoka font-semibold text-xl text-ink-soft">=</span>
+
+              {!answered ? (
+                <div
+                  className="min-w-[64px] h-12 px-3 bg-brand-tint border-2 border-brand-soft rounded-xl flex items-center justify-center"
+                  style={{ minWidth: 64 }}
+                >
+                  <span className="font-fredoka font-bold text-2xl text-ink">
+                    {input || <span className="text-brand-soft">?</span>}
+                  </span>
+                </div>
+              ) : isCorrect ? (
+                <span className="font-fredoka font-bold text-4xl text-correct-line">{question.answer}</span>
+              ) : (
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="font-fredoka font-bold text-2xl text-wrong-line line-through opacity-60">{input}</span>
+                  <span className="font-fredoka font-bold text-2xl text-correct-line">{question.answer}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Feedback */}
+            {answered && (
+              <div className="flex flex-col items-center gap-1">
+                {isCorrect
+                  ? <CheckCircle className="w-6 h-6 text-correct-line" />
+                  : <XCircle className="w-6 h-6 text-wrong-line" />
+                }
+                <p className="text-xs font-semibold text-ink-soft text-center">
+                  {question.number} : {question.table} × {question.numerator} = {question.answer}
+                </p>
+                {isCorrect && <p className="text-xs font-semibold text-correct-line">Automatisch verder…</p>}
+              </div>
+            )}
+
+            {/* Numpad + Controleer on one row */}
+            {!answered && (
+              <div className="flex gap-1 items-stretch">
+                {['1','2','3','4','5','6','7','8','9','0'].map(d => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => { if (input.length < 4) setInput(input + d); }}
+                    className="flex-1 h-10 rounded-lg border border-line bg-white font-fredoka font-bold text-sm text-ink hover:bg-brand-tint hover:border-brand active:scale-95 transition-all select-none"
+                  >
+                    {d}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setInput(input.slice(0, -1))}
+                  className="w-10 h-10 rounded-lg border border-line bg-white text-ink-soft hover:bg-red-50 hover:border-red-300 hover:text-red-500 active:scale-95 transition-all select-none flex items-center justify-center shrink-0"
+                >
+                  ⌫
+                </button>
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={input === ''}
+                  className="px-3 h-10 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-bold text-sm rounded-lg transition-colors select-none shrink-0 whitespace-nowrap"
+                >
+                  ✓
+                </button>
+              </div>
+            )}
+
+            {answered && isWrong && (
+              <button
+                onClick={next}
+                className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors"
+              >
+                Volgende →
+              </button>
+            )}
+          </div>
         </div>
-      )}
-
-      {answered && isWrong && (
-        <button
-          onClick={next}
-          className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors"
-        >
-          Volgende →
-        </button>
-      )}
-
-      {/* Tablesquare */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
-        <TableSquare question={question} answered={answered} userAnswer={parsedInput} />
       </div>
     </div>
   );

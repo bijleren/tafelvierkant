@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { Square, StopCircle, ChevronLeft, Play, ScanLine } from 'lucide-react';
+import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb } from 'lucide-react';
 import QrScannerOverlay from '../components/app/QrScannerOverlay';
 
 import ExerciseSelector from '../components/app/ExerciseSelector';
@@ -103,6 +103,7 @@ export default function Home() {
   const [volgordeDifficulty, setVolgordeDifficulty] = useState<VolgordeDifficulty>('eenvoudig');
   const [tafelbreukStopping, setTafelbreukStopping] = useState(false);
   const [breukOppervlakteStopping, setBreukOppervlakteStopping] = useState(false);
+  const [breukOppervlakteHint, setBreukOppervlakteHint] = useState(false);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
@@ -237,6 +238,8 @@ export default function Home() {
   function handleStart() {
     game.reset();
     setTafelbreukStopping(false);
+    setBreukOppervlakteStopping(false);
+    setBreukOppervlakteHint(false);
     runStartRef.current = Date.now();
     liveStatsRef.current = { correct: 0, mistakes: 0 };
     if (isTafeltest) {
@@ -924,6 +927,19 @@ export default function Home() {
                       </span>
                     </>
                   )}
+                  {isBreukOppervlakte && (
+                    <button
+                      onClick={() => setBreukOppervlakteHint(v => !v)}
+                      className={`flex items-center gap-1.5 px-3 py-2 border font-fredoka font-semibold text-sm rounded-xl transition-colors ${
+                        breukOppervlakteHint
+                          ? 'bg-amber-50 border-amber-300 text-amber-700'
+                          : 'bg-white border-line text-ink-soft hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700'
+                      }`}
+                    >
+                      <Lightbulb className="w-4 h-4" />
+                      Hint
+                    </button>
+                  )}
                   <button
                     onClick={handleStopRunning}
                     className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors"
@@ -1036,7 +1052,8 @@ export default function Home() {
                 selectedTables={game.selectedTables}
                 fractionTypes={tafelbreukTypes}
                 stopping={breukOppervlakteStopping}
-                onStopped={() => { setBreukOppervlakteStopping(false); setAppPhase('configure'); }}
+                hintActive={breukOppervlakteHint}
+                onStopped={() => { setBreukOppervlakteStopping(false); setBreukOppervlakteHint(false); setAppPhase('configure'); }}
               />
             )}
 
