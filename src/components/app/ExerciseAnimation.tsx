@@ -469,6 +469,84 @@ function AanvullenAnim() {
   );
 }
 
+// ── 12. Hoeveel vakjes: grid builds up, answer cell lights in table ───────────
+
+function HoeveelVakjesAnim() {
+  const ROWS = 3, COLS = 4;
+  const total = ROWS * COLS; // 12
+  // Mini table: just show rows/cols 1-5 to keep it small
+  const SIZE = 5;
+  const TCELL = 14;
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+
+        {/* Left: colored grid building up tile by tile */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${COLS}, 10px)`,
+          gridTemplateRows: `repeat(${ROWS}, 10px)`,
+          gap: 2,
+        }}>
+          {Array.from({ length: total }, (_, i) => (
+            <div
+              key={i}
+              style={{
+                width: 10, height: 10, borderRadius: 2,
+                background: BRAND,
+                animation: `ex-tile-drop 3.6s ease ${i * 0.18}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Arrow */}
+        <div style={{ fontSize: 12, color: BRAND, fontWeight: 700, opacity: 0.7 }}>→</div>
+
+        {/* Right: mini multiplication table, cell (3,4)=12 pulses green */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${SIZE + 1}, ${TCELL}px)`,
+          gap: 1,
+        }}>
+          {/* Header row */}
+          <div style={{ width: TCELL, height: TCELL, background: BRAND, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 7, fontWeight: 700, color: '#fff' }}>×</div>
+          {Array.from({ length: SIZE }, (_, j) => (
+            <div key={j} style={{ width: TCELL, height: TCELL, background: j + 1 === COLS ? '#f59e0b' : BRAND, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 7, fontWeight: 700, color: '#fff' }}>{j + 1}</div>
+          ))}
+          {/* Data rows */}
+          {Array.from({ length: SIZE }, (_, i) =>
+            [
+              <div key={`h${i}`} style={{ width: TCELL, height: TCELL, background: i + 1 === ROWS ? '#f59e0b' : BRAND, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 7, fontWeight: 700, color: '#fff' }}>{i + 1}</div>,
+              ...Array.from({ length: SIZE }, (_, j) => {
+                const r = i + 1, c = j + 1;
+                const isAnswer = r === ROWS && c === COLS;
+                return (
+                  <div
+                    key={`${i}-${j}`}
+                    style={{
+                      width: TCELL, height: TCELL, borderRadius: 2,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 7, fontWeight: 700,
+                      background: isAnswer ? OK_BG : CELL_BG,
+                      color: isAnswer ? '#2e7d32' : CELL_TEXT,
+                      border: isAnswer ? '1.5px solid #4CAF50' : '1px solid transparent',
+                      animation: isAnswer ? `ex-glow-green 2.2s ease ${total * 0.18 + 0.4}s infinite` : 'none',
+                    }}
+                  >
+                    {r * c}
+                  </div>
+                );
+              }),
+            ]
+          )}
+        </div>
+
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -485,18 +563,19 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 // ── Export map ───────────────────────────────────────────────────────────────
 
 const ANIMATIONS: Record<ExerciseType, React.FC> = {
-  square:      SquareAnim,
-  quiz:        QuizAnim,
-  view:        ViewAnim,
-  'zoek-fout': ZoekFoutAnim,
-  tafeltest:   TafeltestAnim,
-  deeltest:    DeeltestAnim,
-  herkenning:  HerkenningAnim,
-  volgorde:    VolgordeAnim,
-  breuken:     BreukenAnim,
-  tafelbreuken:TafelBreukenAnim,
-  patronen:    PatronenAnim,
-  aanvullen:   AanvullenAnim,
+  square:         SquareAnim,
+  quiz:           QuizAnim,
+  view:           ViewAnim,
+  'zoek-fout':    ZoekFoutAnim,
+  tafeltest:      TafeltestAnim,
+  deeltest:       DeeltestAnim,
+  herkenning:     HerkenningAnim,
+  volgorde:       VolgordeAnim,
+  breuken:        BreukenAnim,
+  tafelbreuken:   TafelBreukenAnim,
+  patronen:       PatronenAnim,
+  aanvullen:      AanvullenAnim,
+  hoeveel_vakjes: HoeveelVakjesAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {
