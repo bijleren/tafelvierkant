@@ -869,13 +869,23 @@ export default function Home() {
                       {timer.timeStr}
                     </span>
                   )}
-                <button
-                  onClick={handleStopRunning}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors"
-                >
-                  <StopCircle className="w-4 h-4" />
-                  Stop
-                </button>
+                  {isHoeveelVakjes && hoeveelVakjes.phase === 'asking' && (
+                    <>
+                      <span className="font-fredoka font-bold text-sm text-green-600 bg-green-50 border border-green-200 px-2.5 py-1.5 rounded-xl tabular-nums">
+                        ✓ {hoeveelVakjes.correctCount}
+                      </span>
+                      <span className="font-fredoka font-bold text-sm text-red-500 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-xl tabular-nums">
+                        ✗ {hoeveelVakjes.mistakeCount}
+                      </span>
+                    </>
+                  )}
+                  <button
+                    onClick={handleStopRunning}
+                    className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors"
+                  >
+                    <StopCircle className="w-4 h-4" />
+                    Stop
+                  </button>
                 </div>
               )}
             </div>
@@ -1062,7 +1072,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && !isDeeltest && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
+            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
               <>
                 {isQuiz && (
                   <QuizBar
