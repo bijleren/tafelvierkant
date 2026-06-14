@@ -569,7 +569,7 @@ function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
           <div className={`text-2xl font-fredoka font-bold flex-shrink-0 ${scoreColor(pct)}`}>{pct}%</div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-fredoka font-semibold text-sm text-ink">Tafeltest ÷</span>
+              <span className="font-fredoka font-semibold text-sm text-ink">Tafeltest :</span>
               <span className="text-xs font-bold text-ink-soft bg-brand-tint px-2 py-0.5 rounded-lg">
                 Tafels {session.tables_selected.join(', ')}
               </span>
@@ -637,11 +637,11 @@ function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Goed / Fout</p>
-              <TafeltestHeatmap questions={questions} mode="correctness" operator="÷" />
+              <TafeltestHeatmap questions={questions} mode="correctness" operator=":" />
             </div>
             <div>
               <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Snelheid</p>
-              <TafeltestHeatmap questions={questions} mode="speed" operator="÷" />
+              <TafeltestHeatmap questions={questions} mode="speed" operator=":" />
             </div>
           </div>
 
@@ -651,7 +651,7 @@ function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
               <div className="flex flex-wrap gap-2">
                 {wrongQuestions.map((q, i) => (
                   <div key={i} className="bg-wrong-bg border border-wrong-line rounded-xl px-3 py-2 text-center min-w-[80px]">
-                    <div className="font-fredoka font-bold text-sm text-ink">{q.row * q.col} ÷ {q.col}</div>
+                    <div className="font-fredoka font-bold text-sm text-ink">{q.row * q.col} : {q.col}</div>
                     <div className="text-[11px] font-semibold text-ink-soft">
                       {q.typed != null ? <><span className="text-wrong-line">{q.typed}</span> i.p.v. {q.row}</> : `= ${q.row}`}
                     </div>
@@ -668,9 +668,9 @@ function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
                 const bgClass = q.correct === true ? 'bg-ok-bg border-ok-line' : q.correct === false ? 'bg-wrong-bg border-wrong-line' : 'bg-brand-tint border-brand-soft';
                 const ms = q.elapsedMs != null ? (q.elapsedMs / 1000).toFixed(1) : null;
                 return (
-                  <div key={i} title={`${q.row * q.col}÷${q.col}=${q.row}${ms ? ` (${ms}s)` : ''}`}
+                  <div key={i} title={`${q.row * q.col}:${q.col}=${q.row}${ms ? ` (${ms}s)` : ''}`}
                     className={`rounded-lg border px-2 py-1 text-center ${bgClass}`}>
-                    <div className="font-fredoka font-semibold text-xs text-ink leading-tight">{q.row * q.col}÷{q.col}</div>
+                    <div className="font-fredoka font-semibold text-xs text-ink leading-tight">{q.row * q.col}:{q.col}</div>
                     {ms && <div className="text-[9px] font-bold text-ink-soft">{ms}s</div>}
                   </div>
                 );
@@ -706,7 +706,7 @@ function TestdataTab({ studentId }: { studentId: string }) {
   if (loading) return <Spinner />;
 
   const sessions = subTab === 'vermenigvuldigen' ? tafeltestSessions : deeltestSessions;
-  const operator: '×' | '÷' = subTab === 'vermenigvuldigen' ? '×' : '÷';
+  const operator: '×' | ':' = subTab === 'vermenigvuldigen' ? '×' : ':';
   const isEmpty = sessions.length === 0;
 
   const totalTests = sessions.length;
@@ -721,7 +721,7 @@ function TestdataTab({ studentId }: { studentId: string }) {
   const allQuestions = sessions.flatMap(s => s.questions_json ?? []);
   const wrongCounts: Record<string, { sum: string; wrong: number; total: number }> = {};
   for (const q of allQuestions) {
-    const key = operator === '÷' ? `${q.row * q.col}÷${q.col}` : `${q.row}×${q.col}`;
+    const key = operator === ':' ? `${q.row * q.col}:${q.col}` : `${q.row}×${q.col}`;
     if (!wrongCounts[key]) wrongCounts[key] = { sum: key, wrong: 0, total: 0 };
     wrongCounts[key].total++;
     if (!q.correct) wrongCounts[key].wrong++;
@@ -754,7 +754,7 @@ function TestdataTab({ studentId }: { studentId: string }) {
             subTab === 'delen' ? 'bg-brand text-white shadow-sm' : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
           }`}
         >
-          ÷ Delen
+          : Delen
           {deeltestSessions.length > 0 && (
             <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1 rounded-full text-[10px] font-bold ${subTab === 'delen' ? 'bg-white/25 text-white' : 'bg-brand-tint text-brand-dark border border-brand-soft'}`}>
               {deeltestSessions.length}
@@ -764,13 +764,13 @@ function TestdataTab({ studentId }: { studentId: string }) {
       </div>
 
       {isEmpty ? (
-        <EmptyState label={`Nog geen ${subTab === 'vermenigvuldigen' ? 'tafeltest ×' : 'tafeltest ÷'} sessies opgeslagen`} />
+        <EmptyState label={`Nog geen ${subTab === 'vermenigvuldigen' ? 'tafeltest ×' : 'tafeltest :'} sessies opgeslagen`} />
       ) : (
         <>
           {/* Summary */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {[
-              { val: totalTests, lbl: `${operator === '×' ? 'tafeltests ×' : 'tafeltests ÷'}` },
+              { val: totalTests, lbl: `${operator === '×' ? 'tafeltests ×' : 'tafeltests :'}` },
               { val: `${avgScore}%`, lbl: 'gem. score' },
               { val: !isNaN(avgTime) ? `${avgTime.toFixed(1)}s` : '—', lbl: 'gem. per som' },
             ].map(({ val, lbl }) => (
@@ -803,7 +803,7 @@ function TestdataTab({ studentId }: { studentId: string }) {
           {/* Session list */}
           <div className="space-y-2">
             <p className="text-xs font-bold text-ink-soft uppercase tracking-wide px-1">
-              {operator === '×' ? 'Tafeltests ×' : 'Tafeltests ÷'}
+              {operator === '×' ? 'Tafeltests ×' : 'Tafeltests :'}
             </p>
             {sessions.map(s => (
               subTab === 'vermenigvuldigen'

@@ -13,7 +13,7 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-// For division: question shows (row*col) ÷ col = ?, answer = row
+// For division: question shows (row*col) : col = ?, answer = row
 function buildQuestions(tables: number[], secondFactor: boolean): TafeltestQuestion[] {
   const qs: TafeltestQuestion[] = [];
   const seen = new Set<string>();
@@ -28,7 +28,7 @@ function buildQuestions(tables: number[], secondFactor: boolean): TafeltestQuest
       const key = `${r}-${c}`;
       if (!seen.has(key)) {
         seen.add(key);
-        // answer = row (the missing factor: row*col ÷ col = row)
+        // answer = row (the missing factor: row*col : col = row)
         qs.push({ row: r, col: c, answer: r, typed: null, correct: null, elapsedMs: null });
       }
     }

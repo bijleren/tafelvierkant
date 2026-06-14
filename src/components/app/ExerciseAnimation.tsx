@@ -378,6 +378,34 @@ function TafelBreukenAnim() {
   );
 }
 
+// ── 9b. Deeltest: dividend : divisor = answer appears ────────────────────────
+
+function DeeltestAnim() {
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: "'Fredoka', sans-serif", fontSize: 18, fontWeight: 700 }}>
+        <span style={{ color: CELL_TEXT }}>24 : 6 =</span>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 2 }}>
+          <span
+            style={{
+              color: BRAND, minWidth: 24,
+              animation: 'ex-answer-reveal 2.5s ease 0.3s infinite',
+            }}
+          >
+            4
+          </span>
+          <span
+            style={{
+              width: 2, height: 20, background: BRAND, borderRadius: 1,
+              animation: 'ex-cursor-blink 0.9s step-end infinite',
+            }}
+          />
+        </div>
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── 10. Patronen: sequence types out ─────────────────────────────────────────
 
 function PatronenAnim() {
@@ -462,6 +490,7 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   view:        ViewAnim,
   'zoek-fout': ZoekFoutAnim,
   tafeltest:   TafeltestAnim,
+  deeltest:    DeeltestAnim,
   herkenning:  HerkenningAnim,
   volgorde:    VolgordeAnim,
   breuken:     BreukenAnim,

@@ -45,7 +45,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   quiz: 'Quiz',
   view: 'Ingevuld bekijken',
   tafeltest: 'Tafeltest ×',
-  deeltest: 'Tafeltest ÷',
+  deeltest: 'Tafeltest :',
   volgorde: 'Tafel in volgorde',
   herkenning: 'Herkenning',
   breuken: 'Breuken',
@@ -639,7 +639,7 @@ export default function Home() {
                     onChange={e => deeltest.handleSecondFactorChange(e.target.checked)}
                     className="w-4 h-4 accent-brand"
                   />
-                  Alleen als deler (bijv. 6÷2, 8÷2 voor tafel van 2)
+                  Alleen als deler (bijv. 6:2, 8:2 voor tafel van 2)
                 </label>
               </div>
             )}
@@ -917,7 +917,7 @@ export default function Home() {
                   totalCount={deeltest.totalCount}
                   inputValue={deeltest.inputValue}
                   showTable={deeltest.showTable}
-                  operator="÷"
+                  operator=":"
                   onInputChange={deeltest.handleInputChange}
                   onSubmit={handleDeeltestSubmit}
                   onToggleTable={() => deeltest.setShowTable(v => !v)}
@@ -937,7 +937,7 @@ export default function Home() {
                 <TafeltestResults
                   questions={deeltest.questions}
                   elapsedMs={timer.elapsed}
-                  operator="÷"
+                  operator=":"
                   onRetry={handleDeeltestRetry}
                 />
                 <button

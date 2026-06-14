@@ -7,7 +7,7 @@ import TafeltestHeatmap from './TafeltestHeatmap';
 interface Props {
   questions: TafeltestQuestion[];
   elapsedMs: number;
-  operator?: '×' | '÷';
+  operator?: '×' | ':';
   onRetry: () => void;
 }
 
@@ -126,8 +126,8 @@ export default function TafeltestResults({ questions, elapsedMs, operator = '×'
                       : <XCircle className="w-4 h-4 text-wrong-line flex-shrink-0" />
                     }
                     <span className="font-fredoka font-semibold text-sm text-ink">
-                      {operator === '÷'
-                        ? <>{q.row * q.col} ÷ {q.col} = <strong>{q.row}</strong></>
+                      {operator === ':'
+                        ? <>{q.row * q.col} : {q.col} = <strong>{q.row}</strong></>
                         : <>{q.row} × {q.col} = <strong>{q.answer}</strong></>
                       }
                     </span>

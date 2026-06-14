@@ -10,7 +10,7 @@ interface Props {
   totalCount: number;
   inputValue: string;
   showTable: boolean;
-  operator?: '×' | '÷';
+  operator?: '×' | ':';
   onInputChange: (v: string) => void;
   onSubmit: () => void;
   onToggleTable: () => void;
@@ -76,10 +76,10 @@ export default function TafeltestQuestionCard({
         {/* Equation + answer display + OK */}
         <form onSubmit={handleSubmit}>
           <div className="flex items-center justify-center gap-4 py-2">
-            {operator === '÷' ? (
+            {operator === ':' ? (
               <>
                 <span className="font-fredoka font-bold text-5xl text-ink">{question.row * question.col}</span>
-                <span className="font-fredoka font-bold text-4xl text-ink-soft">÷</span>
+                <span className="font-fredoka font-bold text-4xl text-ink-soft">:</span>
                 <span className="font-fredoka font-bold text-5xl text-ink">{question.col}</span>
               </>
             ) : (

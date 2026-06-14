@@ -31,7 +31,7 @@ function drawHeatmap(
   questions: TafeltestQuestion[],
   mode: 'correctness' | 'speed',
   title: string,
-  operator: '×' | '÷' = '×',
+  operator: '×' | ':' = '×',
 ): HTMLCanvasElement {
   const qMap = new Map<string, TafeltestQuestion>();
   questions.forEach(q => qMap.set(`${q.row}-${q.col}`, q));
@@ -178,11 +178,11 @@ function drawHeatmap(
 export function exportHeatmapPng(
   questions: TafeltestQuestion[],
   mode: 'correctness' | 'speed',
-  operator: '×' | '÷' = '×',
+  operator: '×' | ':' = '×',
 ) {
   const title = mode === 'correctness' ? 'Goed / Fout' : 'Snelheid';
   const canvas = drawHeatmap(questions, mode, title, operator);
-  const prefix = operator === '÷' ? 'deeltest' : 'tafeltest';
+  const prefix = operator === ':' ? 'deeltest' : 'tafeltest';
   canvas.toBlob(blob => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -197,11 +197,11 @@ function fmt(ms: number | null): string {
   return (ms / 1000).toFixed(2);
 }
 
-export function exportReportCsv(questions: TafeltestQuestion[], elapsedMs: number, operator: '×' | '÷' = '×') {
+export function exportReportCsv(questions: TafeltestQuestion[], elapsedMs: number, operator: '×' | ':' = '×') {
   const totalSec = Math.floor(elapsedMs / 1000);
   const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
   const ss = String(totalSec % 60).padStart(2, '0');
-  const label = operator === '÷' ? 'Deeltest rapport' : 'Tafeltest rapport';
+  const label = operator === ':' ? 'Deeltest rapport' : 'Tafeltest rapport';
 
   const lines: string[] = [
     `${label} – ${new Date().toLocaleDateString('nl-BE')} ${new Date().toLocaleTimeString('nl-BE')}`,
@@ -211,8 +211,8 @@ export function exportReportCsv(questions: TafeltestQuestion[], elapsedMs: numbe
   ];
 
   questions.forEach(q => {
-    const som = operator === '÷' ? `${q.row * q.col} / ${q.col}` : `${q.row} x ${q.col}`;
-    const correctAnswer = operator === '÷' ? q.row : q.answer;
+    const som = operator === ':' ? `${q.row * q.col} / ${q.col}` : `${q.row} x ${q.col}`;
+    const correctAnswer = operator === ':' ? q.row : q.answer;
     lines.push(
       `${som};${correctAnswer};${q.typed ?? ''};${q.correct === true ? 'Ja' : q.correct === false ? 'Nee' : ''};${fmt(q.elapsedMs)}`,
     );
@@ -221,6 +221,6 @@ export function exportReportCsv(questions: TafeltestQuestion[], elapsedMs: numbe
   const csv = lines.join('\n');
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
-  const prefix = operator === '÷' ? 'deeltest' : 'tafeltest';
+  const prefix = operator === ':' ? 'deeltest' : 'tafeltest';
   triggerDownload(url, `${prefix}-rapport.csv`);
 }

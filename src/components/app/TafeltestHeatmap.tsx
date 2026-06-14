@@ -11,7 +11,7 @@ function lerpColor(t: number): string {
 interface HeatmapProps {
   questions: TafeltestQuestion[];
   mode: 'correctness' | 'speed';
-  operator?: '×' | '÷';
+  operator?: '×' | ':';
 }
 
 export default function TafeltestHeatmap({ questions, mode, operator = '×' }: HeatmapProps) {
@@ -65,7 +65,7 @@ export default function TafeltestHeatmap({ questions, mode, operator = '×' }: H
                 return (
                   <td
                     key={j}
-                    title={q ? (operator === '÷' ? `${i*j}÷${j}=${i}` : `${i}×${j}=${i*j}`) : undefined}
+                    title={q ? (operator === ':' ? `${i*j}:${j}=${i}` : `${i}×${j}=${i*j}`) : undefined}
                     style={{ backgroundColor: cellBg(q), color: cellTextColor(q) }}
                     className="w-[36px] h-[36px] border border-[#e0d4bb] text-center font-fredoka font-bold leading-none"
                   >
