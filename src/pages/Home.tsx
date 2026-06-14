@@ -25,6 +25,7 @@ import type { Direction as VolgordeDirection, Difficulty as VolgordeDifficulty }
 import PatronenExercise from '../components/app/PatronenExercise';
 import AanvullenExercise from '../components/app/AanvullenExercise';
 import ZoekDeFoutExercise from '../components/app/ZoekDeFoutExercise';
+import HoeveelVakjesExercise from '../components/app/HoeveelVakjesExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -32,6 +33,7 @@ import { useConfetti } from '../hooks/useConfetti';
 import { saveExerciseTablesquareSession, saveTafeltestSession, saveDeeltestSession, type SessionSnapshot } from '../hooks/useSessionSave';
 import { useTafeltest } from '../hooks/useTafeltest';
 import { useDeeltest } from '../hooks/useDeeltest';
+import { useHoeveelVakjes } from '../hooks/useHoeveelVakjes';
 import { useStudent } from '../contexts/StudentContext';
 import type { ExerciseType, AnswerRange } from '../lib/types';
 import { ANSWER_RANGES } from '../lib/types';
@@ -53,6 +55,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   patronen: 'Patronen',
   aanvullen: 'Aanvullen',
   'zoek-fout': 'Zoek de fout',
+  hoeveel_vakjes: 'Hoeveel vakjes?',
 };
 
 export default function Home() {
@@ -62,6 +65,7 @@ export default function Home() {
   const game = useTableGame();
   const tafeltest = useTafeltest();
   const deeltest = useDeeltest();
+  const hoeveelVakjes = useHoeveelVakjes();
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
   const [tafeltestTableAllowed, setTafeltestTableAllowed] = useState(false);
@@ -83,6 +87,7 @@ export default function Home() {
 
   const isTafeltest = game.exerciseType === 'tafeltest';
   const isDeeltest = game.exerciseType === 'deeltest';
+  const isHoeveelVakjes = game.exerciseType === 'hoeveel_vakjes';
 
   // Show a brief toast when the active student changes via QR scan
   const prevStudentId = useRef<string | null>(null);
@@ -201,6 +206,10 @@ export default function Home() {
       deeltest.handleTablesChange(game.selectedTables);
       timer.reset();
       setDeeltestTableEverUsed(deeltestTableAllowed);
+    } else if (isHoeveelVakjes) {
+      hoeveelVakjes.start(game.selectedTables, 20);
+      timer.reset();
+      timer.start();
     } else if (game.exerciseType === 'herkenning') {
       timer.reset();
       timer.start();
@@ -254,6 +263,21 @@ export default function Home() {
       deeltest.reset();
       timer.reset();
       setDeeltestTableEverUsed(false);
+    } else if (et === 'hoeveel_vakjes') {
+      timer.stop();
+      await saveExerciseTablesquareSession({
+        studentId: activeStudent?.id ?? '',
+        schoolId: activeSchool?.id ?? '',
+        exerciseType: 'hoeveel_vakjes',
+        gameMode: 1,
+        selectedTables: game.selectedTables,
+        halfTable: false,
+        elapsedMs,
+        correctCount: hoeveelVakjes.correctCount,
+        totalActive: hoeveelVakjes.questions.length,
+        mistakeCount: hoeveelVakjes.mistakeCount,
+      }, false);
+      hoeveelVakjes.reset();
     } else if (et !== 'view') {
       if (et === 'herkenning') timer.stop();
       // For zoek-fout: rounds completed; for herkenning: total questions attempted
@@ -309,6 +333,24 @@ export default function Home() {
     deeltest.reset();
     setDeeltestTableEverUsed(false);
     setAppPhase('configure');
+  }
+
+  async function handleHoeveelVakjesDone() {
+    timer.stop();
+    confetti.fire();
+    const elapsedMs = runStartRef.current ? Date.now() - runStartRef.current : timer.elapsed;
+    await saveExerciseTablesquareSession({
+      studentId: activeStudent?.id ?? '',
+      schoolId: activeSchool?.id ?? '',
+      exerciseType: 'hoeveel_vakjes',
+      gameMode: 1,
+      selectedTables: game.selectedTables,
+      halfTable: false,
+      elapsedMs,
+      correctCount: hoeveelVakjes.correctCount,
+      totalActive: hoeveelVakjes.questions.length,
+      mistakeCount: hoeveelVakjes.mistakeCount,
+    }, true);
   }
 
   // ── Table selection ───────────────────────────────────────────────────────
@@ -882,6 +924,37 @@ export default function Home() {
                 onCorrect={() => { liveStatsRef.current.correct++; }}
                 onMistake={() => { liveStatsRef.current.mistakes++; }}
               />
+            )}
+
+            {/* ── Hoeveel vakjes ── */}
+            {isHoeveelVakjes && hoeveelVakjes.phase === 'asking' && (
+              <HoeveelVakjesExercise
+                state={hoeveelVakjes}
+                onComplete={handleHoeveelVakjesDone}
+              />
+            )}
+
+            {isHoeveelVakjes && hoeveelVakjes.phase === 'done' && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-6 text-center space-y-4">
+                <div className="text-5xl">🎉</div>
+                <p className="font-fredoka font-bold text-2xl text-ink">Klaar!</p>
+                <p className="font-fredoka text-base text-ink-soft">
+                  {hoeveelVakjes.correctCount} van de {hoeveelVakjes.questions.length} goed
+                  {hoeveelVakjes.mistakeCount > 0 && ` (${hoeveelVakjes.mistakeCount} fout)`}
+                </p>
+                <button
+                  onClick={() => { hoeveelVakjes.start(game.selectedTables, 20); timer.reset(); timer.start(); }}
+                  className="w-full py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors"
+                >
+                  Nog een keer
+                </button>
+                <button
+                  onClick={() => { hoeveelVakjes.reset(); setAppPhase('configure'); }}
+                  className="w-full py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors"
+                >
+                  Andere oefening
+                </button>
+              </div>
             )}
 
             {/* ── Breuken ── */}

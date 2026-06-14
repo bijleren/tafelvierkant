@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -40,6 +40,12 @@ const GROUPS = [
     items: [
       { value: 'patronen'  as ExerciseType, label: 'Patronen',  desc: 'Typ de tafel stap voor stap — ontdek het patroon', icon: Sparkles },
       { value: 'aanvullen' as ExerciseType, label: 'Aanvullen', desc: 'Vul het ontbrekende getal in de tafel aan',          icon: PenLine },
+    ],
+  },
+  {
+    label: 'Tafels en oppervlakte',
+    items: [
+      { value: 'hoeveel_vakjes' as ExerciseType, label: 'Hoeveel vakjes?', desc: 'Tel het rechthoek en klik op het antwoord', icon: Grid3x3 },
     ],
   },
 ] as const;
