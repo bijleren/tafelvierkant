@@ -64,8 +64,10 @@ export default function Home() {
   const deeltest = useDeeltest();
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
+  const [tafeltestTableAllowed, setTafeltestTableAllowed] = useState(false);
   const [tafeltestTableVisible, setTafeltestTableVisible] = useState(false);
   const [tafeltestTableEverUsed, setTafeltestTableEverUsed] = useState(false);
+  const [deeltestTableAllowed, setDeeltestTableAllowed] = useState(false);
   const [deeltestTableVisible, setDeeltestTableVisible] = useState(false);
   const [deeltestTableEverUsed, setDeeltestTableEverUsed] = useState(false);
   const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
@@ -641,7 +643,7 @@ export default function Home() {
             )}
 
             {isTafeltest && (
-              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
                 <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -651,11 +653,20 @@ export default function Home() {
                   />
                   Tweede factor (bijv. 1×2, 5×2 voor tafel van 2)
                 </label>
+                <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={tafeltestTableAllowed}
+                    onChange={e => setTafeltestTableAllowed(e.target.checked)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  Tafelvierkant beschikbaar tijdens de toets
+                </label>
               </div>
             )}
 
             {isDeeltest && (
-              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
                 <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -664,6 +675,15 @@ export default function Home() {
                     className="w-4 h-4 accent-brand"
                   />
                   Alleen als deler (bijv. 6:2, 8:2 voor tafel van 2)
+                </label>
+                <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={deeltestTableAllowed}
+                    onChange={e => setDeeltestTableAllowed(e.target.checked)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  Tafelvierkant beschikbaar tijdens de toets
                 </label>
               </div>
             )}
@@ -903,25 +923,27 @@ export default function Home() {
                   onInputChange={tafeltest.handleInputChange}
                   onSubmit={handleTafeltestSubmit}
                 />
-                <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
-                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={tafeltestTableVisible}
-                      onChange={e => {
-                        setTafeltestTableVisible(e.target.checked);
-                        if (e.target.checked) setTafeltestTableEverUsed(true);
-                      }}
-                      className="w-4 h-4 accent-brand"
-                    />
-                    <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
-                  </label>
-                  {tafeltestTableVisible && (
-                    <div className="mt-3 overflow-x-auto rounded-xl">
-                      {tafeltestTableNode}
-                    </div>
-                  )}
-                </div>
+                {tafeltestTableAllowed && (
+                  <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={tafeltestTableVisible}
+                        onChange={e => {
+                          setTafeltestTableVisible(e.target.checked);
+                          if (e.target.checked) setTafeltestTableEverUsed(true);
+                        }}
+                        className="w-4 h-4 accent-brand"
+                      />
+                      <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
+                    </label>
+                    {tafeltestTableVisible && (
+                      <div className="mt-3 overflow-x-auto rounded-xl">
+                        {tafeltestTableNode}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <TimerStats
                   timeStr={timer.timeStr}
                   avg={timer.avg}
@@ -960,25 +982,27 @@ export default function Home() {
                   onInputChange={deeltest.handleInputChange}
                   onSubmit={handleDeeltestSubmit}
                 />
-                <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
-                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={deeltestTableVisible}
-                      onChange={e => {
-                        setDeeltestTableVisible(e.target.checked);
-                        if (e.target.checked) setDeeltestTableEverUsed(true);
-                      }}
-                      className="w-4 h-4 accent-brand"
-                    />
-                    <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
-                  </label>
-                  {deeltestTableVisible && (
-                    <div className="mt-3 overflow-x-auto rounded-xl">
-                      {tafeltestTableNode}
-                    </div>
-                  )}
-                </div>
+                {deeltestTableAllowed && (
+                  <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={deeltestTableVisible}
+                        onChange={e => {
+                          setDeeltestTableVisible(e.target.checked);
+                          if (e.target.checked) setDeeltestTableEverUsed(true);
+                        }}
+                        className="w-4 h-4 accent-brand"
+                      />
+                      <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
+                    </label>
+                    {deeltestTableVisible && (
+                      <div className="mt-3 overflow-x-auto rounded-xl">
+                        {tafeltestTableNode}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <TimerStats
                   timeStr={timer.timeStr}
                   avg={timer.avg}
