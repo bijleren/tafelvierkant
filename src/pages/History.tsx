@@ -34,6 +34,7 @@ interface TafeltestSession {
   id: string;
   tables_selected: number[];
   table_second_factor: boolean;
+  table_used: boolean;
   duration_seconds: number;
   total_questions: number;
   correct_count: number;
@@ -421,6 +422,10 @@ function TafeltestSessionCard({ session }: { session: TafeltestSession }) {
               {session.table_second_factor && (
                 <span className="text-xs font-bold bg-sky-50 text-sky-600 border border-sky-200 px-2 py-0.5 rounded-lg">2e factor</span>
               )}
+              {session.table_used
+                ? <span className="text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-lg">tafel gebruikt</span>
+                : <span className="text-xs font-bold bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-lg">uit het hoofd</span>
+              }
             </div>
             <div className="mt-1.5">
               <ScoreBar pct={pct} />
@@ -576,6 +581,10 @@ function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
               {session.table_second_factor && (
                 <span className="text-xs font-bold bg-sky-50 text-sky-600 border border-sky-200 px-2 py-0.5 rounded-lg">alleen als deler</span>
               )}
+              {session.table_used
+                ? <span className="text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-lg">tafel gebruikt</span>
+                : <span className="text-xs font-bold bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-lg">uit het hoofd</span>
+              }
             </div>
             <div className="mt-1.5"><ScoreBar pct={pct} /></div>
             <div className="flex items-center gap-3 mt-1.5 text-xs font-semibold text-ink-soft flex-wrap">

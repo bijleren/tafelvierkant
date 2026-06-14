@@ -1,5 +1,4 @@
 import { useEffect, useRef, FormEvent } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
 import type { TafeltestQuestion as TQ } from '../../lib/types';
 import { normalizeDigitInput } from '../../hooks/useTafeltest';
 import NumPad from './NumPad';
@@ -9,20 +8,16 @@ interface Props {
   currentIndex: number;
   totalCount: number;
   inputValue: string;
-  showTable: boolean;
   operator?: '×' | ':';
   onInputChange: (v: string) => void;
   onSubmit: () => void;
-  onToggleTable: () => void;
-  tableNode: React.ReactNode;
 }
 
 export default function TafeltestQuestionCard({
   question, currentIndex, totalCount,
-  inputValue, showTable,
+  inputValue,
   operator = '×',
-  onInputChange, onSubmit, onToggleTable,
-  tableNode,
+  onInputChange, onSubmit,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const progress = totalCount > 0 ? ((currentIndex) / totalCount) * 100 : 0;
@@ -37,7 +32,6 @@ export default function TafeltestQuestionCard({
     onSubmit();
   }
 
-  // Keep keyboard support for desktop via hidden input; inputMode="none" suppresses mobile keyboard
   function handleKeyChange(e: React.ChangeEvent<HTMLInputElement>) {
     onInputChange(e.target.value);
   }
@@ -63,14 +57,6 @@ export default function TafeltestQuestionCard({
           <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">
             Vraag {currentIndex + 1} / {totalCount}
           </span>
-          <button
-            type="button"
-            onClick={onToggleTable}
-            className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft hover:text-brand transition-colors"
-          >
-            {showTable ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            {showTable ? 'Verberg tabel' : 'Toon tabel'}
-          </button>
         </div>
 
         {/* Equation + answer display + OK */}
@@ -128,15 +114,6 @@ export default function TafeltestQuestionCard({
             <NumPad value={inputValue} onChange={onInputChange} maxLength={3} />
           </div>
         </form>
-
-        {/* Optional table */}
-        {showTable && (
-          <div className="pt-2">
-            <div className="overflow-x-auto rounded-xl">
-              {tableNode}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

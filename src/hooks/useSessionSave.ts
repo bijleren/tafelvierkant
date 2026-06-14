@@ -22,6 +22,7 @@ export interface TafeltestSnapshot {
   elapsedMs: number;
   questions: TafeltestQuestion[];
   completed: boolean;
+  tableUsed?: boolean;
 }
 
 const MIN_DURATION_MS = 30_000;
@@ -72,7 +73,7 @@ async function saveTafeltestLike(
   table: 'tafeltest_sessions' | 'deeltest_sessions',
   snapshot: TafeltestSnapshot,
 ): Promise<void> {
-  const { selectedTables, tableSecondFactor, elapsedMs, questions, completed } = snapshot;
+  const { selectedTables, tableSecondFactor, elapsedMs, questions, completed, tableUsed = false } = snapshot;
 
   const studentId = snapshot.studentId || GUEST_STUDENT_ID;
   const schoolId  = snapshot.schoolId  || GUEST_SCHOOL_ID;
@@ -102,6 +103,7 @@ async function saveTafeltestLike(
     avg_seconds_per_answer,
     questions_json: questions,
     completed,
+    table_used: tableUsed,
   });
 }
 

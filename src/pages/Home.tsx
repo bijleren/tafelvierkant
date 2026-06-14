@@ -64,6 +64,10 @@ export default function Home() {
   const deeltest = useDeeltest();
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
+  const [tafeltestTableVisible, setTafeltestTableVisible] = useState(false);
+  const [tafeltestTableEverUsed, setTafeltestTableEverUsed] = useState(false);
+  const [deeltestTableVisible, setDeeltestTableVisible] = useState(false);
+  const [deeltestTableEverUsed, setDeeltestTableEverUsed] = useState(false);
   const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
   const [volgordeDirections, setVolgordeDirections] = useState<VolgordeDirection[]>(['oplopend']);
   const [volgordeDifficulty, setVolgordeDifficulty] = useState<VolgordeDifficulty>('eenvoudig');
@@ -192,9 +196,13 @@ export default function Home() {
     if (isTafeltest) {
       tafeltest.handleTablesChange(game.selectedTables);
       timer.reset();
+      setTafeltestTableVisible(false);
+      setTafeltestTableEverUsed(false);
     } else if (isDeeltest) {
       deeltest.handleTablesChange(game.selectedTables);
       timer.reset();
+      setDeeltestTableVisible(false);
+      setDeeltestTableEverUsed(false);
     } else if (game.exerciseType === 'herkenning') {
       timer.reset();
       timer.start();
@@ -229,9 +237,12 @@ export default function Home() {
         elapsedMs: timer.elapsed,
         questions: tafeltest.questions,
         completed: false,
+        tableUsed: tafeltestTableEverUsed,
       });
       tafeltest.reset();
       timer.reset();
+      setTafeltestTableVisible(false);
+      setTafeltestTableEverUsed(false);
     } else if (et === 'deeltest') {
       await saveDeeltestSession({
         studentId: activeStudent?.id ?? '',
@@ -241,9 +252,12 @@ export default function Home() {
         elapsedMs: timer.elapsed,
         questions: deeltest.questions,
         completed: false,
+        tableUsed: deeltestTableEverUsed,
       });
       deeltest.reset();
       timer.reset();
+      setDeeltestTableVisible(false);
+      setDeeltestTableEverUsed(false);
     } else if (et !== 'view') {
       if (et === 'herkenning') timer.stop();
       // For zoek-fout: rounds completed; for herkenning: total questions attempted
@@ -278,22 +292,30 @@ export default function Home() {
   function handleTafeltestRetry() {
     timer.reset();
     tafeltest.reset();
+    setTafeltestTableVisible(false);
+    setTafeltestTableEverUsed(false);
   }
 
   function handleTafeltestBack() {
     timer.reset();
     tafeltest.reset();
+    setTafeltestTableVisible(false);
+    setTafeltestTableEverUsed(false);
     setAppPhase('configure');
   }
 
   function handleDeeltestRetry() {
     timer.reset();
     deeltest.reset();
+    setDeeltestTableVisible(false);
+    setDeeltestTableEverUsed(false);
   }
 
   function handleDeeltestBack() {
     timer.reset();
     deeltest.reset();
+    setDeeltestTableVisible(false);
+    setDeeltestTableEverUsed(false);
     setAppPhase('configure');
   }
 
@@ -331,6 +353,7 @@ export default function Home() {
           elapsedMs: timer.elapsed,
           questions: finishedQuestions,
           completed: true,
+          tableUsed: tafeltestTableEverUsed,
         });
       },
     );
@@ -351,6 +374,7 @@ export default function Home() {
           elapsedMs: timer.elapsed,
           questions: finishedQuestions,
           completed: true,
+          tableUsed: deeltestTableEverUsed,
         });
       },
     );
@@ -868,7 +892,7 @@ export default function Home() {
               />
             )}
 
-            {/* ── Tafeltest ── */}
+            {/* ── Tafeltest × ── */}
             {isTafeltest && tafeltest.phase === 'asking' && tafeltest.currentQuestion && (
               <>
                 <TafeltestQuestionCard
@@ -876,12 +900,28 @@ export default function Home() {
                   currentIndex={tafeltest.currentIndex}
                   totalCount={tafeltest.totalCount}
                   inputValue={tafeltest.inputValue}
-                  showTable={tafeltest.showTable}
                   onInputChange={tafeltest.handleInputChange}
                   onSubmit={handleTafeltestSubmit}
-                  onToggleTable={() => tafeltest.setShowTable(v => !v)}
-                  tableNode={tafeltestTableNode}
                 />
+                <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={tafeltestTableVisible}
+                      onChange={e => {
+                        setTafeltestTableVisible(e.target.checked);
+                        if (e.target.checked) setTafeltestTableEverUsed(true);
+                      }}
+                      className="w-4 h-4 accent-brand"
+                    />
+                    <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
+                  </label>
+                  {tafeltestTableVisible && (
+                    <div className="mt-3 overflow-x-auto rounded-xl">
+                      {tafeltestTableNode}
+                    </div>
+                  )}
+                </div>
                 <TimerStats
                   timeStr={timer.timeStr}
                   avg={timer.avg}
@@ -908,7 +948,7 @@ export default function Home() {
               </>
             )}
 
-            {/* ── Deeltest ── */}
+            {/* ── Deeltest : ── */}
             {isDeeltest && deeltest.phase === 'asking' && deeltest.currentQuestion && (
               <>
                 <TafeltestQuestionCard
@@ -916,13 +956,29 @@ export default function Home() {
                   currentIndex={deeltest.currentIndex}
                   totalCount={deeltest.totalCount}
                   inputValue={deeltest.inputValue}
-                  showTable={deeltest.showTable}
                   operator=":"
                   onInputChange={deeltest.handleInputChange}
                   onSubmit={handleDeeltestSubmit}
-                  onToggleTable={() => deeltest.setShowTable(v => !v)}
-                  tableNode={tafeltestTableNode}
                 />
+                <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={deeltestTableVisible}
+                      onChange={e => {
+                        setDeeltestTableVisible(e.target.checked);
+                        if (e.target.checked) setDeeltestTableEverUsed(true);
+                      }}
+                      className="w-4 h-4 accent-brand"
+                    />
+                    <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
+                  </label>
+                  {deeltestTableVisible && (
+                    <div className="mt-3 overflow-x-auto rounded-xl">
+                      {tafeltestTableNode}
+                    </div>
+                  )}
+                </div>
                 <TimerStats
                   timeStr={timer.timeStr}
                   avg={timer.avg}
