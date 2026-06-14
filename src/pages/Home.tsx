@@ -29,8 +29,9 @@ import ZoekDeFoutExercise from '../components/app/ZoekDeFoutExercise';
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
 import { useConfetti } from '../hooks/useConfetti';
-import { saveExerciseTablesquareSession, saveTafeltestSession, type SessionSnapshot } from '../hooks/useSessionSave';
+import { saveExerciseTablesquareSession, saveTafeltestSession, saveDeeltestSession, type SessionSnapshot } from '../hooks/useSessionSave';
 import { useTafeltest } from '../hooks/useTafeltest';
+import { useDeeltest } from '../hooks/useDeeltest';
 import { useStudent } from '../contexts/StudentContext';
 import type { ExerciseType, AnswerRange } from '../lib/types';
 import { ANSWER_RANGES } from '../lib/types';
@@ -43,7 +44,8 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   square: 'Tafelvierkant',
   quiz: 'Quiz',
   view: 'Ingevuld bekijken',
-  tafeltest: 'Tafeltest',
+  tafeltest: 'Tafeltest ×',
+  deeltest: 'Tafeltest ÷',
   volgorde: 'Tafel in volgorde',
   herkenning: 'Herkenning',
   breuken: 'Breuken',
@@ -59,6 +61,7 @@ export default function Home() {
   const confetti = useConfetti();
   const game = useTableGame();
   const tafeltest = useTafeltest();
+  const deeltest = useDeeltest();
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
   const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
@@ -75,6 +78,7 @@ export default function Home() {
   const [switchToast, setSwitchToast] = useState('');
 
   const isTafeltest = game.exerciseType === 'tafeltest';
+  const isDeeltest = game.exerciseType === 'deeltest';
 
   // Show a brief toast when the active student changes via QR scan
   const prevStudentId = useRef<string | null>(null);
@@ -162,6 +166,9 @@ export default function Home() {
     if (et === 'tafeltest') {
       tafeltest.handleTablesChange(game.selectedTables);
       timer.reset();
+    } else if (et === 'deeltest') {
+      deeltest.handleTablesChange(game.selectedTables);
+      timer.reset();
     }
     setAppPhase('configure');
   }
@@ -170,6 +177,9 @@ export default function Home() {
     game.setExerciseType(et);
     if (et === 'tafeltest') {
       tafeltest.handleTablesChange(game.selectedTables);
+      timer.reset();
+    } else if (et === 'deeltest') {
+      deeltest.handleTablesChange(game.selectedTables);
       timer.reset();
     }
   }
@@ -181,6 +191,9 @@ export default function Home() {
     liveStatsRef.current = { correct: 0, mistakes: 0 };
     if (isTafeltest) {
       tafeltest.handleTablesChange(game.selectedTables);
+      timer.reset();
+    } else if (isDeeltest) {
+      deeltest.handleTablesChange(game.selectedTables);
       timer.reset();
     } else if (game.exerciseType === 'herkenning') {
       timer.reset();
@@ -218,6 +231,18 @@ export default function Home() {
         completed: false,
       });
       tafeltest.reset();
+      timer.reset();
+    } else if (et === 'deeltest') {
+      await saveDeeltestSession({
+        studentId: activeStudent?.id ?? '',
+        schoolId: activeSchool?.id ?? '',
+        selectedTables: deeltest.selectedTables,
+        tableSecondFactor: deeltest.tableSecondFactor,
+        elapsedMs: timer.elapsed,
+        questions: deeltest.questions,
+        completed: false,
+      });
+      deeltest.reset();
       timer.reset();
     } else if (et !== 'view') {
       if (et === 'herkenning') timer.stop();
@@ -261,6 +286,17 @@ export default function Home() {
     setAppPhase('configure');
   }
 
+  function handleDeeltestRetry() {
+    timer.reset();
+    deeltest.reset();
+  }
+
+  function handleDeeltestBack() {
+    timer.reset();
+    deeltest.reset();
+    setAppPhase('configure');
+  }
+
   // ── Table selection ───────────────────────────────────────────────────────
 
   function toggleTable(n: number) {
@@ -269,12 +305,14 @@ export default function Home() {
       : [...game.selectedTables, n].sort((a, b) => a - b);
     game.setSelectedTables(next);
     if (isTafeltest) tafeltest.handleTablesChange(next);
+    if (isDeeltest) deeltest.handleTablesChange(next);
   }
 
   function toggleAllTables() {
     const next = game.selectedTables.length === 10 ? [] : ALL_TABLES;
     game.setSelectedTables(next);
     if (isTafeltest) tafeltest.handleTablesChange(next);
+    if (isDeeltest) deeltest.handleTablesChange(next);
   }
 
   // ── Drag & drop ───────────────────────────────────────────────────────────
@@ -290,6 +328,26 @@ export default function Home() {
           schoolId: activeSchool?.id ?? '',
           selectedTables: tafeltest.selectedTables,
           tableSecondFactor: tafeltest.tableSecondFactor,
+          elapsedMs: timer.elapsed,
+          questions: finishedQuestions,
+          completed: true,
+        });
+      },
+    );
+    timer.start();
+  }
+
+  function handleDeeltestSubmit() {
+    deeltest.submitAnswer(
+      () => { timer.increment(); },
+      async (finishedQuestions) => {
+        timer.stop();
+        confetti.fire();
+        await saveDeeltestSession({
+          studentId: activeStudent?.id ?? '',
+          schoolId: activeSchool?.id ?? '',
+          selectedTables: deeltest.selectedTables,
+          tableSecondFactor: deeltest.tableSecondFactor,
           elapsedMs: timer.elapsed,
           questions: finishedQuestions,
           completed: true,
@@ -572,6 +630,20 @@ export default function Home() {
               </div>
             )}
 
+            {isDeeltest && (
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+                <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={deeltest.tableSecondFactor}
+                    onChange={e => deeltest.handleSecondFactorChange(e.target.checked)}
+                    className="w-4 h-4 accent-brand"
+                  />
+                  Alleen als deler (bijv. 6÷2, 8÷2 voor tafel van 2)
+                </label>
+              </div>
+            )}
+
             {game.exerciseType === 'tafelbreuken' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-2">
                 <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuktype</p>
@@ -828,6 +900,48 @@ export default function Home() {
                 />
                 <button
                   onClick={handleTafeltestBack}
+                  className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint border border-line text-ink font-fredoka font-semibold text-base rounded-2xl transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Terug naar configuratie
+                </button>
+              </>
+            )}
+
+            {/* ── Deeltest ── */}
+            {isDeeltest && deeltest.phase === 'asking' && deeltest.currentQuestion && (
+              <>
+                <TafeltestQuestionCard
+                  question={deeltest.currentQuestion}
+                  currentIndex={deeltest.currentIndex}
+                  totalCount={deeltest.totalCount}
+                  inputValue={deeltest.inputValue}
+                  showTable={deeltest.showTable}
+                  operator="÷"
+                  onInputChange={deeltest.handleInputChange}
+                  onSubmit={handleDeeltestSubmit}
+                  onToggleTable={() => deeltest.setShowTable(v => !v)}
+                  tableNode={tafeltestTableNode}
+                />
+                <TimerStats
+                  timeStr={timer.timeStr}
+                  avg={timer.avg}
+                  done={deeltest.answeredCount}
+                  total={deeltest.totalCount}
+                />
+              </>
+            )}
+
+            {isDeeltest && deeltest.phase === 'done' && (
+              <>
+                <TafeltestResults
+                  questions={deeltest.questions}
+                  elapsedMs={timer.elapsed}
+                  operator="÷"
+                  onRetry={handleDeeltestRetry}
+                />
+                <button
+                  onClick={handleDeeltestBack}
                   className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint border border-line text-ink font-fredoka font-semibold text-base rounded-2xl transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />

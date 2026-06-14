@@ -11,9 +11,10 @@ function lerpColor(t: number): string {
 interface HeatmapProps {
   questions: TafeltestQuestion[];
   mode: 'correctness' | 'speed';
+  operator?: '×' | '÷';
 }
 
-export default function TafeltestHeatmap({ questions, mode }: HeatmapProps) {
+export default function TafeltestHeatmap({ questions, mode, operator = '×' }: HeatmapProps) {
   const qMap = new Map<string, TafeltestQuestion>();
   questions.forEach(q => qMap.set(`${q.row}-${q.col}`, q));
 
@@ -51,7 +52,7 @@ export default function TafeltestHeatmap({ questions, mode }: HeatmapProps) {
       <table className="border-collapse mx-auto rounded-xl overflow-hidden shadow-sm bg-white text-[11px]">
         <tbody>
           <tr>
-            <td className="w-[36px] h-[36px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">×</td>
+            <td className="w-[36px] h-[36px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">{operator}</td>
             {[1,2,3,4,5,6,7,8,9,10].map(j => (
               <td key={j} className="w-[36px] h-[36px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">{j}</td>
             ))}
@@ -64,7 +65,7 @@ export default function TafeltestHeatmap({ questions, mode }: HeatmapProps) {
                 return (
                   <td
                     key={j}
-                    title={q ? `${i}×${j}=${i*j}` : undefined}
+                    title={q ? (operator === '÷' ? `${i*j}÷${j}=${i}` : `${i}×${j}=${i*j}`) : undefined}
                     style={{ backgroundColor: cellBg(q), color: cellTextColor(q) }}
                     className="w-[36px] h-[36px] border border-[#e0d4bb] text-center font-fredoka font-bold leading-none"
                   >

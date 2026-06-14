@@ -68,7 +68,10 @@ export async function saveExerciseTablesquareSession(
   });
 }
 
-export async function saveTafeltestSession(snapshot: TafeltestSnapshot): Promise<void> {
+async function saveTafeltestLike(
+  table: 'tafeltest_sessions' | 'deeltest_sessions',
+  snapshot: TafeltestSnapshot,
+): Promise<void> {
   const { selectedTables, tableSecondFactor, elapsedMs, questions, completed } = snapshot;
 
   const studentId = snapshot.studentId || GUEST_STUDENT_ID;
@@ -87,7 +90,7 @@ export async function saveTafeltestSession(snapshot: TafeltestSnapshot): Promise
     ? parseFloat((timings.reduce((a, b) => a + b, 0) / (timings.length * 1000)).toFixed(2))
     : null;
 
-  await supabase.from('tafeltest_sessions').insert({
+  await supabase.from(table).insert({
     student_id: studentId,
     school_id: schoolId,
     tables_selected: selectedTables,
@@ -100,4 +103,12 @@ export async function saveTafeltestSession(snapshot: TafeltestSnapshot): Promise
     questions_json: questions,
     completed,
   });
+}
+
+export async function saveTafeltestSession(snapshot: TafeltestSnapshot): Promise<void> {
+  return saveTafeltestLike('tafeltest_sessions', snapshot);
+}
+
+export async function saveDeeltestSession(snapshot: TafeltestSnapshot): Promise<void> {
+  return saveTafeltestLike('deeltest_sessions', snapshot);
 }

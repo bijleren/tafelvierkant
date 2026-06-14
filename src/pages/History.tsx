@@ -414,7 +414,7 @@ function TafeltestSessionCard({ session }: { session: TafeltestSession }) {
           <div className={`text-2xl font-fredoka font-bold flex-shrink-0 ${scoreColor(pct)}`}>{pct}%</div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-fredoka font-semibold text-sm text-ink">Tafeltest</span>
+              <span className="font-fredoka font-semibold text-sm text-ink">Tafeltest ×</span>
               <span className="text-xs font-bold text-ink-soft bg-brand-tint px-2 py-0.5 rounded-lg">
                 Tafels {session.tables_selected.join(', ')}
               </span>
@@ -537,40 +537,191 @@ function TafeltestSessionCard({ session }: { session: TafeltestSession }) {
   );
 }
 
+function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
+  const [expanded, setExpanded] = useState(false);
+  const pct = scorePct(session.correct_count, session.total_questions);
+  const questions: TafeltestQuestion[] = session.questions_json ?? [];
+
+  const tableStats: Record<number, { correct: number; total: number }> = {};
+  for (const q of questions) {
+    for (const t of session.tables_selected) {
+      if (q.row === t || q.col === t) {
+        if (!tableStats[t]) tableStats[t] = { correct: 0, total: 0 };
+        tableStats[t].total++;
+        if (q.correct) tableStats[t].correct++;
+      }
+    }
+  }
+
+  const wrongQuestions = questions.filter(q => q.correct === false);
+  const slowMs = Math.max(...questions.map(q => q.elapsedMs ?? 0));
+  const avgMs = questions.length > 0
+    ? questions.reduce((s, q) => s + (q.elapsedMs ?? 0), 0) / questions.length
+    : 0;
+
+  return (
+    <div className="bg-white border border-line rounded-2xl overflow-hidden">
+      <button
+        onClick={() => setExpanded(v => !v)}
+        className="w-full p-4 flex items-start justify-between gap-3 hover:bg-brand-tint/30 transition-colors text-left"
+      >
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          <div className={`text-2xl font-fredoka font-bold flex-shrink-0 ${scoreColor(pct)}`}>{pct}%</div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-fredoka font-semibold text-sm text-ink">Tafeltest ÷</span>
+              <span className="text-xs font-bold text-ink-soft bg-brand-tint px-2 py-0.5 rounded-lg">
+                Tafels {session.tables_selected.join(', ')}
+              </span>
+              {session.table_second_factor && (
+                <span className="text-xs font-bold bg-sky-50 text-sky-600 border border-sky-200 px-2 py-0.5 rounded-lg">alleen als deler</span>
+              )}
+            </div>
+            <div className="mt-1.5"><ScoreBar pct={pct} /></div>
+            <div className="flex items-center gap-3 mt-1.5 text-xs font-semibold text-ink-soft flex-wrap">
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-green-500" />{session.correct_count} goed</span>
+              <span className="flex items-center gap-1"><XCircle className="w-3.5 h-3.5 text-red-400" />{session.mistake_count} fout</span>
+              <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{formatDuration(session.duration_seconds)}</span>
+              {session.avg_seconds_per_answer != null && (
+                <span className="flex items-center gap-1"><Timer className="w-3.5 h-3.5" />{session.avg_seconds_per_answer}s/antw.</span>
+              )}
+              <span>{formatDate(session.created_at)} {formatTime(session.created_at)}</span>
+            </div>
+          </div>
+        </div>
+        {expanded ? <ChevronUp className="w-4 h-4 text-ink-soft flex-shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-ink-soft flex-shrink-0 mt-1" />}
+      </button>
+
+      {expanded && questions.length > 0 && (
+        <div className="border-t border-line px-4 pb-4 space-y-4 pt-4">
+          {session.tables_selected.length > 1 && (
+            <div>
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Nauwkeurigheid per tafel</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {session.tables_selected.sort((a, b) => a - b).map(t => {
+                  const st = tableStats[t];
+                  if (!st) return null;
+                  const p = scorePct(st.correct, st.total);
+                  return (
+                    <div key={t} className="bg-brand-tint/40 rounded-xl px-3 py-2">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-fredoka font-bold text-sm text-ink">Tafel {t}</span>
+                        <span className={`text-xs font-bold ${scoreColor(p)}`}>{p}%</span>
+                      </div>
+                      <ScoreBar pct={p} />
+                      <p className="text-[11px] font-semibold text-ink-soft mt-1">{st.correct}/{st.total} goed</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {avgMs > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              <div className="bg-brand-tint/40 rounded-xl p-3 text-center">
+                <div className="text-base font-fredoka font-bold text-ink">{(avgMs / 1000).toFixed(1)}s</div>
+                <div className="text-[10px] font-semibold text-ink-soft mt-0.5">gem. per som</div>
+              </div>
+              <div className="bg-brand-tint/40 rounded-xl p-3 text-center">
+                <div className="text-base font-fredoka font-bold text-ink">{(slowMs / 1000).toFixed(1)}s</div>
+                <div className="text-[10px] font-semibold text-ink-soft mt-0.5">langzaamste</div>
+              </div>
+              <div className="bg-brand-tint/40 rounded-xl p-3 text-center">
+                <div className="text-base font-fredoka font-bold text-ink">{wrongQuestions.length}</div>
+                <div className="text-[10px] font-semibold text-ink-soft mt-0.5">fout beantwoord</div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Goed / Fout</p>
+              <TafeltestHeatmap questions={questions} mode="correctness" operator="÷" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Snelheid</p>
+              <TafeltestHeatmap questions={questions} mode="speed" operator="÷" />
+            </div>
+          </div>
+
+          {wrongQuestions.length > 0 && (
+            <div>
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Foute antwoorden</p>
+              <div className="flex flex-wrap gap-2">
+                {wrongQuestions.map((q, i) => (
+                  <div key={i} className="bg-wrong-bg border border-wrong-line rounded-xl px-3 py-2 text-center min-w-[80px]">
+                    <div className="font-fredoka font-bold text-sm text-ink">{q.row * q.col} ÷ {q.col}</div>
+                    <div className="text-[11px] font-semibold text-ink-soft">
+                      {q.typed != null ? <><span className="text-wrong-line">{q.typed}</span> i.p.v. {q.row}</> : `= ${q.row}`}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">Alle vragen</p>
+            <div className="flex flex-wrap gap-1.5">
+              {questions.map((q, i) => {
+                const bgClass = q.correct === true ? 'bg-ok-bg border-ok-line' : q.correct === false ? 'bg-wrong-bg border-wrong-line' : 'bg-brand-tint border-brand-soft';
+                const ms = q.elapsedMs != null ? (q.elapsedMs / 1000).toFixed(1) : null;
+                return (
+                  <div key={i} title={`${q.row * q.col}÷${q.col}=${q.row}${ms ? ` (${ms}s)` : ''}`}
+                    className={`rounded-lg border px-2 py-1 text-center ${bgClass}`}>
+                    <div className="font-fredoka font-semibold text-xs text-ink leading-tight">{q.row * q.col}÷{q.col}</div>
+                    {ms && <div className="text-[9px] font-bold text-ink-soft">{ms}s</div>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type TestSubTab = 'vermenigvuldigen' | 'delen';
+
 function TestdataTab({ studentId }: { studentId: string }) {
-  const [sessions, setSessions] = useState<TafeltestSession[]>([]);
+  const [tafeltestSessions, setTafeltestSessions] = useState<TafeltestSession[]>([]);
+  const [deeltestSessions, setDeeltestSessions] = useState<TafeltestSession[]>([]);
   const [loading, setLoading] = useState(true);
+  const [subTab, setSubTab] = useState<TestSubTab>('vermenigvuldigen');
 
   useEffect(() => {
     setLoading(true);
-    supabase
-      .from('tafeltest_sessions')
-      .select('*')
-      .eq('student_id', studentId)
-      .order('created_at', { ascending: false })
-      .limit(100)
-      .then(({ data }) => {
-        setSessions((data as TafeltestSession[]) ?? []);
-        setLoading(false);
-      });
+    Promise.all([
+      supabase.from('tafeltest_sessions').select('*').eq('student_id', studentId).order('created_at', { ascending: false }).limit(100),
+      supabase.from('deeltest_sessions').select('*').eq('student_id', studentId).order('created_at', { ascending: false }).limit(100),
+    ]).then(([{ data: td }, { data: dd }]) => {
+      setTafeltestSessions((td as TafeltestSession[]) ?? []);
+      setDeeltestSessions((dd as TafeltestSession[]) ?? []);
+      setLoading(false);
+    });
   }, [studentId]);
 
   if (loading) return <Spinner />;
-  if (sessions.length === 0) return <EmptyState label="Nog geen tafeltest-sessies opgeslagen" />;
+
+  const sessions = subTab === 'vermenigvuldigen' ? tafeltestSessions : deeltestSessions;
+  const operator: '×' | '÷' = subTab === 'vermenigvuldigen' ? '×' : '÷';
+  const isEmpty = sessions.length === 0;
 
   const totalTests = sessions.length;
-  const avgScore = Math.round(
+  const avgScore = totalTests > 0 ? Math.round(
     sessions.reduce((s, r) => s + scorePct(r.correct_count, r.total_questions), 0) / totalTests
-  );
-  const avgTime = sessions
-    .filter(s => s.avg_seconds_per_answer != null)
-    .reduce((s, r) => s + (r.avg_seconds_per_answer ?? 0), 0) / sessions.filter(s => s.avg_seconds_per_answer != null).length;
+  ) : 0;
+  const timedSessions = sessions.filter(s => s.avg_seconds_per_answer != null);
+  const avgTime = timedSessions.length > 0
+    ? timedSessions.reduce((s, r) => s + (r.avg_seconds_per_answer ?? 0), 0) / timedSessions.length
+    : NaN;
 
-  // Hardest sums across all sessions
   const allQuestions = sessions.flatMap(s => s.questions_json ?? []);
   const wrongCounts: Record<string, { sum: string; wrong: number; total: number }> = {};
   for (const q of allQuestions) {
-    const key = `${q.row}×${q.col}`;
+    const key = operator === '÷' ? `${q.row * q.col}÷${q.col}` : `${q.row}×${q.col}`;
     if (!wrongCounts[key]) wrongCounts[key] = { sum: key, wrong: 0, total: 0 };
     wrongCounts[key].total++;
     if (!q.correct) wrongCounts[key].wrong++;
@@ -582,46 +733,86 @@ function TestdataTab({ studentId }: { studentId: string }) {
 
   return (
     <div className="space-y-4 mt-2">
-      {/* Summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {[
-          { val: totalTests, lbl: 'tafeltests' },
-          { val: `${avgScore}%`, lbl: 'gem. score' },
-          { val: !isNaN(avgTime) ? `${avgTime.toFixed(1)}s` : '—', lbl: 'gem. per som' },
-        ].map(({ val, lbl }) => (
-          <div key={lbl} className="bg-white border border-line rounded-2xl p-4 text-center">
-            <div className="text-2xl font-fredoka font-bold text-ink">{val}</div>
-            <div className="text-xs font-semibold text-ink-soft mt-0.5">{lbl}</div>
-          </div>
-        ))}
+      {/* Sub-tab switcher */}
+      <div className="bg-white border border-line rounded-2xl p-1 flex gap-1 shadow-sm">
+        <button
+          onClick={() => setSubTab('vermenigvuldigen')}
+          className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
+            subTab === 'vermenigvuldigen' ? 'bg-brand text-white shadow-sm' : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
+          }`}
+        >
+          × Vermenigvuldigen
+          {tafeltestSessions.length > 0 && (
+            <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1 rounded-full text-[10px] font-bold ${subTab === 'vermenigvuldigen' ? 'bg-white/25 text-white' : 'bg-brand-tint text-brand-dark border border-brand-soft'}`}>
+              {tafeltestSessions.length}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setSubTab('delen')}
+          className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
+            subTab === 'delen' ? 'bg-brand text-white shadow-sm' : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
+          }`}
+        >
+          ÷ Delen
+          {deeltestSessions.length > 0 && (
+            <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1 rounded-full text-[10px] font-bold ${subTab === 'delen' ? 'bg-white/25 text-white' : 'bg-brand-tint text-brand-dark border border-brand-soft'}`}>
+              {deeltestSessions.length}
+            </span>
+          )}
+        </button>
       </div>
 
-      {/* Hardest sums across all sessions */}
-      {hardestSums.length > 0 && (
-        <div className="bg-white border border-line rounded-2xl p-4">
-          <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Moeilijkste sommen (over alle testen)</p>
-          <div className="flex flex-wrap gap-2">
-            {hardestSums.map(h => {
-              const p = scorePct(h.total - h.wrong, h.total);
-              return (
-                <div key={h.sum} className={`rounded-xl px-3 py-2 text-center border ${p < 50 ? 'bg-wrong-bg border-wrong-line' : 'bg-amber-50 border-amber-200'}`}>
-                  <div className="font-fredoka font-bold text-sm text-ink">{h.sum}</div>
-                  <div className={`text-[11px] font-bold ${scoreColor(p)}`}>{p}%</div>
-                  <div className="text-[10px] text-ink-soft">{h.total - h.wrong}/{h.total}</div>
-                </div>
-              );
-            })}
+      {isEmpty ? (
+        <EmptyState label={`Nog geen ${subTab === 'vermenigvuldigen' ? 'tafeltest ×' : 'tafeltest ÷'} sessies opgeslagen`} />
+      ) : (
+        <>
+          {/* Summary */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {[
+              { val: totalTests, lbl: `${operator === '×' ? 'tafeltests ×' : 'tafeltests ÷'}` },
+              { val: `${avgScore}%`, lbl: 'gem. score' },
+              { val: !isNaN(avgTime) ? `${avgTime.toFixed(1)}s` : '—', lbl: 'gem. per som' },
+            ].map(({ val, lbl }) => (
+              <div key={lbl} className="bg-white border border-line rounded-2xl p-4 text-center">
+                <div className="text-2xl font-fredoka font-bold text-ink">{val}</div>
+                <div className="text-xs font-semibold text-ink-soft mt-0.5">{lbl}</div>
+              </div>
+            ))}
           </div>
-        </div>
+
+          {/* Hardest sums */}
+          {hardestSums.length > 0 && (
+            <div className="bg-white border border-line rounded-2xl p-4">
+              <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Moeilijkste sommen (over alle testen)</p>
+              <div className="flex flex-wrap gap-2">
+                {hardestSums.map(h => {
+                  const p = scorePct(h.total - h.wrong, h.total);
+                  return (
+                    <div key={h.sum} className={`rounded-xl px-3 py-2 text-center border ${p < 50 ? 'bg-wrong-bg border-wrong-line' : 'bg-amber-50 border-amber-200'}`}>
+                      <div className="font-fredoka font-bold text-sm text-ink">{h.sum}</div>
+                      <div className={`text-[11px] font-bold ${scoreColor(p)}`}>{p}%</div>
+                      <div className="text-[10px] text-ink-soft">{h.total - h.wrong}/{h.total}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Session list */}
+          <div className="space-y-2">
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide px-1">
+              {operator === '×' ? 'Tafeltests ×' : 'Tafeltests ÷'}
+            </p>
+            {sessions.map(s => (
+              subTab === 'vermenigvuldigen'
+                ? <TafeltestSessionCard key={s.id} session={s} />
+                : <DeeltestSessionCard key={s.id} session={s} />
+            ))}
+          </div>
+        </>
       )}
-
-      {/* Session list */}
-      <div className="space-y-2">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide px-1">Tafeltests</p>
-        {sessions.map(s => (
-          <TafeltestSessionCard key={s.id} session={s} />
-        ))}
-      </div>
     </div>
   );
 }
@@ -633,15 +824,14 @@ type Tab = 'oefenen' | 'testdata';
 export default function History() {
   const { activeStudent, activeSchool } = useStudent();
   const [tab, setTab] = useState<Tab>('oefenen');
-  const [tafelTestCount, setTafelTestCount] = useState<number | null>(null);
+  const [testCount, setTestCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (!activeStudent) return;
-    supabase
-      .from('tafeltest_sessions')
-      .select('id', { count: 'exact', head: true })
-      .eq('student_id', activeStudent.id)
-      .then(({ count }) => setTafelTestCount(count ?? 0));
+    Promise.all([
+      supabase.from('tafeltest_sessions').select('id', { count: 'exact', head: true }).eq('student_id', activeStudent.id),
+      supabase.from('deeltest_sessions').select('id', { count: 'exact', head: true }).eq('student_id', activeStudent.id),
+    ]).then(([{ count: tc }, { count: dc }]) => setTestCount((tc ?? 0) + (dc ?? 0)));
   }, [activeStudent?.id]);
 
   if (!activeStudent || !activeSchool) return null;
@@ -692,13 +882,13 @@ export default function History() {
           >
             <ClipboardList className="w-4 h-4 flex-shrink-0" />
             Testdata
-            {tafelTestCount !== null && tafelTestCount > 0 && (
+            {testCount !== null && testCount > 0 && (
               <span className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
                 tab === 'testdata'
                   ? 'bg-white/25 text-white'
                   : 'bg-brand-tint text-brand-dark border border-brand-soft'
               }`}>
-                {tafelTestCount}
+                {testCount}
               </span>
             )}
           </button>

@@ -22,7 +22,8 @@ const GROUPS = [
   {
     label: 'Tafels (her)kennen',
     items: [
-      { value: 'tafeltest'  as ExerciseType, label: 'Tafeltest',        desc: 'Typ het antwoord zo snel mogelijk',      icon: ClipboardList, locked: true },
+      { value: 'tafeltest'  as ExerciseType, label: 'Tafeltest ×',       desc: 'Typ het product zo snel mogelijk',       icon: ClipboardList, locked: true },
+      { value: 'deeltest'   as ExerciseType, label: 'Tafeltest ÷',       desc: 'Typ het quotiënt zo snel mogelijk',      icon: ClipboardList, locked: true },
       { value: 'herkenning' as ExerciseType, label: 'Herkenning',       desc: 'Welke tafel hoort dit getal bij?',        icon: Search },
       { value: 'volgorde'   as ExerciseType, label: 'Tafel in volgorde', desc: 'Klik de tafels in de juiste volgorde',   icon: ArrowRight },
     ],

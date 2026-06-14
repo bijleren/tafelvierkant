@@ -10,6 +10,7 @@ interface Props {
   totalCount: number;
   inputValue: string;
   showTable: boolean;
+  operator?: '×' | '÷';
   onInputChange: (v: string) => void;
   onSubmit: () => void;
   onToggleTable: () => void;
@@ -19,6 +20,7 @@ interface Props {
 export default function TafeltestQuestionCard({
   question, currentIndex, totalCount,
   inputValue, showTable,
+  operator = '×',
   onInputChange, onSubmit, onToggleTable,
   tableNode,
 }: Props) {
@@ -74,9 +76,19 @@ export default function TafeltestQuestionCard({
         {/* Equation + answer display + OK */}
         <form onSubmit={handleSubmit}>
           <div className="flex items-center justify-center gap-4 py-2">
-            <span className="font-fredoka font-bold text-5xl text-ink">{question.row}</span>
-            <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
-            <span className="font-fredoka font-bold text-5xl text-ink">{question.col}</span>
+            {operator === '÷' ? (
+              <>
+                <span className="font-fredoka font-bold text-5xl text-ink">{question.row * question.col}</span>
+                <span className="font-fredoka font-bold text-4xl text-ink-soft">÷</span>
+                <span className="font-fredoka font-bold text-5xl text-ink">{question.col}</span>
+              </>
+            ) : (
+              <>
+                <span className="font-fredoka font-bold text-5xl text-ink">{question.row}</span>
+                <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
+                <span className="font-fredoka font-bold text-5xl text-ink">{question.col}</span>
+              </>
+            )}
             <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
 
             {/* Hidden input captures desktop keyboard */}

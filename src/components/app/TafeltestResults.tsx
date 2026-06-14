@@ -7,10 +7,11 @@ import TafeltestHeatmap from './TafeltestHeatmap';
 interface Props {
   questions: TafeltestQuestion[];
   elapsedMs: number;
+  operator?: '×' | '÷';
   onRetry: () => void;
 }
 
-export default function TafeltestResults({ questions, elapsedMs, onRetry }: Props) {
+export default function TafeltestResults({ questions, elapsedMs, operator = '×', onRetry }: Props) {
   const [showDetail, setShowDetail] = useState(false);
 
   const answered = questions.filter(q => q.correct !== null);
@@ -60,7 +61,7 @@ export default function TafeltestResults({ questions, elapsedMs, onRetry }: Prop
             Opnieuw
           </button>
           <button
-            onClick={() => exportReportCsv(questions, elapsedMs)}
+            onClick={() => exportReportCsv(questions, elapsedMs, operator)}
             title="Download rapport (CSV)"
             className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-line hover:bg-cream text-ink font-fredoka font-semibold text-sm rounded-xl transition-colors"
           >
@@ -83,7 +84,7 @@ export default function TafeltestResults({ questions, elapsedMs, onRetry }: Prop
             Opslaan
           </button>
         </div>
-        <TafeltestHeatmap questions={questions} mode="correctness" />
+        <TafeltestHeatmap questions={questions} mode="correctness" operator={operator} />
       </div>
 
       {/* Speed heatmap */}
@@ -91,7 +92,7 @@ export default function TafeltestResults({ questions, elapsedMs, onRetry }: Prop
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-fredoka font-bold text-base text-ink">Snelheid</h3>
           <button
-            onClick={() => exportHeatmapPng(questions, 'speed')}
+            onClick={() => exportHeatmapPng(questions, 'speed', operator)}
             title="Sla op als afbeelding"
             className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft hover:text-brand transition-colors"
           >
@@ -99,7 +100,7 @@ export default function TafeltestResults({ questions, elapsedMs, onRetry }: Prop
             Opslaan
           </button>
         </div>
-        <TafeltestHeatmap questions={questions} mode="speed" />
+        <TafeltestHeatmap questions={questions} mode="speed" operator={operator} />
       </div>
 
       {/* Detailed answer list */}
@@ -125,7 +126,10 @@ export default function TafeltestResults({ questions, elapsedMs, onRetry }: Prop
                       : <XCircle className="w-4 h-4 text-wrong-line flex-shrink-0" />
                     }
                     <span className="font-fredoka font-semibold text-sm text-ink">
-                      {q.row} × {q.col} = <strong>{q.answer}</strong>
+                      {operator === '÷'
+                        ? <>{q.row * q.col} ÷ {q.col} = <strong>{q.row}</strong></>
+                        : <>{q.row} × {q.col} = <strong>{q.answer}</strong></>
+                      }
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
