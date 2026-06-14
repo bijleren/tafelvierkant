@@ -17,13 +17,13 @@ export interface Props {
   fractionTypes: FractionType[];
   stopping?: boolean;
   onStopped?: () => void;
-  /** Controlled from parent running header */
   hintActive?: boolean;
 }
 
 type Phase = 'asking' | 'answered' | 'summary';
 
 const SESSION_LENGTH = 20;
+const TABLE_PX = 462; // 11 cols × 42px
 
 // ─── Math helpers ──────────────────────────────────────────────────────────────
 
@@ -86,8 +86,6 @@ function AreaGrid({
   const gap = cellPx >= 30 ? 3 : 2;
 
   const [hover, setHover] = useState<{ r: number; c: number } | null>(null);
-
-  // Count how many squares are selected by the current hover
   const hoverCount = hover ? (hover.r + 1) * (hover.c + 1) : null;
 
   function cellBg(r: number, c: number): string {
@@ -95,52 +93,34 @@ function AreaGrid({
       if (r < numerator) return isCorrect ? '#22c55e' : '#ef4444';
       return '#e8dfd0';
     }
-    // hover rectangle: top-left to (hover.r, hover.c)
     if (hover && r <= hover.r && c <= hover.c) {
-      // darker amber if this cell is also in the hint zone
       return (showHint && r < numerator) ? '#d97706' : '#fbbf24';
     }
-    // hint zone: top numerator rows
     if (showHint && r < numerator) return '#946B29';
     return '#e8dfd0';
   }
 
   return (
     <div className="flex flex-col items-center gap-2 select-none">
-      {/* instruction */}
       {!answered && (
         <span className="font-fredoka font-semibold text-sm text-ink leading-tight text-center">
           Klik de juiste hoeveelheid aan.
         </span>
       )}
 
-      {/* column label */}
-      <span className="font-fredoka font-semibold text-xs text-ink-soft leading-tight text-center">
+      <span className="font-fredoka font-semibold text-xs text-ink-soft leading-tight">
         {cols} per rij
       </span>
 
       <div className="flex items-start gap-1.5">
-        {/* row label on left */}
-        <div
-          className="flex items-center justify-center"
-          style={{ width: 20, height: rows * (cellPx + gap) - gap }}
-        >
-          <span
-            className="font-fredoka font-bold text-sm text-brand whitespace-nowrap"
-            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-          >
+        <div className="flex items-center justify-center" style={{ width: 20, height: rows * (cellPx + gap) - gap }}>
+          <span className="font-fredoka font-bold text-sm text-brand whitespace-nowrap" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
             {rows} rijen
           </span>
         </div>
 
-        {/* the grid */}
         <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${cols}, ${cellPx}px)`,
-            gridTemplateRows: `repeat(${rows}, ${cellPx}px)`,
-            gap: `${gap}px`,
-          }}
+          style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, ${cellPx}px)`, gridTemplateRows: `repeat(${rows}, ${cellPx}px)`, gap: `${gap}px` }}
           onMouseLeave={() => !answered && setHover(null)}
         >
           {Array.from({ length: rows }, (_, r) =>
@@ -149,30 +129,16 @@ function AreaGrid({
                 key={`${r}-${c}`}
                 onMouseEnter={() => !answered && setHover({ r, c })}
                 onClick={() => !answered && onCellClick?.(r, c)}
-                style={{
-                  width: cellPx, height: cellPx,
-                  background: cellBg(r, c),
-                  borderRadius: 3,
-                  cursor: !answered ? 'pointer' : 'default',
-                  transition: 'background 0.08s',
-                  boxSizing: 'border-box',
-                }}
+                style={{ width: cellPx, height: cellPx, background: cellBg(r, c), borderRadius: 3, cursor: !answered ? 'pointer' : 'default', transition: 'background 0.07s', boxSizing: 'border-box' }}
               />
             ))
           )}
         </div>
 
-        {/* right brace + labels */}
-        <div
-          className="flex flex-col ml-1"
-          style={{ height: rows * (cellPx + gap) - gap }}
-        >
-          {/* hint: top numerator rows bracket */}
-          {showHint && (
-            <div
-              className="flex items-center gap-1"
-              style={{ height: numerator * (cellPx + gap) - gap }}
-            >
+        {/* right braces — only when hint active */}
+        {showHint && (
+          <div className="flex flex-col ml-1" style={{ height: rows * (cellPx + gap) - gap }}>
+            <div className="flex items-center gap-1" style={{ height: numerator * (cellPx + gap) - gap }}>
               <div className="flex flex-col h-full" style={{ width: 10 }}>
                 <div className="flex-1 border-t-2 border-r-2 border-brand rounded-tr-sm" />
                 <div className="flex-1 border-b-2 border-r-2 border-brand rounded-br-sm" />
@@ -186,29 +152,24 @@ function AreaGrid({
                 </span>
               </div>
             </div>
-          )}
-
-          {/* remaining rows bracket (only shown with hint) */}
-          {showHint && rows > numerator && (
-            <div
-              className="flex items-center gap-1"
-              style={{ height: (rows - numerator) * (cellPx + gap) }}
-            >
-              <div className="flex flex-col h-full" style={{ width: 10 }}>
-                <div className="flex-1 border-t-2 border-r-2 border-[#c8b89a] rounded-tr-sm" />
-                <div className="flex-1 border-b-2 border-r-2 border-[#c8b89a] rounded-br-sm" />
+            {rows > numerator && (
+              <div className="flex items-center gap-1" style={{ height: (rows - numerator) * (cellPx + gap) }}>
+                <div className="flex flex-col h-full" style={{ width: 10 }}>
+                  <div className="flex-1 border-t-2 border-r-2 border-[#c8b89a] rounded-tr-sm" />
+                  <div className="flex-1 border-b-2 border-r-2 border-[#c8b89a] rounded-br-sm" />
+                </div>
+                <span className="font-fredoka font-semibold text-xs text-ink-soft whitespace-nowrap leading-tight">
+                  {rows - numerator} {(rows - numerator) === 1 ? 'rij' : 'rijen'}
+                </span>
               </div>
-              <span className="font-fredoka font-semibold text-xs text-ink-soft whitespace-nowrap leading-tight">
-                {rows - numerator} {(rows - numerator) === 1 ? 'rij' : 'rijen'}
-              </span>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* live hover count */}
       {!answered && hoverCount !== null && (
-        <div className="mt-0.5 px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg text-center">
+        <div className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg">
           <span className="font-fredoka font-bold text-sm text-amber-800">
             {hover!.r + 1} × {hover!.c + 1} = {hoverCount}
           </span>
@@ -219,11 +180,83 @@ function AreaGrid({
       {showHint && !answered && (
         <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-center">
           <p className="font-fredoka font-semibold text-xs text-amber-800">
-            1 rij = {cols} vakjes
-            {numerator > 1 && <> → {numerator} × {cols} = {question.answer}</>}
+            1 rij = {cols} vakjes{numerator > 1 && <> → {numerator} × {cols} = {question.answer}</>}
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Tablesquare ───────────────────────────────────────────────────────────────
+
+function TableSquare({ question, answered, isCorrect }: { question: Question; answered: boolean; isCorrect: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setScale(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const CELL = 42;
+  const hdr = '#8B6914';
+  const hdrHi = '#f59e0b';
+
+  function cellBg(r: number, c: number) {
+    const isAnswerCell = r === question.numerator && c === question.multiplier;
+    const isNumberCell = r === question.table && c === question.multiplier;
+    if (answered && isAnswerCell) return isCorrect ? '#bbf7d0' : '#fecaca';
+    if (isAnswerCell) return '#fef9c3';
+    if (isNumberCell) return '#fef3c7';
+    return r === c ? '#f3e9d6' : '#ffffff';
+  }
+
+  function cellBorder(r: number, c: number) {
+    if (answered && r === question.numerator && c === question.multiplier)
+      return `2px solid ${isCorrect ? '#22c55e' : '#ef4444'}`;
+    return '1px solid #e0d4bb';
+  }
+
+  return (
+    <div ref={containerRef} className="w-full flex justify-start overflow-hidden">
+      <div style={{ zoom: scale as unknown as number }}>
+        <table className="border-collapse rounded-2xl overflow-hidden shadow-sm bg-white" style={{ width: TABLE_PX }}>
+          <tbody>
+            <tr>
+              <td style={{ width: CELL, height: CELL, backgroundColor: hdr }} className="text-center border border-[#c8a840] font-fredoka font-bold text-base text-white">×</td>
+              {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                <td key={j} style={{ width: CELL, height: CELL, backgroundColor: j === question.multiplier ? hdrHi : hdr }} className="text-center border border-[#c8a840] font-fredoka font-bold text-base text-white">{j}</td>
+              ))}
+            </tr>
+            {[1,2,3,4,5,6,7,8,9,10].map(i => (
+              <tr key={i}>
+                <td style={{ width: CELL, height: CELL, backgroundColor: i === question.table ? hdrHi : hdr }} className="text-center border border-[#c8a840] font-fredoka font-bold text-base text-white">{i}</td>
+                {[1,2,3,4,5,6,7,8,9,10].map(j => (
+                  <td key={j} style={{ width: CELL, height: CELL, backgroundColor: cellBg(i, j), border: cellBorder(i, j), transition: 'background-color 0.15s' }} className="text-center font-fredoka font-bold text-[17px] text-ink">
+                    {i * j}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-ink-soft">
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-3 h-3 rounded-sm bg-amber-400" />
+            Rij {question.table} × kolom {question.multiplier} = {question.number}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-3 h-3 rounded-sm bg-yellow-100 border border-yellow-300" />
+            Antwoord = {question.numerator} × {question.multiplier} = {question.answer}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -294,16 +327,22 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
   const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const qRef = useRef<Question | null>(null);
   const totalRef = useRef(0);
+  const phaseRef = useRef<Phase>('asking');
+
+  function setPhaseSync(p: Phase) {
+    phaseRef.current = p;
+    setPhase(p);
+  }
 
   const showSummary = useCallback(() => {
     if (autoRef.current) clearTimeout(autoRef.current);
     setEndMs(Date.now());
-    setPhase('summary');
+    setPhaseSync('summary');
   }, []);
 
   useEffect(() => {
-    if (stopping && phase !== 'summary') showSummary();
-  }, [stopping, phase, showSummary]);
+    if (stopping && phaseRef.current !== 'summary') showSummary();
+  }, [stopping, showSummary]);
 
   const next = useCallback(() => {
     if (autoRef.current) clearTimeout(autoRef.current);
@@ -311,48 +350,65 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
     qRef.current = q;
     setQuestion(q);
     setInput('');
-    setPhase('asking');
+    setPhaseSync('asking');
     setShowHint(false);
   }, [selectedTables, fractionTypes]);
 
   useEffect(() => { next(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const submit = useCallback(() => {
+  // Core submit — accepts the value directly so grid clicks and keyboard both work
+  const submitValue = useCallback((value: string) => {
     const q = qRef.current;
-    if (!q || phase !== 'asking' || input === '') return;
-    const isCorrect = parseInt(input, 10) === q.answer;
+    if (!q || phaseRef.current !== 'asking' || value === '') return;
+    const isCorrect = parseInt(value, 10) === q.answer;
     const newTotal = totalRef.current + 1;
     totalRef.current = newTotal;
+    setInput(value);
     setCorrect(c => c + (isCorrect ? 1 : 0));
     setTotal(newTotal);
-    setPhase('answered');
+    setPhaseSync('answered');
     if (newTotal >= SESSION_LENGTH) {
       autoRef.current = setTimeout(() => showSummary(), isCorrect ? 800 : 0);
     } else if (isCorrect) {
       autoRef.current = setTimeout(() => next(), 1400);
     }
-  }, [phase, input, next, showSummary]);
+  }, [next, showSummary]);
 
+  // Keyboard: digits append to input, backspace removes, Enter submits
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (phase === 'answered' && (e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === ' ')) {
-        e.preventDefault(); next();
+      if (phaseRef.current === 'answered') {
+        if (e.key === 'Enter' || e.code === 'NumpadEnter' || e.key === ' ') {
+          e.preventDefault(); next();
+        }
+        return;
+      }
+      if (phaseRef.current !== 'asking') return;
+      const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+      if (m) {
+        e.preventDefault();
+        setInput(p => p.length < 4 ? p + m[1] : p);
+        return;
+      }
+      if (e.code === 'Backspace') { e.preventDefault(); setInput(p => p.slice(0, -1)); return; }
+      if (e.key === 'Enter' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        // read current input from state — use a functional update trick via ref
+        setInput(current => { submitValue(current); return current; });
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, next]);
+  }, [next, submitValue]);
 
   function handleCellClick(row: number, col: number) {
-    if (phase !== 'asking' || !question) return;
-    setInput(String((row + 1) * (col + 1)));
+    submitValue(String((row + 1) * (col + 1)));
   }
 
   function handleRetry() {
-    setCorrect(0); setTotal(0); totalRef.current = 0; setEndMs(null); setPhase('asking'); next();
+    setCorrect(0); setTotal(0); totalRef.current = 0; setEndMs(null); next();
   }
 
-  // Sync hint from parent prop
   const effectiveHint = hintActive ?? showHint;
 
   if (phase === 'summary') {
@@ -379,6 +435,9 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
   const isCorrect = answered && parsedInput === question.answer;
   const isWrong = answered && !isCorrect;
 
+  const numRow1 = ['1','2','3','4','5'];
+  const numRow2 = ['6','7','8','9','0'];
+
   return (
     <div className="space-y-3">
 
@@ -401,8 +460,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
                   : 'bg-white border-line text-ink-soft hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700'
               }`}
             >
-              <Lightbulb className="w-3.5 h-3.5" />
-              Hint
+              <Lightbulb className="w-3.5 h-3.5" /> Hint
             </button>
           )}
           <button
@@ -442,12 +500,9 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
               <span className="font-fredoka font-semibold text-xl text-ink-soft">=</span>
 
               {!answered ? (
-                <div
-                  className="min-w-[64px] h-12 px-3 bg-brand-tint border-2 border-brand-soft rounded-xl flex items-center justify-center"
-                  style={{ minWidth: 64 }}
-                >
+                <div className="min-w-[64px] h-12 px-3 bg-brand-tint border-2 border-brand-soft rounded-xl flex items-center justify-center">
                   <span className="font-fredoka font-bold text-2xl text-ink">
-                    {input || <span className="text-brand-soft">?</span>}
+                    {input !== '' ? input : <span className="text-brand-soft">?</span>}
                   </span>
                 </div>
               ) : isCorrect ? (
@@ -474,47 +529,51 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
               </div>
             )}
 
-            {/* Numpad + Controleer on one row */}
+            {/* Two-row numpad */}
             {!answered && (
-              <div className="flex gap-1 items-stretch">
-                {['1','2','3','4','5','6','7','8','9','0'].map(d => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => { if (input.length < 4) setInput(input + d); }}
-                    className="flex-1 h-10 rounded-lg border border-line bg-white font-fredoka font-bold text-sm text-ink hover:bg-brand-tint hover:border-brand active:scale-95 transition-all select-none"
-                  >
-                    {d}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setInput(input.slice(0, -1))}
-                  className="w-10 h-10 rounded-lg border border-line bg-white text-ink-soft hover:bg-red-50 hover:border-red-300 hover:text-red-500 active:scale-95 transition-all select-none flex items-center justify-center shrink-0"
-                >
-                  ⌫
-                </button>
-                <button
-                  type="button"
-                  onClick={submit}
-                  disabled={input === ''}
-                  className="px-3 h-10 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-bold text-sm rounded-lg transition-colors select-none shrink-0 whitespace-nowrap"
-                >
-                  ✓
-                </button>
+              <div className="space-y-1">
+                {/* Row 1: 1–5 + ⌫ */}
+                <div className="flex gap-1">
+                  {numRow1.map(d => (
+                    <button key={d} type="button"
+                      onClick={() => { if (input.length < 4) setInput(input + d); }}
+                      className="flex-1 h-10 rounded-lg border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand active:scale-95 transition-all select-none"
+                    >{d}</button>
+                  ))}
+                  <button type="button"
+                    onClick={() => setInput(input.slice(0, -1))}
+                    className="w-10 h-10 shrink-0 rounded-lg border border-line bg-white text-ink-soft hover:bg-red-50 hover:border-red-300 hover:text-red-500 active:scale-95 transition-all select-none flex items-center justify-center"
+                  >⌫</button>
+                </div>
+                {/* Row 2: 6–0 + ✓ */}
+                <div className="flex gap-1">
+                  {numRow2.map(d => (
+                    <button key={d} type="button"
+                      onClick={() => { if (input.length < 4) setInput(input + d); }}
+                      className="flex-1 h-10 rounded-lg border border-line bg-white font-fredoka font-bold text-base text-ink hover:bg-brand-tint hover:border-brand active:scale-95 transition-all select-none"
+                    >{d}</button>
+                  ))}
+                  <button type="button"
+                    onClick={() => submitValue(input)}
+                    disabled={input === ''}
+                    className="w-10 h-10 shrink-0 rounded-lg bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-bold text-base active:scale-95 transition-all select-none flex items-center justify-center"
+                  >✓</button>
+                </div>
               </div>
             )}
 
             {answered && isWrong && (
-              <button
-                onClick={next}
-                className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors"
-              >
+              <button onClick={next} className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors">
                 Volgende →
               </button>
             )}
           </div>
         </div>
+      </div>
+
+      {/* Tablesquare */}
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+        <TableSquare question={question} answered={answered} isCorrect={isCorrect} />
       </div>
     </div>
   );
