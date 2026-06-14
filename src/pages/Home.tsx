@@ -65,10 +65,8 @@ export default function Home() {
 
   const [appPhase, setAppPhase] = useState<AppPhase>('pick');
   const [tafeltestTableAllowed, setTafeltestTableAllowed] = useState(false);
-  const [tafeltestTableVisible, setTafeltestTableVisible] = useState(false);
   const [tafeltestTableEverUsed, setTafeltestTableEverUsed] = useState(false);
   const [deeltestTableAllowed, setDeeltestTableAllowed] = useState(false);
-  const [deeltestTableVisible, setDeeltestTableVisible] = useState(false);
   const [deeltestTableEverUsed, setDeeltestTableEverUsed] = useState(false);
   const [tafelbreukTypes, setTafelbreukTypes] = useState<FractionType[]>(['stambreuk']);
   const [volgordeDirections, setVolgordeDirections] = useState<VolgordeDirection[]>(['oplopend']);
@@ -198,13 +196,11 @@ export default function Home() {
     if (isTafeltest) {
       tafeltest.handleTablesChange(game.selectedTables);
       timer.reset();
-      setTafeltestTableVisible(false);
-      setTafeltestTableEverUsed(false);
+      setTafeltestTableEverUsed(tafeltestTableAllowed);
     } else if (isDeeltest) {
       deeltest.handleTablesChange(game.selectedTables);
       timer.reset();
-      setDeeltestTableVisible(false);
-      setDeeltestTableEverUsed(false);
+      setDeeltestTableEverUsed(deeltestTableAllowed);
     } else if (game.exerciseType === 'herkenning') {
       timer.reset();
       timer.start();
@@ -243,7 +239,6 @@ export default function Home() {
       });
       tafeltest.reset();
       timer.reset();
-      setTafeltestTableVisible(false);
       setTafeltestTableEverUsed(false);
     } else if (et === 'deeltest') {
       await saveDeeltestSession({
@@ -258,7 +253,6 @@ export default function Home() {
       });
       deeltest.reset();
       timer.reset();
-      setDeeltestTableVisible(false);
       setDeeltestTableEverUsed(false);
     } else if (et !== 'view') {
       if (et === 'herkenning') timer.stop();
@@ -294,14 +288,12 @@ export default function Home() {
   function handleTafeltestRetry() {
     timer.reset();
     tafeltest.reset();
-    setTafeltestTableVisible(false);
-    setTafeltestTableEverUsed(false);
+    setTafeltestTableEverUsed(tafeltestTableAllowed);
   }
 
   function handleTafeltestBack() {
     timer.reset();
     tafeltest.reset();
-    setTafeltestTableVisible(false);
     setTafeltestTableEverUsed(false);
     setAppPhase('configure');
   }
@@ -309,14 +301,12 @@ export default function Home() {
   function handleDeeltestRetry() {
     timer.reset();
     deeltest.reset();
-    setDeeltestTableVisible(false);
-    setDeeltestTableEverUsed(false);
+    setDeeltestTableEverUsed(deeltestTableAllowed);
   }
 
   function handleDeeltestBack() {
     timer.reset();
     deeltest.reset();
-    setDeeltestTableVisible(false);
     setDeeltestTableEverUsed(false);
     setAppPhase('configure');
   }
@@ -924,24 +914,8 @@ export default function Home() {
                   onSubmit={handleTafeltestSubmit}
                 />
                 {tafeltestTableAllowed && (
-                  <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={tafeltestTableVisible}
-                        onChange={e => {
-                          setTafeltestTableVisible(e.target.checked);
-                          if (e.target.checked) setTafeltestTableEverUsed(true);
-                        }}
-                        className="w-4 h-4 accent-brand"
-                      />
-                      <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
-                    </label>
-                    {tafeltestTableVisible && (
-                      <div className="mt-3 overflow-x-auto rounded-xl">
-                        {tafeltestTableNode}
-                      </div>
-                    )}
+                  <div className="bg-white border border-line rounded-2xl shadow-sm p-4 overflow-x-auto">
+                    {tafeltestTableNode}
                   </div>
                 )}
                 <TimerStats
@@ -983,24 +957,8 @@ export default function Home() {
                   onSubmit={handleDeeltestSubmit}
                 />
                 {deeltestTableAllowed && (
-                  <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={deeltestTableVisible}
-                        onChange={e => {
-                          setDeeltestTableVisible(e.target.checked);
-                          if (e.target.checked) setDeeltestTableEverUsed(true);
-                        }}
-                        className="w-4 h-4 accent-brand"
-                      />
-                      <span className="font-fredoka font-semibold text-sm text-ink">Toon tafelvierkant</span>
-                    </label>
-                    {deeltestTableVisible && (
-                      <div className="mt-3 overflow-x-auto rounded-xl">
-                        {tafeltestTableNode}
-                      </div>
-                    )}
+                  <div className="bg-white border border-line rounded-2xl shadow-sm p-4 overflow-x-auto">
+                    {tafeltestTableNode}
                   </div>
                 )}
                 <TimerStats
