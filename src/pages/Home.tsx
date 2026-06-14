@@ -21,6 +21,7 @@ import HerkenningExercise from '../components/app/HerkenningExercise';
 import BreukenExercise from '../components/app/BreukenExercise';
 import TafelBreukenExercise from '../components/app/TafelBreukenExercise';
 import type { FractionType } from '../components/app/TafelBreukenExercise';
+import BreukOppervlakteExercise from '../components/app/BreukOppervlakteExercise';
 import TafelVolgordeExercise from '../components/app/TafelVolgordeExercise';
 import type { Direction as VolgordeDirection, Difficulty as VolgordeDifficulty } from '../components/app/TafelVolgordeExercise';
 import PatronenExercise from '../components/app/PatronenExercise';
@@ -57,6 +58,7 @@ const EXERCISE_SLUGS: Record<ExerciseType, string> = {
   aanvullen: 'aanvullen',
   'zoek-fout': 'zoek-fout',
   hoeveel_vakjes: 'hoeveel-vakjes',
+  breuk_oppervlakte: 'breuk-oppervlakte',
 };
 
 const SLUG_TO_EXERCISE: Record<string, ExerciseType> = Object.fromEntries(
@@ -77,6 +79,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   aanvullen: 'Aanvullen',
   'zoek-fout': 'Zoek de fout',
   hoeveel_vakjes: 'Hoeveel vakjes?',
+  breuk_oppervlakte: 'Breuk van een oppervlakte',
 };
 
 export default function Home() {
@@ -99,6 +102,7 @@ export default function Home() {
   const [volgordeDirections, setVolgordeDirections] = useState<VolgordeDirection[]>(['oplopend']);
   const [volgordeDifficulty, setVolgordeDifficulty] = useState<VolgordeDifficulty>('eenvoudig');
   const [tafelbreukStopping, setTafelbreukStopping] = useState(false);
+  const [breukOppervlakteStopping, setBreukOppervlakteStopping] = useState(false);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
@@ -111,6 +115,7 @@ export default function Home() {
   const isTafeltest = game.exerciseType === 'tafeltest';
   const isDeeltest = game.exerciseType === 'deeltest';
   const isHoeveelVakjes = game.exerciseType === 'hoeveel_vakjes';
+  const isBreukOppervlakte = game.exerciseType === 'breuk_oppervlakte';
 
   // Deep-link: visiting /oefenen/:slug directly → jump to configure for that exercise
   useEffect(() => {
@@ -341,6 +346,10 @@ export default function Home() {
     if (et === 'tafelbreuken') {
       setTafelbreukStopping(true);
       return; // onStopped callback handles setAppPhase('configure')
+    }
+    if (et === 'breuk_oppervlakte') {
+      setBreukOppervlakteStopping(true);
+      return;
     }
     setAppPhase('configure');
   }, [game, activeStudent, activeSchool, tafeltest, timer]);
@@ -580,7 +589,7 @@ export default function Home() {
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
 
                 {/* Toggle: tafels vs antwoorden — not shown for tafelbreuken */}
-                {game.exerciseType !== 'tafelbreuken' && (
+                {game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'breuk_oppervlakte' && (
                   <div className="flex rounded-xl border border-line overflow-hidden">
                     <button
                       onClick={() => game.setSelectionMode('tables')}
@@ -606,7 +615,7 @@ export default function Home() {
                 )}
 
                 {/* Tables selector */}
-                {(game.selectionMode === 'tables' || game.exerciseType === 'tafelbreuken') && (
+                {(game.selectionMode === 'tables' || game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte') && (
                   <>
                     <div className="grid grid-cols-5 gap-2">
                       {ALL_TABLES.map(n => (
@@ -756,7 +765,7 @@ export default function Home() {
               </div>
             )}
 
-            {game.exerciseType === 'tafelbreuken' && (
+            {(game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte') && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-2">
                 <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuktype</p>
                 {(['stambreuk', 'echt'] as FractionType[]).map(type => {
@@ -845,7 +854,7 @@ export default function Home() {
             <button
               onClick={handleStart}
               disabled={
-                game.exerciseType === 'tafelbreuken'
+                (game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte')
                   ? game.selectedTables.length === 0
                   : game.exerciseType !== 'breuken' && (
                       game.selectionMode === 'tables' ? game.selectedTables.length === 0 : game.selectedAnswerRanges.length === 0
@@ -857,13 +866,13 @@ export default function Home() {
               Start oefening
             </button>
 
-            {(game.exerciseType === 'tafelbreuken' || (game.exerciseType !== 'breuken' && game.selectionMode === 'tables'))
+            {((game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte') || (game.exerciseType !== 'breuken' && game.selectionMode === 'tables'))
               && game.selectedTables.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
                 Selecteer minimaal één tafel om te starten.
               </p>
             )}
-            {game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.selectionMode === 'answers' && game.selectedAnswerRanges.length === 0 && (
+            {game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'breuk_oppervlakte' && game.selectionMode === 'answers' && game.selectedAnswerRanges.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
                 Selecteer minimaal één antwoordbereik om te starten.
               </p>
@@ -883,7 +892,7 @@ export default function Home() {
                 </span>
                 {game.exerciseType !== 'breuken' && (
                   <span className="text-xs font-bold text-ink-soft truncate">
-                    {game.exerciseType === 'tafelbreuken'
+                    {(game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte')
                       ? (game.selectedTables.length === 10 ? 'Alle tafels' : `Tafels ${game.selectedTables.join(', ')}`)
                       : tablesLabel
                     }
@@ -1021,6 +1030,16 @@ export default function Home() {
               />
             )}
 
+            {/* ── Breuk van een oppervlakte ── */}
+            {isBreukOppervlakte && (
+              <BreukOppervlakteExercise
+                selectedTables={game.selectedTables}
+                fractionTypes={tafelbreukTypes}
+                stopping={breukOppervlakteStopping}
+                onStopped={() => { setBreukOppervlakteStopping(false); setAppPhase('configure'); }}
+              />
+            )}
+
             {/* ── Tafeltest × ── */}
             {isTafeltest && tafeltest.phase === 'asking' && tafeltest.currentQuestion && (
               <>
@@ -1108,7 +1127,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
+            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && !isBreukOppervlakte && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
               <>
                 {isQuiz && (
                   <QuizBar

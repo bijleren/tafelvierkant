@@ -45,7 +45,8 @@ const GROUPS = [
   {
     label: 'Tafels en oppervlakte',
     items: [
-      { value: 'hoeveel_vakjes' as ExerciseType, label: 'Hoeveel vakjes?', desc: 'Tel het rechthoek en klik op het antwoord', icon: Grid3x3 },
+      { value: 'hoeveel_vakjes'    as ExerciseType, label: 'Hoeveel vakjes?',          desc: 'Tel het rechthoek en klik op het antwoord', icon: Grid3x3 },
+      { value: 'breuk_oppervlakte' as ExerciseType, label: 'Breuk van een oppervlakte', desc: 'Zie de breuk als oppervlakte en type het antwoord', icon: Percent },
     ],
   },
 ] as const;

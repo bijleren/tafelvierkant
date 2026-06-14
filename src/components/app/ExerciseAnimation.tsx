@@ -547,6 +547,69 @@ function HoeveelVakjesAnim() {
   );
 }
 
+// ── 13. Breuk van een oppervlakte: area builds with fraction highlighted ──────
+
+function BreukOppervlakteAnim() {
+  // 1/3 van 21 → 3 rows × 7 cols, top 1 row highlighted
+  const ROWS = 3, COLS = 5, NUM = 1; // scaled down for animation
+  const CELL = 10, GAP = 2;
+  const answer = NUM * COLS; // 1 × 5 = 5
+
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+
+        {/* Area grid */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${COLS}, ${CELL}px)`,
+          gridTemplateRows: `repeat(${ROWS}, ${CELL}px)`,
+          gap: GAP,
+        }}>
+          {Array.from({ length: ROWS }, (_, r) =>
+            Array.from({ length: COLS }, (_, c) => {
+              const highlighted = r < NUM;
+              return (
+                <div
+                  key={`${r}-${c}`}
+                  style={{
+                    width: CELL, height: CELL, borderRadius: 2,
+                    background: highlighted ? BRAND : CELL_BG,
+                    animation: highlighted ? `ex-tile-drop 2.8s ease ${(r * COLS + c) * 0.15}s infinite` : 'none',
+                  }}
+                />
+              );
+            })
+          )}
+        </div>
+
+        {/* Fraction label */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, fontFamily: "'Fredoka', sans-serif", fontWeight: 700, fontSize: 10, color: CELL_TEXT }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
+            <span style={{ fontSize: 12 }}>{NUM}</span>
+            <span style={{ display: 'block', width: '100%', height: 1.5, background: CELL_TEXT, borderRadius: 1, margin: '1px 0' }} />
+            <span style={{ fontSize: 12 }}>{ROWS}</span>
+          </div>
+          <span style={{ color: '#888', fontSize: 10 }}>van {ROWS * COLS}</span>
+        </div>
+
+        <div style={{ color: '#888', fontSize: 11, fontWeight: 700 }}>=</div>
+
+        {/* Answer */}
+        <span
+          style={{
+            fontFamily: "'Fredoka', sans-serif", fontWeight: 700, fontSize: 16, color: BRAND,
+            animation: `ex-answer-reveal 2.8s ease ${NUM * COLS * 0.15 + 0.4}s infinite`,
+          }}
+        >
+          {answer}
+        </span>
+
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -575,7 +638,8 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   tafelbreuken:   TafelBreukenAnim,
   patronen:       PatronenAnim,
   aanvullen:      AanvullenAnim,
-  hoeveel_vakjes: HoeveelVakjesAnim,
+  hoeveel_vakjes:    HoeveelVakjesAnim,
+  breuk_oppervlakte: BreukOppervlakteAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {
