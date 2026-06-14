@@ -113,6 +113,7 @@ export default function App() {
               <Route path="/pricing" element={<LandingWrapper><Pricing /></LandingWrapper>} />
               <Route path="/waarom" element={<LandingWrapper><Waarom /></LandingWrapper>} />
               <Route path="/oefenen" element={<AppWrapper><Home /></AppWrapper>} />
+              <Route path="/oefenen/:exerciseSlug" element={<AppWrapper><Home /></AppWrapper>} />
               <Route path="/app" element={<Navigate to="/oefenen" replace />} />
               <Route path="/history" element={<ProtectedWrapper><History /></ProtectedWrapper>} />
               <Route path="/renew" element={<LandingWrapper><Renew /></LandingWrapper>} />

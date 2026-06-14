@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { Square, StopCircle, ChevronLeft, Play, ScanLine } from 'lucide-react';
 import QrScannerOverlay from '../components/app/QrScannerOverlay';
@@ -42,6 +43,26 @@ type AppPhase = 'pick' | 'configure' | 'running';
 
 const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+const EXERCISE_SLUGS: Record<ExerciseType, string> = {
+  square: 'tafelvierkant',
+  quiz: 'quiz',
+  view: 'bekijken',
+  tafeltest: 'tafeltest',
+  deeltest: 'deeltest',
+  herkenning: 'herkenning',
+  breuken: 'breuken',
+  tafelbreuken: 'tafels-breuken',
+  volgorde: 'volgorde',
+  patronen: 'patronen',
+  aanvullen: 'aanvullen',
+  'zoek-fout': 'zoek-fout',
+  hoeveel_vakjes: 'hoeveel-vakjes',
+};
+
+const SLUG_TO_EXERCISE: Record<string, ExerciseType> = Object.fromEntries(
+  (Object.entries(EXERCISE_SLUGS) as [ExerciseType, string][]).map(([k, v]) => [v, k])
+);
+
 const EXERCISE_LABELS: Record<ExerciseType, string> = {
   square: 'Tafelvierkant',
   quiz: 'Quiz',
@@ -59,6 +80,8 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
 };
 
 export default function Home() {
+  const { exerciseSlug } = useParams<{ exerciseSlug?: string }>();
+  const navigate = useNavigate();
   const { activeStudent, activeSchool } = useStudent();
   const timer = useTimer();
   const confetti = useConfetti();
@@ -88,6 +111,17 @@ export default function Home() {
   const isTafeltest = game.exerciseType === 'tafeltest';
   const isDeeltest = game.exerciseType === 'deeltest';
   const isHoeveelVakjes = game.exerciseType === 'hoeveel_vakjes';
+
+  // Deep-link: visiting /oefenen/:slug directly → jump to configure for that exercise
+  useEffect(() => {
+    if (!exerciseSlug) return;
+    const et = SLUG_TO_EXERCISE[exerciseSlug];
+    if (!et) { navigate('/oefenen', { replace: true }); return; }
+    game.setExerciseType(et);
+    if (et === 'tafeltest') tafeltest.handleTablesChange(game.selectedTables);
+    if (et === 'deeltest') deeltest.handleTablesChange(game.selectedTables);
+    setAppPhase('configure');
+  }, [exerciseSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Show a brief toast when the active student changes via QR scan
   const prevStudentId = useRef<string | null>(null);
@@ -180,6 +214,7 @@ export default function Home() {
       timer.reset();
     }
     setAppPhase('configure');
+    navigate(`/oefenen/${EXERCISE_SLUGS[et]}`);
   }
 
   function handleExerciseChange(et: ExerciseType) {
@@ -191,6 +226,7 @@ export default function Home() {
       deeltest.handleTablesChange(game.selectedTables);
       timer.reset();
     }
+    navigate(`/oefenen/${EXERCISE_SLUGS[et]}`);
   }
 
   function handleStart() {
@@ -529,7 +565,7 @@ export default function Home() {
 
             {/* Back to pick */}
             <button
-              onClick={() => setAppPhase('pick')}
+              onClick={() => { setAppPhase('pick'); navigate('/oefenen'); }}
               className="flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-brand transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -959,7 +995,7 @@ export default function Home() {
                   Nog een keer
                 </button>
                 <button
-                  onClick={() => { hoeveelVakjes.reset(); setAppPhase('configure'); }}
+                  onClick={() => { hoeveelVakjes.reset(); setAppPhase('pick'); navigate('/oefenen'); }}
                   className="w-full py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors"
                 >
                   Andere oefening
