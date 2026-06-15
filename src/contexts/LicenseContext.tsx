@@ -22,11 +22,21 @@ export interface QueuedLicense {
   tierChosen: string | null;
 }
 
+export interface PurchaseState {
+  coveredUntil: string | null;
+  hasActive: boolean;
+  hasQueued: boolean;
+  canPurchase: boolean;
+  queuedFrom: string | null;
+  queuedUntil: string | null;
+}
+
 interface LicenseContextType {
   licenseStatus: LicenseStatusInfo | null;
   loading: boolean;
   hasAccess: boolean;
   queuedLicense: QueuedLicense | null;
+  purchaseState: PurchaseState | null;
   refresh: () => void;
 }
 
@@ -41,6 +51,7 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
   const { activeSchool } = useStudent();
   const [licenseStatus, setLicenseStatus] = useState<LicenseStatusInfo | null>(null);
   const [queuedLicense, setQueuedLicense] = useState<QueuedLicense | null>(null);
+  const [purchaseState, setPurchaseState] = useState<PurchaseState | null>(null);
   const [loading, setLoading] = useState(false);
   const [version, setVersion] = useState(0);
 
@@ -50,6 +61,7 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
     if (!user || !activeSchool) {
       setLicenseStatus(null);
       setQueuedLicense(null);
+      setPurchaseState(null);
       return;
     }
 
@@ -59,7 +71,8 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
     Promise.all([
       supabase.rpc('school_license_status', { p_school_id: schoolId, p_product: PRODUCT }),
       supabase.rpc('school_upcoming_licenses', { p_school_id: schoolId, p_product: PRODUCT }),
-    ]).then(([statusRes, upcomingRes]) => {
+      supabase.rpc('family_purchase_state', { p_school_id: schoolId, p_product: PRODUCT }),
+    ]).then(([statusRes, upcomingRes, purchaseRes]) => {
       // school_license_status returns one row (RIGHT JOIN guarantees it)
       const raw = statusRes.data;
       const row = Array.isArray(raw) ? raw[0] : raw;
@@ -90,6 +103,16 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
         : null
       );
 
+      const ps = Array.isArray(purchaseRes.data) ? purchaseRes.data[0] : purchaseRes.data;
+      setPurchaseState(ps ? {
+        coveredUntil: ps.covered_until ?? null,
+        hasActive:    ps.has_active    ?? false,
+        hasQueued:    ps.has_queued    ?? false,
+        canPurchase:  ps.can_purchase  ?? true,
+        queuedFrom:   ps.queued_from   ?? null,
+        queuedUntil:  ps.queued_until  ?? null,
+      } : { coveredUntil: null, hasActive: false, hasQueued: false, canPurchase: true, queuedFrom: null, queuedUntil: null });
+
       setLoading(false);
     });
   }, [user, activeSchool, version]);
@@ -97,7 +120,7 @@ export function LicenseProvider({ children }: { children: ReactNode }) {
   const hasAccess = !!(licenseStatus && ['trial', 'active', 'grace'].includes(licenseStatus.status));
 
   return (
-    <LicenseContext.Provider value={{ licenseStatus, loading, hasAccess, queuedLicense, refresh }}>
+    <LicenseContext.Provider value={{ licenseStatus, loading, hasAccess, queuedLicense, purchaseState, refresh }}>
       {children}
     </LicenseContext.Provider>
   );

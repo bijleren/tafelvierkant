@@ -1,14 +1,20 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, CheckCircle2, School, Heart, RefreshCw,
-  Shield, ChevronRight, Star, Sparkles, Building2, Home, Clock,
+  Shield, ChevronRight, Star, Sparkles, Building2, Home, Clock, Loader2,
 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { useStudent } from '../contexts/StudentContext';
+import { supabase } from '../lib/supabase';
+import { isAdmin } from '../lib/isAdmin';
 import LegalLinks from '../components/app/LegalLinks';
 
 // ─── Price tiers ──────────────────────────────────────────────────────────────
 
 const TIERS = [
   {
+    tier: 'solidair',
     name: 'Solidair',
     amount: 0,
     label: '€0',
@@ -17,6 +23,7 @@ const TIERS = [
     textColor: 'text-ink-soft',
   },
   {
+    tier: 'support',
     name: 'Steun',
     amount: 7.5,
     label: '€7,50',
@@ -25,6 +32,7 @@ const TIERS = [
     textColor: 'text-ink-soft',
   },
   {
+    tier: 'minimum',
     name: 'Budget',
     amount: 15,
     label: '€15',
@@ -33,6 +41,7 @@ const TIERS = [
     textColor: 'text-ink-soft',
   },
   {
+    tier: 'basis',
     name: 'Basis',
     amount: 25,
     label: '€25',
@@ -42,6 +51,7 @@ const TIERS = [
     recommended: true,
   },
   {
+    tier: 'growth',
     name: 'Groei',
     amount: 45,
     label: '€45',
@@ -50,6 +60,7 @@ const TIERS = [
     textColor: 'text-ink-soft',
   },
   {
+    tier: 'ambassador',
     name: 'Ambassadeur',
     amount: 90,
     label: '€90',
@@ -100,6 +111,39 @@ const TRUST = [
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function Pricing() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { activeSchool } = useStudent();
+  const admin = isAdmin(user);
+  const [checkingOut, setCheckingOut] = useState<string | null>(null);
+
+  async function handleTierCheckout(tier: string) {
+    if (!activeSchool) {
+      navigate('/renew');
+      return;
+    }
+    setCheckingOut(tier);
+    try {
+      const origin = window.location.origin;
+      const { data, error: fnErr } = await supabase.functions.invoke('create-checkout', {
+        body: {
+          tier,
+          school_id:   activeSchool.id,
+          success_url: `${origin}/renew/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url:  `${origin}/pricing?canceled=1`,
+        },
+      });
+      if (fnErr) throw fnErr;
+      if (data?.status === 'checkout' && data?.url) { window.location.href = data.url; return; }
+      if (data?.status === 'granted') { navigate('/renew/success'); return; }
+      navigate('/renew');
+    } catch {
+      navigate('/renew');
+    } finally {
+      setCheckingOut(null);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-cream font-nunito">
 
@@ -167,6 +211,18 @@ export default function Pricing() {
               <div className={`font-fredoka font-bold text-2xl ${tier.recommended ? 'text-brand' : 'text-ink'}`}>{tier.label}</div>
               <div className={`font-fredoka font-semibold text-sm ${tier.recommended ? 'text-brand' : 'text-ink'}`}>{tier.name}</div>
               <p className="text-xs font-semibold text-ink-soft leading-snug">{tier.desc}</p>
+              {admin && (
+                <button
+                  onClick={() => handleTierCheckout(tier.tier)}
+                  disabled={checkingOut === tier.tier}
+                  className="mt-1.5 w-full flex items-center justify-center gap-1 py-1.5 bg-brand hover:bg-brand-dark disabled:opacity-60 text-white text-[11px] font-bold rounded-lg transition-colors"
+                >
+                  {checkingOut === tier.tier
+                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                    : <>{tier.tier === 'solidair' ? 'Activeer gratis' : 'Kies dit bedrag'} <ArrowRight className="w-2.5 h-2.5" /></>
+                  }
+                </button>
+              )}
             </div>
           ))}
         </div>
