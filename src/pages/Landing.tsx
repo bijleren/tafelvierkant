@@ -117,6 +117,43 @@ const MODES: {
     iconColor: 'text-teal-600',
     group: 'Tafels aanleren',
   },
+  {
+    type: 'deeltest',
+    icon: Divide,
+    label: 'Tafeltest :',
+    desc: 'Typ het quotiënt zo snel mogelijk. Oefent de deeltafels met timing per som.',
+    color: 'bg-emerald-50 border-emerald-200',
+    iconColor: 'text-emerald-600',
+    group: 'Tafels (her)kennen',
+    badge: 'Account vereist',
+  },
+  {
+    type: 'breuken_vergelijken',
+    icon: Search,
+    label: 'Breuken vergelijken',
+    desc: 'Zijn twee breuken gelijk? Gebruik het tafelvierkant om tellers en noemers te vergelijken.',
+    color: 'bg-orange-50 border-orange-200',
+    iconColor: 'text-orange-500',
+    group: 'Tafels en breuken',
+  },
+  {
+    type: 'hoeveel_vakjes',
+    icon: Grid3X3,
+    label: 'Hoeveel vakjes?',
+    desc: 'Tel de vakjes van een rechthoek en klik het juiste antwoord aan. Tafels als oppervlakte.',
+    color: 'bg-lime-50 border-lime-200',
+    iconColor: 'text-lime-600',
+    group: 'Tafels en oppervlakte',
+  },
+  {
+    type: 'breuk_oppervlakte',
+    icon: Percent,
+    label: 'Breuk van een oppervlakte',
+    desc: 'Zie de breuk als een deel van een rechthoek en typ het antwoord.',
+    color: 'bg-sky-50 border-sky-200',
+    iconColor: 'text-sky-500',
+    group: 'Tafels en oppervlakte',
+  },
 ];
 
 const AUDIENCE = [
@@ -258,8 +295,8 @@ export default function Landing() {
           />
         </div>
         <script src="https://player.vimeo.com/api/player.js" />
-        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Elf oefenvormen</h2>
-        <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning en breuken.</p>
+        <h2 className="font-fredoka font-semibold text-2xl text-ink text-center mb-2">Vijftien oefenvormen</h2>
+        <p className="text-center text-ink-soft font-semibold text-sm mb-8">Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning, breuken en oppervlakte.</p>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {MODES.map(mode => (

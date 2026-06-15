@@ -140,7 +140,11 @@ const EXERCISE_ITEMS: {
   { type: 'breuken',      step: '08', group: 'Tafels en breuken',   label: 'Breuken vereenvoudigen',   color: 'bg-orange-50 border-orange-200',    desc: 'Het tafelvierkant als hulpmiddel bij breuken. Kies een gemeenschappelijke deler en vereenvoudig stap voor stap.' },
   { type: 'tafelbreuken', step: '09', group: 'Tafels en breuken',   label: 'Tafels in breuken',        color: 'bg-pink-50 border-pink-200',        desc: 'Herhaal de tafels via breuken. Redeneer vanuit de tafelstructuur naar de breukwaarde.' },
   { type: 'patronen',     step: '10', group: 'Tafels aanleren',     label: 'Patronen',                 color: 'bg-indigo-50 border-indigo-200',    desc: 'Typ de volledige tafel stap voor stap. Bij even tafels ontdek je het patroon in de eenheidscijfers.' },
-  { type: 'aanvullen',    step: '11', group: 'Tafels aanleren',     label: 'Aanvullen',                color: 'bg-teal-50 border-teal-200',        desc: 'Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.' },
+  { type: 'aanvullen',          step: '11', group: 'Tafels aanleren',       label: 'Aanvullen',                   color: 'bg-teal-50 border-teal-200',        desc: 'Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.' },
+  { type: 'deeltest',           step: '12', group: 'Tafels (her)kennen',    label: 'Tafeltest :',                 color: 'bg-emerald-50 border-emerald-200',  desc: 'Typ het quotiënt zo snel mogelijk. Oefent de deeltafels met nauwkeurige timing per som.' },
+  { type: 'breuken_vergelijken',step: '13', group: 'Tafels en breuken',     label: 'Breuken vergelijken',         color: 'bg-orange-50 border-orange-200',    desc: 'Zijn twee breuken gelijk? Gebruik het tafelvierkant om tellers en noemers te vergelijken via dezelfde kolom.' },
+  { type: 'hoeveel_vakjes',     step: '14', group: 'Tafels en oppervlakte', label: 'Hoeveel vakjes?',             color: 'bg-lime-50 border-lime-200',        desc: 'Tel de vakjes van een rechthoek en klik op het juiste antwoord. Verbindt de tafels met het concept oppervlakte.' },
+  { type: 'breuk_oppervlakte',  step: '15', group: 'Tafels en oppervlakte', label: 'Breuk van een oppervlakte',  color: 'bg-sky-50 border-sky-200',          desc: 'Zie de breuk als een deel van een rechthoek en typ het antwoord. Geometrisch denken over breuken.' },
 ];
 
 // ─── Section components ───────────────────────────────────────────────────────
@@ -255,7 +259,7 @@ export default function Waarom() {
 
       {/* ── Alle oefenvormen ── */}
       <section className="max-w-3xl mx-auto px-6 py-14">
-        <SectionLabel><Layers className="w-3.5 h-3.5" /> Elf niveaus van kennis</SectionLabel>
+        <SectionLabel><Layers className="w-3.5 h-3.5" /> Vijftien niveaus van kennis</SectionLabel>
         <h2 className="font-fredoka font-bold text-3xl text-ink mb-3">
           Elke oefenvorm oefent iets anders
         </h2>
