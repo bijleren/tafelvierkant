@@ -1,9 +1,9 @@
 export type Lang = 'nl' | 'en' | 'fr';
 
 export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
-  { code: 'nl', label: 'Nederlands', flag: '🇳🇱' },
+  { code: 'nl', label: 'Nederlands', flag: '🇳🇱🇧🇪' },
   { code: 'en', label: 'English',    flag: '🇬🇧' },
-  { code: 'fr', label: 'Français',   flag: '🇫🇷' },
+  { code: 'fr', label: 'Français',   flag: '🇫🇷🇧🇪' },
 ];
 
 const nl = {
