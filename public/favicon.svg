@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Outer rounded background (brown border) -->
+  <rect width="64" height="64" rx="10" fill="#7A5520"/>
+
+  <!-- Inner rounded background (lighter brown frame) -->
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="#946B29"/>
+
+  <!-- White cell grid (5×5 inner) -->
+  <!-- Row 0 is the header row, col 0 is header col -->
+  <!-- Cell size ~11px, starting at x=13, y=13 with header at 2..12 -->
+
+  <!-- Header row cells (top) -->
+  <rect x="13" y="2"  width="13" height="11" rx="0" fill="#946B29"/>
+  <rect x="26" y="2"  width="13" height="11" rx="0" fill="#946B29"/>
+  <rect x="39" y="2"  width="13" height="11" rx="0" fill="#946B29"/>
+  <rect x="52" y="2"  width="10" height="11" rx="0" fill="#946B29"/>
+
+  <!-- Header col cells (left) -->
+  <rect x="2"  y="13" width="11" height="13" rx="0" fill="#946B29"/>
+  <rect x="2"  y="26" width="11" height="13" rx="0" fill="#946B29"/>
+  <rect x="2"  y="39" width="11" height="13" rx="0" fill="#946B29"/>
+  <rect x="2"  y="52" width="11" height="10" rx="0" fill="#946B29"/>
+
+  <!-- Data cells (4×4 grid) — white base -->
+  <!-- Row 1 -->
+  <rect x="13" y="13" width="13" height="13" fill="#FFF8EE"/>
+  <rect x="26" y="13" width="13" height="13" fill="#ffffff"/>
+  <rect x="39" y="13" width="13" height="13" fill="#ffffff"/>
+  <rect x="52" y="13" width="10" height="13" fill="#ffffff"/>
+  <!-- Row 2 -->
+  <rect x="13" y="26" width="13" height="13" fill="#ffffff"/>
+  <rect x="26" y="26" width="13" height="13" fill="#FFF8EE"/>
+  <rect x="39" y="26" width="13" height="13" fill="#ffffff"/>
+  <rect x="52" y="26" width="10" height="13" fill="#ffffff"/>
+  <!-- Row 3 -->
+  <rect x="13" y="39" width="13" height="13" fill="#ffffff"/>
+  <rect x="26" y="39" width="13" height="13" fill="#ffffff"/>
+  <rect x="39" y="39" width="13" height="13" fill="#FFF8EE"/>
+  <rect x="52" y="39" width="10" height="13" fill="#ffffff"/>
+  <!-- Row 4 -->
+  <rect x="13" y="52" width="13" height="10" fill="#ffffff"/>
+  <rect x="26" y="52" width="13" height="10" fill="#ffffff"/>
+  <rect x="39" y="52" width="13" height="10" fill="#ffffff"/>
+  <rect x="52" y="52" width="10" height="10" fill="#FFF8EE"/>
+
+  <!-- Grid lines (subtle) -->
+  <line x1="13" y1="13" x2="62" y2="13" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="13" y1="26" x2="62" y2="26" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="13" y1="39" x2="62" y2="39" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="13" y1="52" x2="62" y2="52" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="13" y1="13" x2="13" y2="62" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="26" y1="13" x2="26" y2="62" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="39" y1="13" x2="39" y2="62" stroke="#e8d9c0" stroke-width="0.5"/>
+  <line x1="52" y1="13" x2="52" y2="62" stroke="#e8d9c0" stroke-width="0.5"/>
+
+  <!-- Header numbers (white text) -->
+  <text x="19.5" y="10"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">1</text>
+  <text x="32.5" y="10"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">2</text>
+  <text x="45.5" y="10"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">3</text>
+  <text x="57"   y="10"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">4</text>
+  <text x="7.5"  y="22"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">1</text>
+  <text x="7.5"  y="35"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">2</text>
+  <text x="7.5"  y="48"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">3</text>
+  <text x="7.5"  y="59"  text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">4</text>
+
+  <!-- × symbol in top-left header -->
+  <text x="7.5" y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="white">×</text>
+
+  <!-- Data values (dark brown text) -->
+  <!-- Row 1: 1,2,3,4 -->
+  <text x="19.5" y="22" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#7A4F1A">1</text>
+  <text x="32.5" y="22" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">2</text>
+  <text x="45.5" y="22" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">3</text>
+  <text x="57"   y="22" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">4</text>
+  <!-- Row 2: 2,4,6,8 -->
+  <text x="19.5" y="35" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">2</text>
+  <text x="32.5" y="35" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#7A4F1A">4</text>
+  <text x="45.5" y="35" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">6</text>
+  <text x="57"   y="35" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">8</text>
+  <!-- Row 3: 3,6,9,12 -->
+  <text x="19.5" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">3</text>
+  <text x="32.5" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">6</text>
+  <text x="45.5" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#7A4F1A">9</text>
+  <text x="57"   y="48" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="5.5" fill="#5a5a5a">12</text>
+  <!-- Row 4: 4,8,12,16 -->
+  <text x="19.5" y="59" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">4</text>
+  <text x="32.5" y="59" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="6.5" fill="#5a5a5a">8</text>
+  <text x="45.5" y="59" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="5.5" fill="#5a5a5a">12</text>
+  <text x="57"   y="59" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="5.5" fill="#7A4F1A">16</text>
+</svg>
