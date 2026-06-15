@@ -57,7 +57,7 @@ function generateQuestion(): Question {
         const maxFB = Math.floor(Math.min(10 / sN2, 10 / sD2));
         if (maxFB < 2) continue;
         const fB = 2 + Math.floor(Math.random() * (maxFB - 1));
-        if (simplD * fA === sD2 * fB) continue; // same denominator — skip
+        if (simplD * fA === sD2 * fB) continue;
         return {
           fractionA: makeFraction(simplN, simplD, fA),
           fractionB: makeFraction(sN2, sD2, fB),
@@ -73,18 +73,31 @@ function generateQuestion(): Question {
   };
 }
 
-// ─── Fraction display ─────────────────────────────────────────────────────────
+// ─── Fraction visuals ─────────────────────────────────────────────────────────
 
-function FractionDisplay({ num, den, label }: { num: number; den: number; label: string }) {
+function FractionDisplay({ num, den, label, size = 'lg' }: { num: number; den: number; label?: string; size?: 'sm' | 'lg' }) {
+  const textSize = size === 'lg' ? 'text-3xl' : 'text-xl';
+  const barW = size === 'lg' ? 'w-8' : 'w-6';
   return (
-    <div className="flex flex-col items-center gap-1">
-      <span className="text-[10px] font-bold text-ink-soft uppercase tracking-wide">{label}</span>
+    <div className="flex flex-col items-center gap-0.5">
+      {label && <span className="text-[10px] font-bold text-ink-soft uppercase tracking-wide mb-0.5">{label}</span>}
       <div className="inline-flex flex-col items-center gap-[3px]">
-        <span className="font-fredoka font-bold text-3xl text-ink leading-none">{num}</span>
-        <div className="w-8 h-[3px] bg-ink rounded-full" />
-        <span className="font-fredoka font-bold text-3xl text-ink leading-none">{den}</span>
+        <span className={`font-fredoka font-bold ${textSize} text-ink leading-none`}>{num}</span>
+        <div className={`${barW} h-[3px] bg-ink rounded-full`} />
+        <span className={`font-fredoka font-bold ${textSize} text-ink leading-none`}>{den}</span>
       </div>
     </div>
+  );
+}
+
+// Inline fraction for feedback text
+function InlineFraction({ num, den, color }: { num: number; den: number; color: string }) {
+  return (
+    <span className="inline-flex flex-col items-center align-middle mx-1" style={{ lineHeight: 1, verticalAlign: 'middle' }}>
+      <span className={`font-fredoka font-bold text-sm leading-none ${color}`}>{num}</span>
+      <span className={`block h-[2px] w-5 rounded-full my-[2px] ${color === 'text-green-800' ? 'bg-green-800' : 'bg-red-700'}`} />
+      <span className={`font-fredoka font-bold text-sm leading-none ${color}`}>{den}</span>
+    </span>
   );
 }
 
@@ -95,14 +108,13 @@ const COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const TABLE_PX = 418;
 
 interface TableProps {
-  clicked: Set<string>;         // 'row-col' keys of clicked cells
+  clicked: Set<string>;
   highlightedRows: Set<number>;
   highlightedCols: Set<number>;
-  interactive: boolean;
   onCellClick: (row: number, col: number) => void;
 }
 
-function FractionTable({ clicked, highlightedRows, highlightedCols, interactive, onCellClick }: TableProps) {
+function FractionTable({ clicked, highlightedRows, highlightedCols, onCellClick }: TableProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -138,9 +150,8 @@ function FractionTable({ clicked, highlightedRows, highlightedCols, interactive,
     return '#4a3f2e';
   }
 
-  function cellWeight(row: number, col: number): string {
-    const key = `${row}-${col}`;
-    return clicked.has(key) ? 'font-bold' : 'font-semibold';
+  function cellIsBold(row: number, col: number): boolean {
+    return clicked.has(`${row}-${col}`);
   }
 
   return (
@@ -163,13 +174,9 @@ function FractionTable({ clicked, highlightedRows, highlightedCols, interactive,
                   className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">{i}</td>
                 {COLS.map(j => (
                   <td key={j}
-                    style={{
-                      backgroundColor: cellBg(i, j),
-                      color: cellTextColor(i, j),
-                      transition: 'background-color 0.15s',
-                    }}
-                    onClick={() => interactive && onCellClick(i, j)}
-                    className={`w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka text-sm leading-none ${cellWeight(i, j)} ${interactive ? 'cursor-pointer hover:opacity-75 select-none' : ''}`}
+                    style={{ backgroundColor: cellBg(i, j), color: cellTextColor(i, j), transition: 'background-color 0.15s' }}
+                    onClick={() => onCellClick(i, j)}
+                    className={`w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka text-sm leading-none cursor-pointer hover:opacity-75 select-none ${cellIsBold(i, j) ? 'font-bold' : 'font-semibold'}`}
                   >{i * j}</td>
                 ))}
               </tr>
@@ -229,7 +236,7 @@ export default function BreukenVergelijkenExercise({
     setAnswered(true);
   }
 
-  // Derive highlighted rows/cols: any row or column with 2+ clicked cells
+  // Rows/cols with 2+ clicked cells get highlighted
   const rowCounts = new Map<number, number>();
   const colCounts = new Map<number, number>();
   for (const key of clicked) {
@@ -242,9 +249,10 @@ export default function BreukenVergelijkenExercise({
   for (const [r, count] of rowCounts) if (count >= 2) highlightedRows.add(r);
   for (const [c, count] of colCounts) if (count >= 2) highlightedCols.add(c);
 
+  const { fractionA, fractionB, equal } = question;
+
   return (
     <div className="space-y-2">
-
       {/* Score header */}
       <div className="flex items-center justify-between px-1">
         <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuken vergelijken</p>
@@ -253,94 +261,107 @@ export default function BreukenVergelijkenExercise({
         )}
       </div>
 
-      {/* ── Main card ── */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm px-4 py-3 space-y-3">
+      {/* ── Two-column layout ── */}
+      <div className="flex gap-3 items-start">
 
-        {/* Two fractions */}
-        <div className="flex items-center justify-center gap-6">
-          <FractionDisplay num={question.fractionA.num} den={question.fractionA.den} label="Breuk A" />
-          <span className="font-fredoka font-bold text-2xl text-ink-soft">=?</span>
-          <FractionDisplay num={question.fractionB.num} den={question.fractionB.den} label="Breuk B" />
-        </div>
-
-        {/* Hint */}
-        {!answered && (
-          <p className="text-center text-[11px] font-semibold text-ink-soft leading-snug">
-            Gebruik het tafelvierkant om te redeneren. Klik op getallen in dezelfde rij of kolom om ze te markeren.
-          </p>
-        )}
-
-        {/* Feedback */}
-        {answered && (
-          <div className={`flex items-center gap-2 rounded-xl px-4 py-3 ${wasCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-            {wasCorrect
-              ? <><CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" /><span className="font-fredoka font-bold text-base text-green-800">Correct! De breuken zijn {question.equal ? 'gelijk' : 'niet gelijk'} ({question.fractionA.simplN}/{question.fractionA.simplD} {question.equal ? '=' : '≠'} {question.fractionB.simplN}/{question.fractionB.simplD}).</span></>
-              : <><XCircle className="w-5 h-5 text-red-500 flex-shrink-0" /><span className="font-fredoka font-bold text-base text-red-700">Fout! De breuken zijn {question.equal ? 'wel gelijk' : 'niet gelijk'} ({question.fractionA.simplN}/{question.fractionA.simplD} {question.equal ? '=' : '≠'} {question.fractionB.simplN}/{question.fractionB.simplD}).</span></>
-            }
-          </div>
-        )}
-
-        {/* Judge / Next buttons */}
-        {!answered ? (
-          <div className="space-y-1.5">
-            <p className="text-center text-sm font-bold text-ink">Zijn de breuken gelijk?</p>
-            <div className="flex gap-3">
+        {/* LEFT: table */}
+        <div className="flex-1 min-w-0">
+          {clicked.size > 0 && !answered && (
+            <div className="flex justify-end mb-1 px-0.5">
               <button
-                onClick={() => handleJudge(true)}
-                className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
+                onClick={() => setClicked(new Set())}
+                className="text-[11px] font-semibold text-ink-soft hover:text-brand transition-colors"
               >
-                Ja
-              </button>
-              <button
-                onClick={() => handleJudge(false)}
-                className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
-              >
-                Nee
+                Markering wissen
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="flex gap-2">
-            <button
-              onClick={nextQuestion}
-              className={`flex-1 flex items-center justify-center gap-1 py-2.5 text-white font-fredoka font-semibold text-sm rounded-xl transition-all ${
-                countdown !== null && wasCorrect ? 'bg-ok-line hover:bg-green-700' : 'bg-brand hover:bg-brand-dark'
-              }`}
-            >
-              <ChevronRight className="w-4 h-4" />
-              {countdown !== null && wasCorrect ? `Volgende (${countdown})` : 'Volgende'}
-            </button>
-            <button
-              onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
-              className="flex items-center justify-center gap-1 px-3 py-2.5 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Nieuw
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Hint to clear clicks */}
-      {clicked.size > 0 && !answered && (
-        <div className="flex justify-end px-1">
-          <button
-            onClick={() => setClicked(new Set())}
-            className="text-[11px] font-semibold text-ink-soft hover:text-brand transition-colors"
-          >
-            Markering wissen
-          </button>
+          )}
+          <FractionTable
+            clicked={clicked}
+            highlightedRows={highlightedRows}
+            highlightedCols={highlightedCols}
+            onCellClick={handleCellClick}
+          />
         </div>
-      )}
 
-      {/* ── Table ── */}
-      <FractionTable
-        clicked={clicked}
-        highlightedRows={highlightedRows}
-        highlightedCols={highlightedCols}
-        interactive={true}
-        onCellClick={handleCellClick}
-      />
+        {/* RIGHT: fractions + question + feedback + buttons */}
+        <div className="w-52 flex-shrink-0 bg-white border border-line rounded-2xl shadow-sm px-4 py-4 flex flex-col gap-3">
+
+          {/* Fractions */}
+          <div className="flex items-center justify-center gap-3">
+            <FractionDisplay num={fractionA.num} den={fractionA.den} label="Breuk A" />
+            <span className="font-fredoka font-bold text-xl text-ink-soft self-center mt-4">=?</span>
+            <FractionDisplay num={fractionB.num} den={fractionB.den} label="Breuk B" />
+          </div>
+
+          {/* Hint */}
+          {!answered && (
+            <p className="text-center text-[11px] font-semibold text-ink-soft leading-snug">
+              Gebruik het tafelvierkant om te redeneren.
+            </p>
+          )}
+
+          {/* Feedback */}
+          {answered && (
+            <div className={`rounded-xl px-3 py-2.5 flex flex-col gap-1 ${wasCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+              <div className="flex items-center gap-1.5">
+                {wasCorrect
+                  ? <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
+                  : <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                }
+                <span className={`font-fredoka font-bold text-sm ${wasCorrect ? 'text-green-800' : 'text-red-700'}`}>
+                  {wasCorrect ? 'Correct!' : 'Fout!'}
+                </span>
+              </div>
+              <div className={`flex items-center gap-1 flex-wrap text-sm font-fredoka font-semibold ${wasCorrect ? 'text-green-800' : 'text-red-700'}`}>
+                <InlineFraction num={fractionA.simplN} den={fractionA.simplD} color={wasCorrect ? 'text-green-800' : 'text-red-700'} />
+                <span>{equal ? '=' : '≠'}</span>
+                <InlineFraction num={fractionB.simplN} den={fractionB.simplD} color={wasCorrect ? 'text-green-800' : 'text-red-700'} />
+              </div>
+            </div>
+          )}
+
+          {/* Judge / Next buttons */}
+          {!answered ? (
+            <div className="space-y-1.5">
+              <p className="text-center text-sm font-bold text-ink">Zijn ze gelijk?</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleJudge(true)}
+                  className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
+                >
+                  Ja
+                </button>
+                <button
+                  onClick={() => handleJudge(false)}
+                  className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
+                >
+                  Nee
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={nextQuestion}
+                className={`flex items-center justify-center gap-1 py-2.5 text-white font-fredoka font-semibold text-sm rounded-xl transition-all ${
+                  countdown !== null && wasCorrect ? 'bg-green-600 hover:bg-green-700' : 'bg-brand hover:bg-brand-dark'
+                }`}
+              >
+                <ChevronRight className="w-4 h-4" />
+                {countdown !== null && wasCorrect ? `Volgende (${countdown})` : 'Volgende'}
+              </button>
+              <button
+                onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
+                className="flex items-center justify-center gap-1 px-3 py-2 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Opnieuw starten
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
