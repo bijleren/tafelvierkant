@@ -342,7 +342,7 @@ export default function BreukenVergelijkenExercise({
                   <span>in dezelfde rij</span>
                 </div>
                 <p className="text-ink-soft pt-0.5 border-t border-slate-200">
-                  Beide in dezelfde rij? Dan zijn de breuken <strong className="text-ink">gelijk</strong>.
+                  Staan tellers en noemers in dezelfde kolom? Dan zijn de breuken <strong className="text-ink">gelijk</strong>.
                 </p>
               </div>
             </div>
