@@ -57,6 +57,7 @@ function generateQuestion(): Question {
         const maxFB = Math.floor(Math.min(10 / sN2, 10 / sD2));
         if (maxFB < 2) continue;
         const fB = 2 + Math.floor(Math.random() * (maxFB - 1));
+        if (simplD * fA === sD2 * fB) continue; // same denominator — skip
         return {
           fractionA: makeFraction(simplN, simplD, fA),
           fractionB: makeFraction(sN2, sD2, fB),
