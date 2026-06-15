@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { StudentProvider, useStudent } from './contexts/StudentContext';
 import { LicenseProvider } from './contexts/LicenseContext';
+import { I18nProvider } from './contexts/I18nContext';
 import TopNav from './components/app/TopNav';
 import CookieBanner from './components/app/CookieBanner';
 import FullscreenButton from './components/app/FullscreenButton';
@@ -102,6 +103,7 @@ function ProtectedWrapper({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <I18nProvider>
       <AuthProvider>
         <StudentProvider>
           <LicenseProvider>
@@ -129,6 +131,7 @@ export default function App() {
           </LicenseProvider>
         </StudentProvider>
       </AuthProvider>
+      </I18nProvider>
     </BrowserRouter>
   );
 }

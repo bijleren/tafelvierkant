@@ -2,23 +2,26 @@ import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogIn, Eye, EyeOff, AlertCircle, ArrowLeft, ScanLine } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useI18n } from '../contexts/I18nContext';
 import LegalLinks from '../components/app/LegalLinks';
 
 export default function Login() {
   const { signIn } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError('');
     setLoading(true);
     const { error } = await signIn(email, password);
     setLoading(false);
-    if (error) setError('Ongeldig e-mailadres of wachtwoord.');
+    if (error) setError(t('login.invalidCredentials'));
     else navigate('/oefenen');
   }
 
@@ -26,22 +29,16 @@ export default function Login() {
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
 
-        {/* Logo + account context */}
         <div className="flex flex-col items-center mb-8 gap-3">
           <a href="https://bijleren.eu" target="_blank" rel="noopener">
             <img src="/bijleren.png" alt="bijleren.eu" className="h-14 w-auto" />
           </a>
           <div className="text-center">
-            <h1 className="font-fredoka font-semibold text-2xl text-ink">Welkom terug!</h1>
-            <p className="text-sm font-semibold text-ink-soft mt-1">
-              Log in met je{' '}
-              <span className="text-brand font-bold">bijleer-account</span>
-              {' '}— één account voor alle bijleren-apps.
-            </p>
+            <h1 className="font-fredoka font-semibold text-2xl text-ink">{t('login.title')}</h1>
+            <p className="text-sm font-semibold text-ink-soft mt-1">{t('login.subtitle')}</p>
           </div>
         </div>
 
-        {/* Platform badge */}
         <div className="flex items-center justify-center gap-2 mb-6">
           <div className="h-px flex-1 bg-line" />
           <div className="flex items-center gap-2 px-3 py-1 bg-white border border-line rounded-full shadow-sm">
@@ -60,19 +57,19 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-bold text-ink mb-1.5">E-mailadres</label>
+              <label className="block text-sm font-bold text-ink mb-1.5">{t('login.email')}</label>
               <input
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
-                placeholder="naam@school.be"
+                placeholder={t('login.emailPlaceholder')}
                 autoComplete="email"
                 className="w-full px-4 py-3 rounded-xl border border-line text-ink font-semibold placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft"
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-ink mb-1.5">Wachtwoord</label>
+              <label className="block text-sm font-bold text-ink mb-1.5">{t('login.password')}</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -96,29 +93,28 @@ export default function Login() {
             >
               {loading
                 ? <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                : <><LogIn className="w-5 h-5" /> Inloggen</>
+                : <><LogIn className="w-5 h-5" /> {t('login.login')}</>
               }
             </button>
           </form>
 
           <div className="mt-4 pt-4 border-t border-line">
-            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-3">Of ben je een leerling?</p>
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-3">{t('login.orStudent')}</p>
             <Link
               to="/leerling"
               className="w-full py-3 bg-white hover:bg-brand-tint border-2 border-dashed border-brand-soft hover:border-brand text-brand font-fredoka font-semibold text-base rounded-xl transition-all flex items-center justify-center gap-2"
             >
               <ScanLine className="w-5 h-5" />
-              Login met QR-kaart
+              {t('login.studentLogin')}
             </Link>
           </div>
 
           <p className="mt-6 text-center text-sm font-semibold text-ink-soft">
-            Nog geen account?{' '}
-            <Link to="/register" className="text-brand hover:text-brand-dark font-bold">Registreer hier</Link>
+            {t('login.noAccount')}{' '}
+            <Link to="/register" className="text-brand hover:text-brand-dark font-bold">{t('login.registerHere')}</Link>
           </p>
         </div>
 
-        {/* Other bijleren apps hint */}
         <div className="mt-4 bg-brand-tint/60 border border-brand-soft/50 rounded-xl p-3.5 text-center">
           <p className="text-xs font-semibold text-ink-soft leading-relaxed">
             Je bijleer-account werkt ook op andere bijleren-apps zoals{' '}
@@ -127,21 +123,19 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Back + guest links */}
         <div className="mt-5 flex items-center justify-center gap-6">
           <Link to="/oefenen" className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            Terug naar de app
+            {t('login.backToApp')}
           </Link>
           <span className="text-ink-soft/30">&bull;</span>
           <Link to="/oefenen" className="text-sm font-semibold text-ink-soft hover:text-ink transition-colors">
-            Verder zonder account
+            {t('login.continueWithout')}
           </Link>
         </div>
 
         <LegalLinks />
       </div>
-
     </div>
   );
 }

@@ -38,6 +38,7 @@ import { useTafeltest } from '../hooks/useTafeltest';
 import { useDeeltest } from '../hooks/useDeeltest';
 import { useHoeveelVakjes } from '../hooks/useHoeveelVakjes';
 import { useStudent } from '../contexts/StudentContext';
+import { useI18n } from '../contexts/I18nContext';
 import type { ExerciseType, AnswerRange } from '../lib/types';
 import { ANSWER_RANGES } from '../lib/types';
 
@@ -89,6 +90,7 @@ export default function Home() {
   const { exerciseSlug } = useParams<{ exerciseSlug?: string }>();
   const navigate = useNavigate();
   const { activeStudent, activeSchool } = useStudent();
+  const { t } = useI18n();
   const timer = useTimer();
   const confetti = useConfetti();
   const game = useTableGame();
@@ -557,9 +559,9 @@ export default function Home() {
   const tablesLabel =
     game.selectionMode === 'answers'
       ? (game.selectedAnswerRanges.length === 0 ? '—' : game.selectedAnswerRanges.map(k => ANSWER_RANGES.find(r => r.key === k)?.label).join(', '))
-      : game.selectedTables.length === 10 ? 'Alle tafels'
+      : game.selectedTables.length === 10 ? t('home.allTables')
       : game.selectedTables.length === 0 ? '—'
-      : `Tafels ${game.selectedTables.join(', ')}`;
+      : `${t('home.tables')} ${game.selectedTables.join(', ')}`;
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -571,8 +573,8 @@ export default function Home() {
         {appPhase === 'pick' && (
           <div className="pt-8 space-y-4">
             <div className="text-center">
-              <h2 className="font-fredoka font-bold text-2xl text-ink">Kies een oefening</h2>
-              <p className="text-sm font-semibold text-ink-soft mt-1">Selecteer het type om te beginnen</p>
+              <h2 className="font-fredoka font-bold text-2xl text-ink">{t('home.pickTitle')}</h2>
+              <p className="text-sm font-semibold text-ink-soft mt-1">{t('home.pickSubtitle')}</p>
             </div>
             <ExerciseSelector mode="pick" value={game.exerciseType} onChange={handlePickExercise} />
           </div>
@@ -588,7 +590,7 @@ export default function Home() {
               className="flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-brand transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
-              Andere oefening
+              {t('home.otherExercise')}
             </button>
 
             {/* Exercise type dropdown */}
@@ -609,7 +611,7 @@ export default function Home() {
                           : 'bg-white text-ink-soft hover:bg-brand-tint'
                       }`}
                     >
-                      Op tafel
+                      {t('home.onTable')}
                     </button>
                     <button
                       onClick={() => game.setSelectionMode('answers')}
@@ -619,7 +621,7 @@ export default function Home() {
                           : 'bg-white text-ink-soft hover:bg-brand-tint'
                       }`}
                     >
-                      Op antwoord
+                      {t('home.onAnswer')}
                     </button>
                   </div>
                 )}
@@ -646,7 +648,7 @@ export default function Home() {
                       onClick={toggleAllTables}
                       className="w-full py-2 bg-white border border-line text-ink-soft font-fredoka font-semibold text-sm rounded-lg hover:bg-brand-tint transition-colors"
                     >
-                      {game.selectedTables.length === 10 ? 'Alles uit' : 'Alles aan'}
+                      {game.selectedTables.length === 10 ? t('home.allOff') : t('home.allOn')}
                     </button>
                   </>
                 )}
@@ -688,7 +690,7 @@ export default function Home() {
             {/* Per-type settings */}
             {game.exerciseType === 'square' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
-                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Opties</p>
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('home.options')}</p>
                 <ModeSelector value={game.gameMode} onChange={game.setGameMode} />
                 <Settings
                   halfTable={game.halfTable}
@@ -703,7 +705,7 @@ export default function Home() {
 
             {game.exerciseType === 'zoek-fout' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
-                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Opties</p>
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('home.options')}</p>
                 <Settings
                   halfTable={game.halfTable}
                   onHalfTable={game.setHalfTable}
@@ -724,7 +726,7 @@ export default function Home() {
                     onChange={e => game.setQuizShowAll(e.target.checked)}
                     className="w-4 h-4 accent-brand"
                   />
-                  Start met alle vakjes zichtbaar
+                  {t('home.startWithVisible')}
                 </label>
               </div>
             )}
@@ -738,7 +740,7 @@ export default function Home() {
                     onChange={e => tafeltest.handleSecondFactorChange(e.target.checked)}
                     className="w-4 h-4 accent-brand"
                   />
-                  Tweede factor (bijv. 1×2, 5×2 voor tafel van 2)
+                  {t('home.secondFactor')}
                 </label>
                 <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
                   <input
@@ -747,7 +749,7 @@ export default function Home() {
                     onChange={e => setTafeltestTableAllowed(e.target.checked)}
                     className="w-4 h-4 accent-brand"
                   />
-                  Tafelvierkant beschikbaar tijdens de toets
+                  {t('home.tableSquareAvailable')}
                 </label>
               </div>
             )}
@@ -761,7 +763,7 @@ export default function Home() {
                     onChange={e => deeltest.handleSecondFactorChange(e.target.checked)}
                     className="w-4 h-4 accent-brand"
                   />
-                  Alleen als deler (bijv. 6:2, 8:2 voor tafel van 2)
+                  {t('home.onlyAsDivisor')}
                 </label>
                 <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
                   <input
@@ -770,14 +772,14 @@ export default function Home() {
                     onChange={e => setDeeltestTableAllowed(e.target.checked)}
                     className="w-4 h-4 accent-brand"
                   />
-                  Tafelvierkant beschikbaar tijdens de toets
+                  {t('home.tableSquareAvailable')}
                 </label>
               </div>
             )}
 
             {(game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte') && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-2">
-                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuktype</p>
+                <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('home.fractionType')}</p>
                 {(['stambreuk', 'echt'] as FractionType[]).map(type => {
                   const isStam = type === 'stambreuk';
                   const checked = tafelbreukTypes.includes(type);
@@ -796,7 +798,7 @@ export default function Home() {
                       />
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-bold text-sm text-ink leading-tight">
-                          {isStam ? 'Stambreuken' : 'Echte breuken'}
+                          {isStam ? t('home.unitFractions') : t('home.realFractions')}
                         </p>
                         <span className="text-[11px] font-semibold text-ink-soft flex items-center gap-1">
                           bijv.{' '}
@@ -817,7 +819,7 @@ export default function Home() {
             {game.exerciseType === 'volgorde' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-4">
                 <div className="space-y-2">
-                  <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Richting</p>
+                  <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('home.direction')}</p>
                   {(['oplopend', 'aflopend'] as VolgordeDirection[]).map(dir => (
                     <label key={dir} className="flex items-center gap-3 cursor-pointer select-none">
                       <input
@@ -837,7 +839,7 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Verwarrers</p>
+                  <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('home.distractors')}</p>
                   {(['eenvoudig', 'moeilijk'] as VolgordeDifficulty[]).map(diff => (
                     <label key={diff} className="flex items-center gap-3 cursor-pointer select-none">
                       <input
@@ -873,18 +875,18 @@ export default function Home() {
               className="w-full flex items-center justify-center gap-2.5 py-4 bg-brand hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-white font-fredoka font-bold text-lg rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
             >
               <Play className="w-5 h-5 fill-current" />
-              Start oefening
+              {t('home.startExercise')}
             </button>
 
             {((game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte') || (game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.selectionMode === 'tables'))
               && game.selectedTables.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
-                Selecteer minimaal één tafel om te starten.
+                {t('home.selectTableFirst')}
               </p>
             )}
             {game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'breuk_oppervlakte' && game.selectionMode === 'answers' && game.selectedAnswerRanges.length === 0 && (
               <p className="text-center text-xs font-semibold text-ink-soft">
-                Selecteer minimaal één antwoordbereik om te starten.
+                {t('home.selectRangeFirst')}
               </p>
             )}
           </div>
@@ -903,7 +905,7 @@ export default function Home() {
                 {game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && (
                   <span className="text-xs font-bold text-ink-soft truncate">
                     {(game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte')
-                      ? (game.selectedTables.length === 10 ? 'Alle tafels' : `Tafels ${game.selectedTables.join(', ')}`)
+                      ? (game.selectedTables.length === 10 ? t('home.allTables') : `${t('home.tables')} ${game.selectedTables.join(', ')}`)
                       : tablesLabel
                     }
                   </span>
@@ -915,7 +917,7 @@ export default function Home() {
                   className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-brand-tint border border-line text-ink font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0 ml-3"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Terug
+                  {t('home.back')}
                 </button>
               ) : (
                 <div className="flex items-center gap-2 flex-shrink-0 ml-3">
@@ -957,7 +959,7 @@ export default function Home() {
                       }`}
                     >
                       <Lightbulb className="w-4 h-4" />
-                      Hint
+                      {t('home.hint')}
                     </button>
                   )}
                   <button
@@ -965,7 +967,7 @@ export default function Home() {
                     className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 font-fredoka font-semibold text-sm rounded-xl transition-colors"
                   >
                     <StopCircle className="w-4 h-4" />
-                    Stop
+                    {t('home.stop')}
                   </button>
                 </div>
               )}
@@ -1028,22 +1030,22 @@ export default function Home() {
             {isHoeveelVakjes && hoeveelVakjes.phase === 'done' && (
               <div className="bg-white border border-line rounded-2xl shadow-sm p-6 text-center space-y-4">
                 <div className="text-5xl">🎉</div>
-                <p className="font-fredoka font-bold text-2xl text-ink">Klaar!</p>
+                <p className="font-fredoka font-bold text-2xl text-ink">{t('home.done')}</p>
                 <p className="font-fredoka text-base text-ink-soft">
-                  {hoeveelVakjes.correctCount} van de {hoeveelVakjes.questions.length} goed
-                  {hoeveelVakjes.mistakeCount > 0 && ` (${hoeveelVakjes.mistakeCount} fout)`}
+                  {hoeveelVakjes.correctCount} {t('home.of')} {hoeveelVakjes.questions.length} {t('home.correct')}
+                  {hoeveelVakjes.mistakeCount > 0 && ` (${hoeveelVakjes.mistakeCount} ${t('home.wrong')})`}
                 </p>
                 <button
                   onClick={() => { hoeveelVakjes.start(game.selectedTables, 20); timer.reset(); timer.start(); }}
                   className="w-full py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors"
                 >
-                  Nog een keer
+                  {t('home.tryAgain')}
                 </button>
                 <button
                   onClick={() => { hoeveelVakjes.reset(); setAppPhase('pick'); navigate('/oefenen'); }}
                   className="w-full py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors"
                 >
-                  Andere oefening
+                  {t('home.otherExercise')}
                 </button>
               </div>
             )}

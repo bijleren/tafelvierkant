@@ -7,57 +7,69 @@ import {
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useStudent } from '../../contexts/StudentContext';
+import { useI18n } from '../../contexts/I18nContext';
 import ExerciseAnimation from './ExerciseAnimation';
 
-const GROUPS = [
-  {
-    label: 'Tafelvierkant',
-    items: [
-      { value: 'view'      as ExerciseType, label: 'Ingevuld bekijken',             desc: 'Bekijk het volledige vierkant',           icon: Eye },
-      { value: 'square'   as ExerciseType, label: 'Vul tafelvierkant aan',        desc: 'Sleep de tegels op de juiste plek',       icon: LayoutGrid },
-      { value: 'quiz'     as ExerciseType, label: 'Los tafel op met tafelvierkant', desc: 'Klik op het antwoord op de tafel',       icon: HelpCircle },
-      { value: 'zoek-fout' as ExerciseType, label: 'Zoek de fout',                desc: 'Vind het foutieve getal in het vierkant', icon: ScanSearch },
-    ],
-  },
-  {
-    label: 'Tafels (her)kennen',
-    items: [
-      { value: 'tafeltest'  as ExerciseType, label: 'Tafeltest ×',       desc: 'Typ het product zo snel mogelijk',       icon: ClipboardList, locked: true },
-      { value: 'deeltest'   as ExerciseType, label: 'Tafeltest :',       desc: 'Typ het quotiënt zo snel mogelijk',      icon: ClipboardList, locked: true },
-      { value: 'herkenning' as ExerciseType, label: 'Herkenning',       desc: 'Welke tafel hoort dit getal bij?',        icon: Search },
-      { value: 'volgorde'   as ExerciseType, label: 'Tafel in volgorde', desc: 'Klik de tafels in de juiste volgorde',   icon: ArrowRight },
-    ],
-  },
-  {
-    label: 'Tafels en breuken',
-    items: [
-      { value: 'breuken'            as ExerciseType, label: 'Breuken vereenvoudigen',  desc: 'Vereenvoudig breuken met de tabel',            icon: Divide },
-      { value: 'tafelbreuken'       as ExerciseType, label: 'Tafels in breuken',       desc: 'Herhaal de tafels via breuken',                icon: Percent },
-      { value: 'breuken_vergelijken' as ExerciseType, label: 'Breuken vergelijken',    desc: 'Zijn de twee breuken gelijk? Gebruik het tafelvierkant', icon: ArrowRight },
-    ],
-  },
-  {
-    label: 'Tafels aanleren',
-    items: [
-      { value: 'patronen'  as ExerciseType, label: 'Patronen',  desc: 'Typ de tafel stap voor stap — ontdek het patroon', icon: Sparkles },
-      { value: 'aanvullen' as ExerciseType, label: 'Aanvullen', desc: 'Vul het ontbrekende getal in de tafel aan',          icon: PenLine },
-    ],
-  },
-  {
-    label: 'Tafels en oppervlakte',
-    items: [
-      { value: 'hoeveel_vakjes'    as ExerciseType, label: 'Hoeveel vakjes?',          desc: 'Tel het rechthoek en klik op het antwoord', icon: Grid3x3 },
-      { value: 'breuk_oppervlakte' as ExerciseType, label: 'Breuk van een oppervlakte', desc: 'Zie de breuk als oppervlakte en type het antwoord', icon: Percent },
-    ],
-  },
-] as const;
+type OptionDef = {
+  value: ExerciseType;
+  labelKey: string;
+  descKey: string;
+  icon: React.FC<{ className?: string }>;
+  locked?: true;
+};
 
-// Flat list for the dropdown (needed for lookup)
+type GroupDef = {
+  labelKey: string;
+  items: OptionDef[];
+};
+
+const GROUPS: GroupDef[] = [
+  {
+    labelKey: 'exercises.groups.square',
+    items: [
+      { value: 'view',       labelKey: 'exercises.view.name',       descKey: 'exercises.view.desc',       icon: Eye },
+      { value: 'square',     labelKey: 'exercises.square.name',     descKey: 'exercises.square.desc',     icon: LayoutGrid },
+      { value: 'quiz',       labelKey: 'exercises.quiz.name',       descKey: 'exercises.quiz.desc',       icon: HelpCircle },
+      { value: 'zoek-fout',  labelKey: 'exercises.zoek-fout.name',  descKey: 'exercises.zoek-fout.desc',  icon: ScanSearch },
+    ],
+  },
+  {
+    labelKey: 'exercises.groups.recognize',
+    items: [
+      { value: 'tafeltest',  labelKey: 'exercises.tafeltest.name',  descKey: 'exercises.tafeltest.desc',  icon: ClipboardList, locked: true },
+      { value: 'deeltest',   labelKey: 'exercises.deeltest.name',   descKey: 'exercises.deeltest.desc',   icon: ClipboardList, locked: true },
+      { value: 'herkenning', labelKey: 'exercises.herkenning.name', descKey: 'exercises.herkenning.desc', icon: Search },
+      { value: 'volgorde',   labelKey: 'exercises.volgorde.name',   descKey: 'exercises.volgorde.desc',   icon: ArrowRight },
+    ],
+  },
+  {
+    labelKey: 'exercises.groups.fractions',
+    items: [
+      { value: 'breuken',             labelKey: 'exercises.breuken.name',             descKey: 'exercises.breuken.desc',             icon: Divide },
+      { value: 'tafelbreuken',        labelKey: 'exercises.tafelbreuken.name',        descKey: 'exercises.tafelbreuken.desc',        icon: Percent },
+      { value: 'breuken_vergelijken', labelKey: 'exercises.breuken_vergelijken.name', descKey: 'exercises.breuken_vergelijken.desc', icon: ArrowRight },
+    ],
+  },
+  {
+    labelKey: 'exercises.groups.learn',
+    items: [
+      { value: 'patronen',  labelKey: 'exercises.patronen.name',  descKey: 'exercises.patronen.desc',  icon: Sparkles },
+      { value: 'aanvullen', labelKey: 'exercises.aanvullen.name', descKey: 'exercises.aanvullen.desc', icon: PenLine },
+    ],
+  },
+  {
+    labelKey: 'exercises.groups.surface',
+    items: [
+      { value: 'hoeveel_vakjes',    labelKey: 'exercises.hoeveel_vakjes.name',    descKey: 'exercises.hoeveel_vakjes.desc',    icon: Grid3x3 },
+      { value: 'breuk_oppervlakte', labelKey: 'exercises.breuk_oppervlakte.name', descKey: 'exercises.breuk_oppervlakte.desc', icon: Percent },
+    ],
+  },
+];
+
 const OPTIONS = GROUPS.flatMap(g => g.items);
 
-// ─── Guest modal ──────────────────────────────────────────────────────────────
-
 function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
@@ -77,11 +89,10 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
             </button>
           </div>
           <h2 className="font-fredoka font-bold text-xl text-ink mt-3 leading-tight">
-            Tafeltest vereist een account
+            {t('exercises.guestModal.title')}
           </h2>
           <p className="text-sm font-semibold text-ink-soft mt-1.5 leading-relaxed">
-            De Tafeltest slaat resultaten op per leerling en toont gedetailleerde analyses.
-            Daarvoor heb je een account en een leerlingprofiel nodig.
+            {t('exercises.guestModal.body')}
           </p>
         </div>
         <div className="px-6 py-5 space-y-2.5">
@@ -91,7 +102,7 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
             className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-xl transition-colors shadow-sm"
           >
             <UserPlus className="w-4 h-4" />
-            Account aanmaken
+            {t('exercises.guestModal.createAccount')}
           </Link>
           <Link
             to="/login"
@@ -99,18 +110,16 @@ function TafeltestGuestModal({ onClose }: { onClose: () => void }) {
             className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors"
           >
             <LogIn className="w-4 h-4" />
-            Inloggen
+            {t('exercises.guestModal.login')}
           </Link>
           <p className="text-center text-xs font-semibold text-ink-soft pt-1">
-            Ontdek 3 weken de app. Kies nadien zelf hoeveel je het waard vindt.
+            {t('exercises.guestModal.trial')}
           </p>
         </div>
       </div>
     </div>
   );
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 interface Props {
   mode: 'pick' | 'dropdown';
@@ -121,6 +130,7 @@ interface Props {
 export default function ExerciseSelector({ mode, value, onChange }: Props) {
   const { user } = useAuth();
   const { activeStudent } = useStudent();
+  const { t } = useI18n();
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -137,26 +147,24 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [dropdownOpen]);
 
-  function handleSelect(opt: typeof OPTIONS[number]) {
+  function handleSelect(opt: OptionDef) {
     if (opt.locked && !canTafeltest) { setShowGuestModal(true); return; }
     onChange(opt.value);
     setDropdownOpen(false);
   }
-
-  // ── Pick mode: big cards ──────────────────────────────────────────────────
 
   if (mode === 'pick') {
     return (
       <>
         <div className="space-y-5">
           {GROUPS.map(group => (
-            <div key={group.label}>
+            <div key={group.labelKey}>
               <p className="text-[11px] font-bold text-ink-soft uppercase tracking-widest mb-2 px-0.5">
-                {group.label}
+                {t(group.labelKey)}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {group.items.map(opt => {
-                  const locked = 'locked' in opt && opt.locked && !canTafeltest;
+                  const locked = opt.locked && !canTafeltest;
                   const Icon = opt.icon;
                   return (
                     <button
@@ -171,8 +179,8 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
                         <ExerciseAnimation type={opt.value} />
                       </div>
                       <div>
-                        <p className="font-fredoka font-semibold text-sm text-ink leading-tight">{opt.label}</p>
-                        <p className="text-[11px] font-semibold text-ink-soft mt-0.5 leading-relaxed">{opt.desc}</p>
+                        <p className="font-fredoka font-semibold text-sm text-ink leading-tight">{t(opt.labelKey)}</p>
+                        <p className="text-[11px] font-semibold text-ink-soft mt-0.5 leading-relaxed">{t(opt.descKey)}</p>
                       </div>
                     </button>
                   );
@@ -185,8 +193,6 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
       </>
     );
   }
-
-  // ── Dropdown mode: compact selector ──────────────────────────────────────
 
   const selectedOpt = OPTIONS.find(o => o.value === value);
   const SelectedIcon = selectedOpt?.icon ?? LayoutGrid;
@@ -201,26 +207,26 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
           <div className="w-7 h-7 rounded-lg bg-brand-tint border border-brand-soft flex items-center justify-center text-brand flex-shrink-0">
             <SelectedIcon className="w-3.5 h-3.5" />
           </div>
-          <span className="flex-1 font-fredoka font-semibold text-ink">{selectedOpt?.label}</span>
+          <span className="flex-1 font-fredoka font-semibold text-ink">{selectedOpt ? t(selectedOpt.labelKey) : ''}</span>
           <ChevronDown className={`w-4 h-4 text-ink-soft flex-shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
         </button>
 
         {dropdownOpen && (
           <div className="absolute left-0 top-[calc(100%+6px)] w-full bg-white border border-line rounded-xl shadow-xl z-20 overflow-hidden">
             {GROUPS.map((group, gi) => (
-              <div key={group.label}>
+              <div key={group.labelKey}>
                 {gi > 0 && <div className="h-px bg-line mx-0" />}
                 <div className="px-4 pt-2.5 pb-1">
-                  <p className="text-[10px] font-bold text-ink-soft uppercase tracking-widest">{group.label}</p>
+                  <p className="text-[10px] font-bold text-ink-soft uppercase tracking-widest">{t(group.labelKey)}</p>
                 </div>
                 {group.items.map(opt => {
-                  const locked = 'locked' in opt && opt.locked && !canTafeltest;
+                  const locked = opt.locked && !canTafeltest;
                   const Icon = opt.icon;
                   const isSelected = value === opt.value;
                   return (
                     <button
                       key={opt.value}
-                      onClick={() => handleSelect(opt as typeof OPTIONS[number])}
+                      onClick={() => handleSelect(opt)}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                         isSelected ? 'bg-brand-tint' : 'hover:bg-brand-tint/40'
                       }`}
@@ -232,9 +238,9 @@ export default function ExerciseSelector({ mode, value, onChange }: Props) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`font-fredoka font-semibold text-sm leading-tight ${isSelected ? 'text-brand' : 'text-ink'}`}>
-                          {opt.label}
+                          {t(opt.labelKey)}
                         </p>
-                        <p className="text-[11px] font-semibold text-ink-soft">{opt.desc}</p>
+                        <p className="text-[11px] font-semibold text-ink-soft">{t(opt.descKey)}</p>
                       </div>
                       {locked && <Lock className="w-3.5 h-3.5 text-ink-soft/40 flex-shrink-0" />}
                       {isSelected && !locked && <Check className="w-3.5 h-3.5 text-brand flex-shrink-0" />}

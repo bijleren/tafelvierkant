@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useStudent } from '../contexts/StudentContext';
+import { useI18n } from '../contexts/I18nContext';
 import { StudentAvatar } from './StudentPicker';
 import type { TafeltestQuestion } from '../lib/types';
 import TafeltestHeatmap from '../components/app/TafeltestHeatmap';
@@ -161,6 +162,7 @@ function dateRangeStart(range: DateRange): Date | null {
 }
 
 function OefenTab({ studentId }: { studentId: string }) {
+  const { t } = useI18n();
   const [sessions, setSessions] = useState<ExerciseSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState<ExerciseType | 'all'>('all');
@@ -195,7 +197,7 @@ function OefenTab({ studentId }: { studentId: string }) {
   }, [sessions, typeFilter, dateRange]);
 
   if (loading) return <Spinner />;
-  if (sessions.length === 0) return <EmptyState label="Nog geen oefensessies opgeslagen" />;
+  if (sessions.length === 0) return <EmptyState label={t('history.noSessionsYet')} />;
 
   const totalSessions = filtered.length;
   const totalPracticeTime = filtered.reduce((s, r) => s + r.duration_seconds, 0);
@@ -209,10 +211,10 @@ function OefenTab({ studentId }: { studentId: string }) {
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { val: totalSessions, lbl: 'sessies' },
-          { val: `${avgScore}%`, lbl: 'gem. nauwkeurigheid' },
-          { val: formatDuration(totalPracticeTime), lbl: 'totale tijd' },
-          { val: completedCount, lbl: 'afgerond' },
+          { val: totalSessions, lbl: t('history.sessionsCount') },
+          { val: `${avgScore}%`, lbl: t('history.avgAccuracy') },
+          { val: formatDuration(totalPracticeTime), lbl: t('history.totalTime') },
+          { val: completedCount, lbl: t('history.completed') },
         ].map(({ val, lbl }) => (
           <div key={lbl} className="bg-white border border-line rounded-2xl p-4 text-center">
             <div className="text-2xl font-fredoka font-bold text-ink">{val}</div>
@@ -223,11 +225,11 @@ function OefenTab({ studentId }: { studentId: string }) {
 
       {sessions.length >= 3 && typeFilter === 'all' && (
         <div className="bg-white border border-line rounded-2xl p-4">
-          <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Score verloop</p>
+          <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">{t('history.scoreProgress')}</p>
           <MiniSparkline sessions={sessions} />
           <div className="flex justify-between mt-1">
-            <span className="text-[11px] font-semibold text-ink-soft">ouder</span>
-            <span className="text-[11px] font-semibold text-ink-soft">recent</span>
+            <span className="text-[11px] font-semibold text-ink-soft">{t('history.older')}</span>
+            <span className="text-[11px] font-semibold text-ink-soft">{t('history.recent')}</span>
           </div>
         </div>
       )}
@@ -236,13 +238,13 @@ function OefenTab({ studentId }: { studentId: string }) {
       <div className="bg-white border border-line rounded-2xl p-4 space-y-3">
         <div className="flex items-center gap-1.5 text-xs font-bold text-ink-soft uppercase tracking-wide">
           <Filter className="w-3.5 h-3.5" />
-          Filters
+          {t('history.filters')}
         </div>
 
         {/* Type filter */}
         {presentTypes.length > 1 && (
           <div>
-            <p className="text-[11px] font-semibold text-ink-soft mb-1.5">Oefentype</p>
+            <p className="text-[11px] font-semibold text-ink-soft mb-1.5">{t('history.exerciseType')}</p>
             <div className="flex flex-wrap gap-1.5">
               <button
                 onClick={() => setTypeFilter('all')}
@@ -252,7 +254,7 @@ function OefenTab({ studentId }: { studentId: string }) {
                     : 'bg-white border-line text-ink-soft hover:border-brand-soft hover:text-ink'
                 }`}
               >
-                Alles
+                {t('history.all')}
               </button>
               {presentTypes.map(t => (
                 <button
@@ -273,7 +275,7 @@ function OefenTab({ studentId }: { studentId: string }) {
 
         {/* Date range filter */}
         <div>
-          <p className="text-[11px] font-semibold text-ink-soft mb-1.5">Periode</p>
+          <p className="text-[11px] font-semibold text-ink-soft mb-1.5">{t('history.period')}</p>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(DATE_RANGE_LABELS) as DateRange[]).map(r => (
               <button
@@ -294,14 +296,14 @@ function OefenTab({ studentId }: { studentId: string }) {
 
       <div className="space-y-2">
         <p className="text-xs font-bold text-ink-soft uppercase tracking-wide px-1">
-          Sessiehistorie
+          {t('history.sessionHistory')}
           {filtered.length !== sessions.length && (
-            <span className="ml-1.5 font-semibold normal-case text-brand">({filtered.length} van {sessions.length})</span>
+            <span className="ml-1.5 font-semibold normal-case text-brand">({filtered.length} {t('history.of')} {sessions.length})</span>
           )}
         </p>
         {filtered.length === 0 ? (
           <div className="bg-white border border-line rounded-2xl p-8 text-center">
-            <p className="font-fredoka font-bold text-base text-ink-soft">Geen sessies gevonden voor deze filters</p>
+            <p className="font-fredoka font-bold text-base text-ink-soft">{t('history.noSessionsFound')}</p>
           </div>
         ) : filtered.map(s => {
           const isZoekFout = s.exercise_type === 'zoek-fout';
@@ -695,6 +697,7 @@ function DeeltestSessionCard({ session }: { session: TafeltestSession }) {
 type TestSubTab = 'vermenigvuldigen' | 'delen';
 
 function TestdataTab({ studentId }: { studentId: string }) {
+  const { t } = useI18n();
   const [tafeltestSessions, setTafeltestSessions] = useState<TafeltestSession[]>([]);
   const [deeltestSessions, setDeeltestSessions] = useState<TafeltestSession[]>([]);
   const [loading, setLoading] = useState(true);
@@ -750,7 +753,7 @@ function TestdataTab({ studentId }: { studentId: string }) {
             subTab === 'vermenigvuldigen' ? 'bg-brand text-white shadow-sm' : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
           }`}
         >
-          × Vermenigvuldigen
+          {t('history.multiply')}
           {tafeltestSessions.length > 0 && (
             <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1 rounded-full text-[10px] font-bold ${subTab === 'vermenigvuldigen' ? 'bg-white/25 text-white' : 'bg-brand-tint text-brand-dark border border-brand-soft'}`}>
               {tafeltestSessions.length}
@@ -763,7 +766,7 @@ function TestdataTab({ studentId }: { studentId: string }) {
             subTab === 'delen' ? 'bg-brand text-white shadow-sm' : 'text-ink-soft hover:text-ink hover:bg-brand-tint'
           }`}
         >
-          : Delen
+          {t('history.divide')}
           {deeltestSessions.length > 0 && (
             <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1 rounded-full text-[10px] font-bold ${subTab === 'delen' ? 'bg-white/25 text-white' : 'bg-brand-tint text-brand-dark border border-brand-soft'}`}>
               {deeltestSessions.length}
@@ -832,6 +835,7 @@ type Tab = 'oefenen' | 'testdata';
 
 export default function History() {
   const { activeStudent, activeSchool } = useStudent();
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>('oefenen');
   const [testCount, setTestCount] = useState<number | null>(null);
 
@@ -855,7 +859,7 @@ export default function History() {
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand transition-colors mb-4"
           >
             <ChevronLeft className="w-4 h-4" />
-            Terug naar oefenen
+            {t('history.backToPractice')}
           </Link>
           <div className="flex items-center gap-3">
             <StudentAvatar student={activeStudent} size="lg" />
@@ -879,7 +883,7 @@ export default function History() {
             }`}
           >
             <Grid3X3 className="w-4 h-4 flex-shrink-0" />
-            Oefensessies
+            {t('history.sessions')}
           </button>
           <button
             onClick={() => setTab('testdata')}
@@ -890,7 +894,7 @@ export default function History() {
             }`}
           >
             <ClipboardList className="w-4 h-4 flex-shrink-0" />
-            Testdata
+            {t('history.testData')}
             {testCount !== null && testCount > 0 && (
               <span className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
                 tab === 'testdata'
