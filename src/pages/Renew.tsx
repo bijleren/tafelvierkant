@@ -171,7 +171,7 @@ export default function Renew() {
                 nu <strong className="text-ink">volledige en onbeperkte toegang</strong> hebt tot alle functies, zonder dat je iets hoeft te doen.
               </p>
               <p>
-                Binnenkort lanceren we een 90-dagen licentiesysteem op basis van
+                Binnenkort lanceren we een 30-dagen licentiesysteem op basis van
                 <em className="text-ink"> Pay What You Want</em> — waarbij jij kiest hoeveel je het waard vindt.
                 Zodra dat systeem klaar is, laten we je weten hoe je een licentie kunt activeren.
               </p>
@@ -228,7 +228,7 @@ export default function Renew() {
           </div>
           <h1 className="font-fredoka font-bold text-3xl text-ink mb-1">Licentie verlengen</h1>
           <p className="text-sm font-semibold text-ink-soft">
-            90 dagen volledige toegang — jij kiest de prijs
+            30 dagen volledige toegang — jij kiest de prijs
           </p>
         </div>
 
@@ -374,7 +374,7 @@ export default function Renew() {
                 ? new Date(Math.max(Date.now(), new Date(licenseStatus.valid_until).getTime()))
                 : new Date();
               const until = new Date(base);
-              until.setDate(until.getDate() + 90);
+              until.setDate(until.getDate() + 30);
               const untilStr = until.toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
               return (
             <div className="px-6 pb-6 flex flex-col gap-2.5">
