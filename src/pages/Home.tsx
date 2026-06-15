@@ -107,6 +107,8 @@ export default function Home() {
   const [tafelbreukStopping, setTafelbreukStopping] = useState(false);
   const [breukOppervlakteStopping, setBreukOppervlakteStopping] = useState(false);
   const [breukOppervlakteHint, setBreukOppervlakteHint] = useState(false);
+  const [breukVergelijkenCorrect, setBreukVergelijkenCorrect] = useState(0);
+  const [breukVergelijkenMistakes, setBreukVergelijkenMistakes] = useState(0);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [draggingValue, setDraggingValue] = useState<number | null>(null);
   const [stopSnapshot, setStopSnapshot] = useState<SessionSnapshot | null>(null);
@@ -243,6 +245,8 @@ export default function Home() {
     setTafelbreukStopping(false);
     setBreukOppervlakteStopping(false);
     setBreukOppervlakteHint(false);
+    setBreukVergelijkenCorrect(0);
+    setBreukVergelijkenMistakes(0);
     runStartRef.current = Date.now();
     liveStatsRef.current = { correct: 0, mistakes: 0 };
     if (isTafeltest) {
@@ -257,7 +261,7 @@ export default function Home() {
       hoeveelVakjes.start(game.selectedTables, 20);
       timer.reset();
       timer.start();
-    } else if (game.exerciseType === 'herkenning') {
+    } else if (game.exerciseType === 'herkenning' || game.exerciseType === 'breuken_vergelijken') {
       timer.reset();
       timer.start();
     }
@@ -326,7 +330,7 @@ export default function Home() {
       }, false);
       hoeveelVakjes.reset();
     } else if (et !== 'view') {
-      if (et === 'herkenning') timer.stop();
+      if (et === 'herkenning' || et === 'breuken_vergelijken') timer.stop();
       // For zoek-fout: rounds completed; for herkenning: total questions attempted
       const totalActive = et === 'zoek-fout'
         ? liveStatsRef.current.correct
@@ -930,6 +934,19 @@ export default function Home() {
                       </span>
                     </>
                   )}
+                  {game.exerciseType === 'breuken_vergelijken' && (
+                    <>
+                      <span className="font-fredoka font-bold text-sm text-ink tabular-nums bg-brand-tint border border-brand-soft px-2.5 py-1.5 rounded-xl">
+                        {timer.timeStr}
+                      </span>
+                      <span className="font-fredoka font-bold text-sm text-green-600 bg-green-50 border border-green-200 px-2.5 py-1.5 rounded-xl tabular-nums">
+                        ✓ {breukVergelijkenCorrect}
+                      </span>
+                      <span className="font-fredoka font-bold text-sm text-red-500 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-xl tabular-nums">
+                        ✗ {breukVergelijkenMistakes}
+                      </span>
+                    </>
+                  )}
                   {isBreukOppervlakte && (
                     <button
                       onClick={() => setBreukOppervlakteHint(v => !v)}
@@ -1042,8 +1059,8 @@ export default function Home() {
             {/* ── Breuken vergelijken ── */}
             {game.exerciseType === 'breuken_vergelijken' && (
               <BreukenVergelijkenExercise
-                onCorrect={() => { liveStatsRef.current.correct++; }}
-                onMistake={() => { liveStatsRef.current.mistakes++; }}
+                onCorrect={() => { liveStatsRef.current.correct++; setBreukVergelijkenCorrect(c => c + 1); }}
+                onMistake={() => { liveStatsRef.current.mistakes++; setBreukVergelijkenMistakes(m => m + 1); }}
               />
             )}
 
