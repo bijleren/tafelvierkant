@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, CheckCircle2, School, Heart, RefreshCw,
-  Shield, ChevronRight, Star, Sparkles, Building2, Home, Clock, Loader2,
+  Shield, Star, Sparkles, Building2, Home, Clock, Loader2,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudent } from '../contexts/StudentContext';
@@ -229,18 +229,21 @@ export default function Pricing() {
 
         {/* CTA row */}
         <div className="mt-5 flex flex-col sm:flex-row items-center gap-3">
-          <Link
-            to="/register"
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-2xl shadow transition-all hover:-translate-y-0.5"
-          >
-            Probeer 90 dagen <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            to="/oefenen"
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-2xl border border-line shadow-sm transition-all hover:-translate-y-0.5"
-          >
-            Eerst uitproberen <ChevronRight className="w-4 h-4" />
-          </Link>
+          {user ? (
+            <Link
+              to="/renew"
+              className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-2xl shadow transition-all hover:-translate-y-0.5"
+            >
+              Start licentie <ArrowRight className="w-4 h-4" />
+            </Link>
+          ) : (
+            <Link
+              to="/register"
+              className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-base rounded-2xl shadow transition-all hover:-translate-y-0.5"
+            >
+              Registreer en probeer eerst <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
         </div>
 
         <p className="text-center text-xs font-semibold text-ink-soft mt-3">
