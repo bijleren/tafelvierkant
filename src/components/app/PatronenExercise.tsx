@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { RotateCcw, RefreshCw, Trophy } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 export interface PatronenProps {
   selectedTables: number[];
@@ -177,6 +178,7 @@ function InputCell({ multiplier, value, confirmed, active, ghost, onChange, onFo
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function PatronenExercise({ selectedTables, onCorrect }: PatronenProps) {
+  const { t } = useI18n();
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   function pickRandom<T>(arr: T[]): T {
@@ -295,10 +297,10 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
       {/* Header */}
       <div className="bg-white border border-line rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-3">
         <div>
-          <span className="font-fredoka font-bold text-base text-ink">Tafel van {table}</span>
+          <span className="font-fredoka font-bold text-base text-ink">{t('exercise.tableOf')} {table}</span>
           {isEven && (
             <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-              patroon actief
+              {t('exercise.patronenPatternActive')}
             </span>
           )}
         </div>
@@ -404,9 +406,9 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
               <Trophy className="w-6 h-6 text-correct-line" />
             </div>
             <div>
-              <p className="font-fredoka font-bold text-lg text-ink">Klaar!</p>
+              <p className="font-fredoka font-bold text-lg text-ink">{t('exercise.done')}</p>
               <p className="text-sm font-semibold text-ink-soft">
-                Tafel van {table} voltooid in {timeStr}
+                {t('exercise.tableOf')} {table} {t('exercise.patronenCompletedIn')} {timeStr}
               </p>
             </div>
           </div>
@@ -415,7 +417,7 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
               onClick={handleRetry}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-brand-tint border border-line text-ink font-fredoka font-semibold text-sm rounded-xl transition-colors"
             >
-              <RotateCcw className="w-4 h-4" /> Opnieuw
+              <RotateCcw className="w-4 h-4" /> {t('exercise.retry')}
             </button>
             <button
               onClick={handleNext}
@@ -424,7 +426,7 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
               }`}
             >
               <RefreshCw className="w-4 h-4" />
-              {countdown !== null ? countdown : 'Nieuwe tafel'}
+              {countdown !== null ? countdown : t('exercise.newTable')}
             </button>
           </div>
         </div>
@@ -438,7 +440,7 @@ export default function PatronenExercise({ selectedTables, onCorrect }: Patronen
           onHighlight={n => setHighlighted(prev => prev === n ? null : n)}
         />
         <p className="text-xs font-semibold text-ink-soft px-1">
-          Tafel van {table} is al gemarkeerd — klik op een as om een andere tafel te vergelijken
+          {t('exercise.tableOf')} {table} {t('exercise.patronenTableNote')}
         </p>
       </div>
     </div>

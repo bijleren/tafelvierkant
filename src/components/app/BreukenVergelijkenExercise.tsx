@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { RefreshCw, ChevronRight, CheckCircle2, XCircle } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -208,6 +209,7 @@ function FractionTable({ clicked, highlightedRows, highlightedCols, preA, preB, 
 export default function BreukenVergelijkenExercise({
   onCorrect, onMistake,
 }: { onCorrect?: () => void; onMistake?: () => void }) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState<Question>(generateQuestion);
   const [clicked, setClicked] = useState<Set<string>>(new Set());
   const [answered, setAnswered] = useState(false);
@@ -273,9 +275,9 @@ export default function BreukenVergelijkenExercise({
     <div className="space-y-2">
       {/* Score header */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuken vergelijken</p>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.breukenVergelijkenLabel')}</p>
         {score.total > 0 && (
-          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} goed</p>
+          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} {t('exercise.breukenVergelijkenScoreGood')}</p>
         )}
       </div>
 
@@ -290,7 +292,7 @@ export default function BreukenVergelijkenExercise({
                 onClick={() => setClicked(new Set())}
                 className="text-[11px] font-semibold text-ink-soft hover:text-brand transition-colors"
               >
-                Markering wissen
+                {t('exercise.breukenVergelijkenClearMarking')}
               </button>
             </div>
           )}
@@ -310,12 +312,12 @@ export default function BreukenVergelijkenExercise({
           {/* Fractions */}
           <div className="flex items-center justify-center gap-3">
             <FractionDisplay
-              num={fractionA.num} den={fractionA.den} label="Breuk A"
+              num={fractionA.num} den={fractionA.den} label={t('exercise.breukenVergelijkenFractionA')}
               numColor="text-blue-700" denColor="text-blue-700"
             />
             <span className="font-fredoka font-bold text-xl text-ink-soft self-center mt-4">=?</span>
             <FractionDisplay
-              num={fractionB.num} den={fractionB.den} label="Breuk B"
+              num={fractionB.num} den={fractionB.den} label={t('exercise.breukenVergelijkenFractionB')}
               numColor="text-orange-600" denColor="text-orange-600"
             />
           </div>
@@ -323,7 +325,7 @@ export default function BreukenVergelijkenExercise({
           {/* Instruction */}
           {!answered && (
             <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 space-y-2">
-              <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Werkwijze</p>
+              <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.breukenVergelijkenMethod')}</p>
               <div className="space-y-1.5 text-[11px] font-semibold text-ink leading-snug">
                 <div className="flex items-center gap-1.5">
                   <span className="text-ink-soft">1.</span>
@@ -331,7 +333,7 @@ export default function BreukenVergelijkenExercise({
                   <NumBadge value={fractionA.num} variant="a" />
                   <span>en</span>
                   <NumBadge value={fractionB.num} variant="b" />
-                  <span>in dezelfde rij</span>
+                  <span>{t('exercise.breukenVergelijkenSameRow')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-ink-soft">2.</span>
@@ -339,10 +341,10 @@ export default function BreukenVergelijkenExercise({
                   <NumBadge value={fractionA.den} variant="a" />
                   <span>en</span>
                   <NumBadge value={fractionB.den} variant="b" />
-                  <span>in dezelfde rij</span>
+                  <span>{t('exercise.breukenVergelijkenSameRow')}</span>
                 </div>
                 <p className="text-ink-soft pt-0.5 border-t border-slate-200">
-                  Staan tellers en noemers in dezelfde kolom? Dan zijn de breuken <strong className="text-ink">gelijk</strong>.
+                  {t('exercise.breukenVergelijkenColExpl')}
                 </p>
               </div>
             </div>
@@ -357,7 +359,7 @@ export default function BreukenVergelijkenExercise({
                   : <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
                 }
                 <span className={`font-fredoka font-bold text-sm ${wasCorrect ? 'text-green-800' : 'text-red-700'}`}>
-                  {wasCorrect ? 'Correct!' : 'Fout!'}
+                  {wasCorrect ? t('exercise.correct') : t('exercise.wrong')}
                 </span>
               </div>
               <div className={`flex items-center gap-1 flex-wrap text-sm font-fredoka font-semibold ${wasCorrect ? 'text-green-800' : 'text-red-700'}`}>
@@ -371,19 +373,19 @@ export default function BreukenVergelijkenExercise({
           {/* Judge / Next buttons */}
           {!answered ? (
             <div className="space-y-1.5">
-              <p className="text-center text-sm font-bold text-ink">Zijn ze gelijk?</p>
+              <p className="text-center text-sm font-bold text-ink">{t('exercise.breukenVergelijkenJudgePrompt')}</p>
               <div className="flex gap-2">
                 <button
                   onClick={() => handleJudge(true)}
                   className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
                 >
-                  Ja
+                  {t('exercise.breukenVergelijkenYes')}
                 </button>
                 <button
                   onClick={() => handleJudge(false)}
                   className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
                 >
-                  Nee
+                  {t('exercise.breukenVergelijkenNo')}
                 </button>
               </div>
             </div>
@@ -396,14 +398,14 @@ export default function BreukenVergelijkenExercise({
                 }`}
               >
                 <ChevronRight className="w-4 h-4" />
-                {countdown !== null && wasCorrect ? `Volgende (${countdown})` : 'Volgende'}
+                {countdown !== null && wasCorrect ? `${t('exercise.next')} (${countdown})` : t('exercise.next')}
               </button>
               <button
                 onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
                 className="flex items-center justify-center gap-1 px-3 py-2 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                Opnieuw starten
+                {t('exercise.breukenVergelijkenRestart')}
               </button>
             </div>
           )}

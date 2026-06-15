@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { RefreshCw, ChevronRight } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -153,6 +154,7 @@ interface Props {
 const ALL_BUTTONS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export default function HerkenningExercise({ selectedTables, onCorrect, onMistake }: Props) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState<Question>(() => generateQuestion(selectedTables));
   const [phase, setPhase] = useState<Phase>('asking');
   const [chosen, setChosen] = useState<number | null>(null);
@@ -207,9 +209,9 @@ export default function HerkenningExercise({ selectedTables, onCorrect, onMistak
 
       {/* Score header */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Herkenning</p>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.herkenningLabel')}</p>
         {score.total > 0 && (
-          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} goed</p>
+          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} ${t('exercise.herkenningScoreGood')}</p>
         )}
       </div>
 
@@ -234,13 +236,13 @@ export default function HerkenningExercise({ selectedTables, onCorrect, onMistak
           <div className="flex-1 min-w-0">
             {phase === 'asking' ? (
               <p className="text-sm font-semibold text-ink-soft leading-snug">
-                Bij welke tafel pas{question.products.length > 1 ? 'sen' : 't'} dit?
+                {question.products.length > 1 ? t('exercise.herkenningWhichPl') : t('exercise.herkenningWhichSg')}
               </p>
             ) : (
               <p className={`text-sm font-bold leading-snug ${isCorrect ? 'text-ok-line' : 'text-wrong-line'}`}>
                 {isCorrect
-                  ? `Tafel ${chosen}.${validList.length > 1 ? ` Ook: ${validList.filter(v => v !== chosen).join(', ')}.` : ''}`
-                  : `Nee. Juist${validList.length > 1 ? 'e tafels' : 'e tafel'}: ${validList.join(', ')}.`
+                  ? `${t('exercise.herkenningTablePrefix')} ${chosen}.${validList.length > 1 ? ` ${t('exercise.herkenningAlso')} ${validList.filter(v => v !== chosen).join(', ')}.` : ''}`
+                  : `${validList.length > 1 ? t('exercise.herkenningWrongPl') : t('exercise.herkenningWrongSg')} ${validList.join(', ')}.`
                 }
               </p>
             )}
@@ -269,14 +271,14 @@ export default function HerkenningExercise({ selectedTables, onCorrect, onMistak
               }`}
             >
               <ChevronRight className="w-3.5 h-3.5" />
-              {countdown !== null ? countdown : 'Volgende'}
+              {countdown !== null ? countdown : t('exercise.next')}
             </button>
           ) : (
             <button
               onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
               className="flex-shrink-0 flex items-center justify-center gap-1 px-3 h-9 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
             >
-              <RefreshCw className="w-3 h-3" /> Nieuw
+              <RefreshCw className="w-3 h-3" /> {t('exercise.new')}
             </button>
           )}
         </div>

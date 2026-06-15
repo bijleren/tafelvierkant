@@ -1,9 +1,10 @@
 import { useRef, useEffect } from 'react';
 import type { HoeveelVakjesState } from '../../hooks/useHoeveelVakjes';
+import { useI18n } from '../../contexts/I18nContext';
 
 // ─── Visual grid ──────────────────────────────────────────────────────────────
 
-function Grid({ rows, cols }: { rows: number; cols: number }) {
+function Grid({ rows, cols, t }: { rows: number; cols: number; t: (k: string) => string }) {
   const maxDim = Math.max(rows, cols);
   const cellPx = maxDim <= 4 ? 36 : maxDim <= 6 ? 28 : maxDim <= 8 ? 22 : 17;
   const gap = maxDim <= 6 ? 3 : 2;
@@ -12,7 +13,7 @@ function Grid({ rows, cols }: { rows: number; cols: number }) {
     <div className="flex flex-col items-center gap-1">
       <div className="flex items-center gap-1">
         <div style={{ width: cellPx + 4 }} />
-        <span className="font-fredoka font-bold text-sm text-brand">{cols} kolommen</span>
+        <span className="font-fredoka font-bold text-sm text-brand">{cols} {t('exercise.hoeveelVakjesColumns')}</span>
       </div>
       <div className="flex items-start gap-1">
         <div
@@ -23,7 +24,7 @@ function Grid({ rows, cols }: { rows: number; cols: number }) {
             className="font-fredoka font-bold text-sm text-brand whitespace-nowrap"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
-            {rows} rijen
+            {rows} {t('exercise.hoeveelVakjesRows')}
           </span>
         </div>
         <div
@@ -136,6 +137,7 @@ interface Props {
 }
 
 export default function HoeveelVakjesExercise({ state, onComplete }: Props) {
+  const { t } = useI18n();
   const { currentQuestion, currentIndex, questions, wrongCell, correctCell, answering, submitAnswer } = state;
 
   if (!currentQuestion) return null;
@@ -153,12 +155,12 @@ export default function HoeveelVakjesExercise({ state, onComplete }: Props) {
         <div className="p-4 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">
-              Vraag {currentIndex + 1} / {total}
+              {t('exercise.hoeveelVakjesQuestion')} {currentIndex + 1} / {total}
             </span>
-            <span className="font-fredoka font-bold text-xl text-ink">Hoeveel vakjes?</span>
+            <span className="font-fredoka font-bold text-xl text-ink">{t('exercise.hoeveelVakjesTitle')}</span>
           </div>
           <div className="flex justify-center py-1">
-            <Grid rows={currentQuestion.row} cols={currentQuestion.col} />
+            <Grid rows={currentQuestion.row} cols={currentQuestion.col} t={t} />
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Lightbulb } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 export interface AanvullenProps {
   selectedTables: number[];
@@ -163,6 +164,7 @@ function pickRound(tables: number[], prevTable: number | null): Round {
 }
 
 export default function AanvullenExercise({ selectedTables, onCorrect }: AanvullenProps) {
+  const { t } = useI18n();
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   const [round, setRound] = useState<Round>(() => pickRound(tables, null));
@@ -220,7 +222,7 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
       {/* Header */}
       <div className="bg-white border border-line rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-fredoka font-bold text-base text-ink">Tafel van {table}</span>
+          <span className="font-fredoka font-bold text-base text-ink">{t('exercise.tableOf')} {table}</span>
           <span className="font-fredoka font-semibold text-sm text-ink-soft">
             — {table} × {blankIdx + 1} = ?
           </span>
@@ -228,14 +230,14 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
         <div className="flex items-center gap-2 flex-shrink-0">
           {streak > 0 && (
             <span className="font-fredoka font-bold text-sm text-brand tabular-nums">
-              {streak} goed
+              {streak} {t('exercise.aanvullenStreakGood')}
             </span>
           )}
           <button
             type="button"
             onMouseDown={e => e.preventDefault()}
             onClick={() => setHint(h => !h)}
-            title="Hint: markeer het antwoord in de tabel"
+            title={t('exercise.aanvullenHintTitle')}
             className={`flex items-center gap-1 px-2 py-1 rounded-xl border text-xs font-fredoka font-semibold transition-all select-none ${
               hint
                 ? 'bg-green-100 border-green-300 text-green-700'
@@ -243,7 +245,7 @@ export default function AanvullenExercise({ selectedTables, onCorrect }: Aanvull
             }`}
           >
             <Lightbulb className="w-3.5 h-3.5" />
-            Hint
+            {t('exercise.hint')}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { CELL_COLORS } from '../../lib/types';
+import { useI18n } from '../../contexts/I18nContext';
 
 const TABLE_PX = 462;
 
@@ -30,6 +31,7 @@ function pickWrongValue(correct: number, allProducts: number[]): number {
 }
 
 export default function ZoekDeFoutExercise({ isActive, highlightMode, onCorrect, onMistake }: Props) {
+  const { t } = useI18n();
   const [round, setRound] = useState(0);
   const [wrongCell, setWrongCell] = useState<WrongCell | null>(null);
   const [found, setFound] = useState(false);
@@ -164,7 +166,7 @@ export default function ZoekDeFoutExercise({ isActive, highlightMode, onCorrect,
   if (activeCellCount === 0) {
     return (
       <div className="bg-white border border-line rounded-2xl p-8 text-center">
-        <p className="text-ink-soft font-fredoka font-semibold">Selecteer minimaal één tafel.</p>
+        <p className="text-ink-soft font-fredoka font-semibold">{t('exercise.zoekFoutSelectTable')}</p>
       </div>
     );
   }
@@ -175,12 +177,12 @@ export default function ZoekDeFoutExercise({ isActive, highlightMode, onCorrect,
       <div className="bg-white border border-line rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
           <div className="text-center">
-            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Tijd</p>
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.time')}</p>
             <p className="font-fredoka font-bold text-lg text-ink tabular-nums">{formatTime(elapsedMs)}</p>
           </div>
           <div className="w-px h-8 bg-line" />
           <div className="text-center">
-            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Pogingen</p>
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.attempts')}</p>
             <p className="font-fredoka font-bold text-lg text-ink tabular-nums">{attempts}</p>
           </div>
         </div>
@@ -188,20 +190,20 @@ export default function ZoekDeFoutExercise({ isActive, highlightMode, onCorrect,
         {found ? (
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 px-3 py-1.5 bg-ok-line/10 border border-ok-line/30 rounded-xl">
-              <span className="font-fredoka font-bold text-sm text-ok-line">Gevonden!</span>
+              <span className="font-fredoka font-bold text-sm text-ok-line">{t('exercise.zoekFoutFound')}</span>
               <span className="text-xs font-semibold text-ink-soft">
-                {wrongCell?.row} × {wrongCell?.col} = {wrongCell?.shown} moet {wrongCell?.correct} zijn
+                {wrongCell?.row} × {wrongCell?.col} = {wrongCell?.shown} {t('exercise.zoekFoutMustBe')} {wrongCell?.correct}
               </span>
             </div>
             {countdown !== null && (
               <span className="font-fredoka font-bold text-sm text-ink-soft tabular-nums">
-                Nieuwe ronde in {countdown}…
+                {t('exercise.zoekFoutNewRound')} {countdown}…
               </span>
             )}
           </div>
         ) : (
           <p className="text-sm font-semibold text-ink-soft">
-            Klik op het getal dat fout is
+            {t('exercise.zoekFoutClickWrong')}
           </p>
         )}
       </div>

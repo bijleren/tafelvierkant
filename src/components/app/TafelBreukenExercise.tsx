@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCircle, XCircle, RefreshCw, Trophy, RotateCcw, ChevronLeft } from 'lucide-react';
 import NumPad from './NumPad';
+import { useI18n } from '../../contexts/I18nContext';
 
 export type FractionType = 'stambreuk' | 'echt';
 
@@ -203,12 +204,12 @@ function HintTable({
             {hint.numerator > 1 && (
               <span className="flex items-center gap-1">
                 <span className="inline-block w-3 h-3 rounded-sm" style={{ background: '#bfdbfe' }} />
-                stappen in tafel van {hint.pivotCol}
+                {t('exercise.tafelbreukenStepsIn')} {hint.pivotCol}
               </span>
             )}
             <span className="flex items-center gap-1">
               <span className="inline-block w-3 h-3 rounded-sm" style={{ background: '#86efac' }} />
-              antwoord = {question.answer}
+              {t('exercise.tafelbreukenAnswerIs')} {question.answer}
             </span>
           </div>
         )}
@@ -220,15 +221,15 @@ function HintTable({
 // ─── Summary overlay ──────────────────────────────────────────────────────────
 
 function SummaryOverlay({
-  correct, total, elapsedMs, onRetry, onBack,
+  correct, total, elapsedMs, onRetry, onBack, t,
 }: {
-  correct: number; total: number; elapsedMs: number; onRetry: () => void; onBack: () => void;
+  correct: number; total: number; elapsedMs: number; onRetry: () => void; onBack: () => void; t: (k: string) => string;
 }) {
   const pct = total === 0 ? 0 : Math.round((correct / total) * 100);
   const secs = Math.round(elapsedMs / 1000);
   const mins = Math.floor(secs / 60);
   const timeStr = mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
-  const label = pct >= 90 ? 'Uitstekend!' : pct >= 70 ? 'Goed gedaan!' : pct >= 50 ? 'Bijna!' : 'Blijf oefenen!';
+  const label = pct >= 90 ? t('exercise.excellent') : pct >= 70 ? t('exercise.wellDone') : pct >= 50 ? t('exercise.almostThere') : t('exercise.keepPracticing');
   const labelColor = pct >= 90 ? 'text-correct-line' : pct >= 70 ? 'text-brand' : pct >= 50 ? 'text-amber-500' : 'text-ink-soft';
 
   return (
@@ -238,32 +239,32 @@ function SummaryOverlay({
           <div className="w-14 h-14 rounded-2xl bg-white border border-brand-soft flex items-center justify-center shadow-sm mx-auto mb-3">
             <Trophy className="w-7 h-7 text-brand" />
           </div>
-          <h2 className="font-fredoka font-bold text-2xl text-ink">Samenvatting</h2>
+          <h2 className="font-fredoka font-bold text-2xl text-ink">{t('exercise.summary')}</h2>
           <p className={`font-fredoka font-semibold text-lg mt-0.5 ${labelColor}`}>{label}</p>
         </div>
         <div className="px-6 py-5 grid grid-cols-3 gap-3 border-b border-line">
-          {[['Goed', correct], ['Totaal', total], ['Score', `${pct}%`]].map(([l, v]) => (
-            <div key={l} className="flex flex-col items-center gap-1">
+          {[[t('exercise.good'), correct], [t('exercise.total'), total], [t('exercise.score'), `${pct}%`]].map(([l, v]) => (
+            <div key={l as string} className="flex flex-col items-center gap-1">
               <span className="font-fredoka font-bold text-3xl text-ink">{v}</span>
               <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{l}</span>
             </div>
           ))}
         </div>
         <div className="px-6 py-3 border-b border-line text-center">
-          <span className="text-sm font-semibold text-ink-soft">Tijd: </span>
+          <span className="text-sm font-semibold text-ink-soft">{t('exercise.time')}: </span>
           <span className="text-sm font-bold text-ink">{timeStr}</span>
           {total > 0 && (
             <><span className="text-ink-soft mx-2">·</span>
-            <span className="text-sm font-semibold text-ink-soft">Per vraag: </span>
+            <span className="text-sm font-semibold text-ink-soft">{t('exercise.perQuestion')}: </span>
             <span className="text-sm font-bold text-ink">{(secs / total).toFixed(1)}s</span></>
           )}
         </div>
         <div className="px-6 py-5 space-y-2.5">
           <button onClick={onRetry} className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors shadow-sm">
-            <RotateCcw className="w-4 h-4" /> Opnieuw
+            <RotateCcw className="w-4 h-4" /> {t('exercise.retry')}
           </button>
           <button onClick={onBack} className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors">
-            <ChevronLeft className="w-4 h-4" /> Terug naar instellingen
+            <ChevronLeft className="w-4 h-4" /> {t('exercise.backToSettings')}
           </button>
         </div>
       </div>
@@ -274,6 +275,7 @@ function SummaryOverlay({
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function TafelBreukenExercise({ selectedTables, fractionTypes, stopping, onStopped }: Props) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState<Question | null>(null);
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState<Phase>('asking');
@@ -370,6 +372,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
         elapsedMs={(endMs ?? Date.now()) - startMs}
         onRetry={handleRetry}
         onBack={() => onStopped?.()}
+        t={t}
       />
     );
   }
@@ -377,7 +380,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
   if (!question) {
     return (
       <div className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft font-semibold">
-        Geen geldige combinatie. Selecteer andere tafels of breuktypen.
+        {t('exercise.noValidCombination')}
       </div>
     );
   }
@@ -392,7 +395,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
       {/* Score bar */}
       <div className="bg-white border border-line rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">Score</span>
+          <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.score')}</span>
           <span className="font-fredoka font-bold text-base text-ink">
             {correct} <span className="text-ink-soft font-semibold text-sm">/ {total}</span>
           </span>
@@ -403,7 +406,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
             onClick={handleRetry}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-brand-tint border border-line text-ink-soft hover:text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Nieuw
+            <RefreshCw className="w-3.5 h-3.5" /> {t('exercise.new')}
           </button>
         </div>
       </div>
@@ -483,7 +486,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
             )}
 
             {answered && isCorrect && (
-              <p className="text-center text-xs font-semibold text-correct-line">Automatisch verder…</p>
+              <p className="text-center text-xs font-semibold text-correct-line">{t('exercise.autoNext')}</p>
             )}
           </div>
 
@@ -496,7 +499,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
                 disabled={input === ''}
                 className="w-full py-2.5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-bold text-base rounded-xl transition-colors"
               >
-                Controleer
+                {t('exercise.check')}
               </button>
             </div>
           )}
@@ -506,7 +509,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
               onClick={next}
               className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors"
             >
-              Volgende →
+              {t('exercise.nextArrow')}
             </button>
           )}
 
@@ -516,8 +519,8 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
               <span className="text-ink font-bold">Tip: </span>
               {question.number} : {question.table} × {question.numerator}
               {' — '}
-              {question.number} delen door {question.table}
-              {question.numerator > 1 ? ` en er ${question.numerator} nemen.` : '.'}
+              {question.number} {t('exercise.tafelbreukenDivideBy')} {question.table}
+              {question.numerator > 1 ? ` ${t('exercise.tafelbreukenTakeAnd')} ${question.numerator} ${t('exercise.tafelbreukenTakeSuffix')}` : '.'}
             </p>
           </div>
         </div>
@@ -526,7 +529,7 @@ export default function TafelBreukenExercise({ selectedTables, fractionTypes, st
         <div className="w-full min-w-0 space-y-1.5">
           {!hint && (
             <p className="text-xs font-semibold text-ink-soft">
-              Klik op <span className="font-bold text-ink">{question.number}</span> in de tabel voor een hint
+              Klik op <span className="font-bold text-ink">{question.number}</span> {t('exercise.tafelbreukenClickForHint')}
             </p>
           )}
           {hint && (

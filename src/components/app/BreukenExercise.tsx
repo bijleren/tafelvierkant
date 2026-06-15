@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef, FormEvent } from 'react';
 import { RefreshCw, ChevronRight, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -195,6 +196,7 @@ function FractionTable({ phase, chosenFactor, resultN, resultD, factorError, onC
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: () => void; onMistake?: () => void }) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState<FractionQuestion>(generateQuestion);
   const [phase, setPhase] = useState<Phase>('pickFactor');
   const [chosenFactor, setChosenFactor] = useState<number | null>(null);
@@ -282,9 +284,9 @@ export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: 
 
       {/* Score header */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">Breuken vereenvoudigen: Klik op de grootste gemeenschappelijke deler (GGD)</p>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.breukenHeader')}</p>
         {score.total > 0 && (
-          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} goed</p>
+          <p className="text-xs font-semibold text-ink-soft">{score.correct}/{score.total} {t('exercise.breukenScoreGood')}</p>
         )}
       </div>
 
@@ -326,8 +328,8 @@ export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: 
           {isPick && (
             <p className="flex-1 text-[11px] font-bold text-brand text-center leading-tight px-1">
               {factorError.size > 0
-                ? <><span className="text-wrong-line">Tafel {[...factorError].join(', ')} werkt niet.</span> Klik een ander kolomnummer.</>
-                : 'Klik een kolomnummer boven de tabel.'
+                ? <><span className="text-wrong-line">{[...factorError].join(', ')} {t('exercise.breukenTableNotWork')}</span> {t('exercise.breukenClickOther')}</>
+                : t('exercise.breukenClickCol')
               }
             </p>
           )}
@@ -335,8 +337,8 @@ export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: 
           {isDone && (
             <div className={`flex-1 flex items-center gap-1.5 text-sm font-bold ${!fractionError ? 'text-ok-line' : 'text-wrong-line'}`}>
               {!fractionError
-                ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Correct!</>
-                : <><XCircle className="w-4 h-4 flex-shrink-0" /> Was {resultN}/{resultD}</>
+                ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> {t('exercise.correct')}</>
+                : <><XCircle className="w-4 h-4 flex-shrink-0" /> {t('exercise.breukenWasResult')} {resultN}/{resultD}</>
               }
             </div>
           )}
@@ -349,7 +351,7 @@ export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: 
                 disabled={!inputN || !inputD}
                 className="px-3 py-1.5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-sm rounded-xl transition-colors whitespace-nowrap"
               >
-                Controleer
+                {t('exercise.check')}
               </button>
             )}
             {isDone && (
@@ -364,7 +366,7 @@ export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: 
               >
                 {countdown !== null && !fractionError
                   ? <><ChevronRight className="w-3 h-3" /> {countdown}</>
-                  : <><ChevronRight className="w-3 h-3" /> Volgende</>
+                  : <><ChevronRight className="w-3 h-3" /> {t('exercise.next')}</>
                 }
               </button>
             )}
@@ -373,7 +375,7 @@ export default function BreukenExercise({ onCorrect, onMistake }: { onCorrect?: 
               onClick={() => { setScore({ correct: 0, total: 0 }); nextQuestion(); }}
               className="flex items-center justify-center gap-1 px-3 py-1.5 bg-white border border-line hover:bg-brand-tint text-ink-soft font-fredoka font-semibold text-sm rounded-xl transition-colors"
             >
-              <RefreshCw className="w-3 h-3" /> Nieuw
+              <RefreshCw className="w-3 h-3" /> {t('exercise.new')}
             </button>
           </div>
         </div>

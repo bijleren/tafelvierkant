@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCircle, XCircle, RefreshCw, Trophy, RotateCcw, ChevronLeft, Lightbulb } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 export type FractionType = 'stambreuk' | 'echt';
 
@@ -72,13 +73,14 @@ function Fraction({ n, d }: { n: number; d: number }) {
 // ─── Area grid ─────────────────────────────────────────────────────────────────
 
 function AreaGrid({
-  question, answered, isCorrect, showHint, onCellClick,
+  question, answered, isCorrect, showHint, onCellClick, t,
 }: {
   question: Question;
   answered: boolean;
   isCorrect: boolean;
   showHint: boolean;
   onCellClick?: (row: number, col: number) => void;
+  t: (k: string) => string;
 }) {
   const { table: rows, multiplier: cols, numerator } = question;
   const dim = Math.max(rows, cols);
@@ -104,18 +106,18 @@ function AreaGrid({
     <div className="flex flex-col items-center gap-2 select-none">
       {!answered && (
         <span className="font-fredoka font-semibold text-sm text-ink leading-tight text-center">
-          Klik de juiste hoeveelheid aan.
+          {t('exercise.breukOppervlakteClickCorrect')}
         </span>
       )}
 
       <span className="font-fredoka font-semibold text-xs text-ink-soft leading-tight">
-        {cols} per rij
+        {cols} {t('exercise.breukOppervlaktePerRow')}
       </span>
 
       <div className="flex items-start gap-1.5">
         <div className="flex items-center justify-center" style={{ width: 20, height: rows * (cellPx + gap) - gap }}>
           <span className="font-fredoka font-bold text-sm text-brand whitespace-nowrap" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
-            {rows} rijen
+            {rows} {t('exercise.breukOppervlakteRowPl')}
           </span>
         </div>
 
@@ -145,7 +147,7 @@ function AreaGrid({
               </div>
               <div className="flex flex-col justify-center h-full gap-0.5">
                 <span className="font-fredoka font-bold text-xs text-brand whitespace-nowrap leading-none">
-                  {numerator} {numerator === 1 ? 'rij' : 'rijen'}
+                  {numerator} {numerator === 1 ? t('exercise.breukOppervlakteRowSg') : t('exercise.breukOppervlakteRowPl')}
                 </span>
                 <span className="font-fredoka font-semibold text-xs text-brand whitespace-nowrap leading-none">
                   = {question.answer}
@@ -159,7 +161,7 @@ function AreaGrid({
                   <div className="flex-1 border-b-2 border-r-2 border-[#c8b89a] rounded-br-sm" />
                 </div>
                 <span className="font-fredoka font-semibold text-xs text-ink-soft whitespace-nowrap leading-tight">
-                  {rows - numerator} {(rows - numerator) === 1 ? 'rij' : 'rijen'}
+                  {rows - numerator} {(rows - numerator) === 1 ? t('exercise.breukOppervlakteRowSg') : t('exercise.breukOppervlakteRowPl')}
                 </span>
               </div>
             )}
@@ -180,7 +182,7 @@ function AreaGrid({
       {showHint && !answered && (
         <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-center">
           <p className="font-fredoka font-semibold text-xs text-amber-800">
-            1 rij = {cols} vakjes{numerator > 1 && <> → {numerator} × {cols} = {question.answer}</>}
+            1 {t('exercise.breukOppervlakteRowSg')} = {cols} {t('exercise.hoeveelVakjesTitle').toLowerCase()}{numerator > 1 && <> → {numerator} × {cols} = {question.answer}</>}
           </p>
         </div>
       )}
@@ -263,14 +265,14 @@ function TableSquare({ question, answered, isCorrect }: { question: Question; an
 
 // ─── Summary overlay ───────────────────────────────────────────────────────────
 
-function SummaryOverlay({ correct, total, elapsedMs, onRetry, onBack }: {
-  correct: number; total: number; elapsedMs: number; onRetry: () => void; onBack: () => void;
+function SummaryOverlay({ correct, total, elapsedMs, onRetry, onBack, t }: {
+  correct: number; total: number; elapsedMs: number; onRetry: () => void; onBack: () => void; t: (k: string) => string;
 }) {
   const pct = total === 0 ? 0 : Math.round((correct / total) * 100);
   const secs = Math.round(elapsedMs / 1000);
   const mins = Math.floor(secs / 60);
   const timeStr = mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
-  const label = pct >= 90 ? 'Uitstekend!' : pct >= 70 ? 'Goed gedaan!' : pct >= 50 ? 'Bijna!' : 'Blijf oefenen!';
+  const label = pct >= 90 ? t('exercise.excellent') : pct >= 70 ? t('exercise.wellDone') : pct >= 50 ? t('exercise.almostThere') : t('exercise.keepPracticing');
   const labelColor = pct >= 90 ? 'text-correct-line' : pct >= 70 ? 'text-brand' : pct >= 50 ? 'text-amber-500' : 'text-ink-soft';
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
@@ -279,11 +281,11 @@ function SummaryOverlay({ correct, total, elapsedMs, onRetry, onBack }: {
           <div className="w-14 h-14 rounded-2xl bg-white border border-brand-soft flex items-center justify-center shadow-sm mx-auto mb-3">
             <Trophy className="w-7 h-7 text-brand" />
           </div>
-          <h2 className="font-fredoka font-bold text-2xl text-ink">Samenvatting</h2>
+          <h2 className="font-fredoka font-bold text-2xl text-ink">{t('exercise.summary')}</h2>
           <p className={`font-fredoka font-semibold text-lg mt-0.5 ${labelColor}`}>{label}</p>
         </div>
         <div className="px-6 py-5 grid grid-cols-3 gap-3 border-b border-line">
-          {[['Goed', correct], ['Totaal', total], ['Score', `${pct}%`]].map(([l, v]) => (
+          {[[t('exercise.good'), correct], [t('exercise.total'), total], [t('exercise.score'), `${pct}%`]].map(([l, v]) => (
             <div key={l as string} className="flex flex-col items-center gap-1">
               <span className="font-fredoka font-bold text-3xl text-ink">{v}</span>
               <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{l}</span>
@@ -291,20 +293,20 @@ function SummaryOverlay({ correct, total, elapsedMs, onRetry, onBack }: {
           ))}
         </div>
         <div className="px-6 py-3 border-b border-line text-center">
-          <span className="text-sm font-semibold text-ink-soft">Tijd: </span>
+          <span className="text-sm font-semibold text-ink-soft">{t('exercise.time')}: </span>
           <span className="text-sm font-bold text-ink">{timeStr}</span>
           {total > 0 && (
             <><span className="text-ink-soft mx-2">·</span>
-            <span className="text-sm font-semibold text-ink-soft">Per vraag: </span>
+            <span className="text-sm font-semibold text-ink-soft">{t('exercise.perQuestion')}: </span>
             <span className="text-sm font-bold text-ink">{(secs / total).toFixed(1)}s</span></>
           )}
         </div>
         <div className="px-6 py-5 space-y-2.5">
           <button onClick={onRetry} className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors shadow-sm">
-            <RotateCcw className="w-4 h-4" /> Opnieuw
+            <RotateCcw className="w-4 h-4" /> {t('exercise.retry')}
           </button>
           <button onClick={onBack} className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors">
-            <ChevronLeft className="w-4 h-4" /> Terug naar instellingen
+            <ChevronLeft className="w-4 h-4" /> {t('exercise.backToSettings')}
           </button>
         </div>
       </div>
@@ -315,6 +317,7 @@ function SummaryOverlay({ correct, total, elapsedMs, onRetry, onBack }: {
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export default function BreukOppervlakteExercise({ selectedTables, fractionTypes, stopping, onStopped, hintActive }: Props) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState<Question | null>(null);
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState<Phase>('asking');
@@ -418,6 +421,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
         elapsedMs={(endMs ?? Date.now()) - startMs}
         onRetry={handleRetry}
         onBack={() => onStopped?.()}
+        t={t}
       />
     );
   }
@@ -425,7 +429,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
   if (!question) {
     return (
       <div className="bg-white border border-line rounded-2xl p-8 text-center text-ink-soft font-semibold">
-        Geen geldige combinatie. Selecteer andere tafels of breuktypen.
+        {t('exercise.noValidCombination')}
       </div>
     );
   }
@@ -444,7 +448,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
       {/* Score bar */}
       <div className="bg-white border border-line rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">Score</span>
+          <span className="text-xs font-bold text-ink-soft uppercase tracking-wide">{t('exercise.score')}</span>
           <span className="font-fredoka font-bold text-base text-ink">
             {correct} <span className="text-ink-soft font-semibold text-sm">/ {total}</span>
           </span>
@@ -460,14 +464,14 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
                   : 'bg-white border-line text-ink-soft hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700'
               }`}
             >
-              <Lightbulb className="w-3.5 h-3.5" /> Hint
+              <Lightbulb className="w-3.5 h-3.5" /> {t('exercise.hint')}
             </button>
           )}
           <button
             onClick={handleRetry}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-brand-tint border border-line text-ink-soft hover:text-brand font-fredoka font-semibold text-sm rounded-xl transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Nieuw
+            <RefreshCw className="w-3.5 h-3.5" /> {t('exercise.new')}
           </button>
         </div>
       </div>
@@ -486,6 +490,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
               isCorrect={isCorrect}
               showHint={effectiveHint}
               onCellClick={!answered ? handleCellClick : undefined}
+              t={t}
             />
           </div>
 
@@ -525,7 +530,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
                 <p className="text-xs font-semibold text-ink-soft text-center">
                   {question.number} : {question.table} × {question.numerator} = {question.answer}
                 </p>
-                {isCorrect && <p className="text-xs font-semibold text-correct-line">Automatisch verder…</p>}
+                {isCorrect && <p className="text-xs font-semibold text-correct-line">{t('exercise.autoNext')}</p>}
               </div>
             )}
 
@@ -564,7 +569,7 @@ export default function BreukOppervlakteExercise({ selectedTables, fractionTypes
 
             {answered && isWrong && (
               <button onClick={next} className="w-full py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors">
-                Volgende →
+                {t('exercise.nextArrow')}
               </button>
             )}
           </div>

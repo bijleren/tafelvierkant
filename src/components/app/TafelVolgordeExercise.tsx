@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
 
 export type Direction = 'oplopend' | 'aflopend';
 export type Difficulty = 'eenvoudig' | 'moeilijk';
@@ -165,6 +166,7 @@ function SummaryOverlay({
   elapsedMs,
   onRetry,
   onNew,
+  t,
 }: {
   table: number;
   direction: Direction;
@@ -172,6 +174,7 @@ function SummaryOverlay({
   elapsedMs: number;
   onRetry: () => void;
   onNew: () => void;
+  t: (key: string) => string;
 }) {
   const secs = Math.round(elapsedMs / 1000);
   const mins = Math.floor(secs / 60);
@@ -185,23 +188,23 @@ function SummaryOverlay({
           <div className="w-14 h-14 rounded-2xl bg-white border border-brand-soft flex items-center justify-center shadow-sm mx-auto mb-3">
             <Trophy className="w-7 h-7 text-brand" />
           </div>
-          <h2 className="font-fredoka font-bold text-2xl text-ink">Klaar!</h2>
+          <h2 className="font-fredoka font-bold text-2xl text-ink">{t('exercise.done')}</h2>
           <p className={`font-fredoka font-semibold text-lg mt-0.5 ${perfect ? 'text-ok-line' : 'text-brand'}`}>
-            {perfect ? 'Foutloos!' : `${wrongClicks} ${wrongClicks === 1 ? 'fout' : 'fouten'}`}
+            {perfect ? t('exercise.flawless') : `${wrongClicks} ${wrongClicks === 1 ? t('exercise.volgordeFaultSg') : t('exercise.volgordeFaultPl')}`}
           </p>
         </div>
         <div className="px-6 py-4 border-b border-line grid grid-cols-3 gap-3 text-center">
           <div>
             <p className="font-fredoka font-bold text-2xl text-ink">{table}</p>
-            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Tafel</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.volgordeTable')}</p>
           </div>
           <div>
             <p className="font-fredoka font-bold text-2xl text-ink">{timeStr}</p>
-            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Tijd</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.time')}</p>
           </div>
           <div>
             <p className={`font-fredoka font-bold text-2xl ${wrongClicks === 0 ? 'text-ok-line' : 'text-wrong-line'}`}>{wrongClicks}</p>
-            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Fouten</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.errors')}</p>
           </div>
         </div>
         <div className="px-6 py-5 space-y-2.5">
@@ -210,14 +213,14 @@ function SummaryOverlay({
             className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors shadow-sm"
           >
             <RotateCcw className="w-4 h-4" />
-            Opnieuw (tafel {table}, {direction})
+            {`${t('exercise.retry')} (${t('exercise.volgordeTable').toLowerCase()} ${table}, ${direction})`}
           </button>
           <button
             onClick={onNew}
             className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
-            Nieuwe tafel
+            {t('exercise.newTable')}
           </button>
         </div>
       </div>
@@ -228,6 +231,7 @@ function SummaryOverlay({
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function TafelVolgordeExercise({ selectedTables, directions, difficulty, onCorrect, onMistake }: VolgordeProps) {
+  const { t } = useI18n();
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
   const dirs = directions.length > 0 ? directions : ['oplopend'] as Direction[];
 
@@ -355,17 +359,17 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
             <span className="font-fredoka font-bold text-base text-ink">
-              Tafel van {table}
+              {`${t('exercise.tableOf')} ${table}`}
               <span className="ml-2 text-sm font-semibold text-ink-soft capitalize">({direction})</span>
             </span>
             <span className="text-xs font-semibold text-ink-soft capitalize">
-              Verwarrers: {difficulty}
+              {`${t('exercise.volgordeDistr')} ${difficulty}`}
             </span>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {wrongClicks > 0 && (
-            <span className="text-sm font-bold text-wrong-line">{wrongClicks} {wrongClicks === 1 ? 'fout' : 'fouten'}</span>
+            <span className="text-sm font-bold text-wrong-line">{`${wrongClicks} ${wrongClicks === 1 ? t('exercise.volgordeFaultSg') : t('exercise.volgordeFaultPl')}`}</span>
           )}
           <div className="flex items-center gap-1.5">
             {Array(11).fill(0).map((_, i) => (
@@ -385,7 +389,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
       {/* Horizontal chip scroll */}
       <div className="bg-white border border-line rounded-2xl shadow-sm p-3 overflow-hidden">
         <p className="text-xs font-semibold text-ink-soft mb-2.5">
-          Klik de getallen van tafel {table} in volgorde ({direction})
+          {`${t('exercise.volgordeClickInstruction')} ${table} ${t('exercise.volgordeInOrder')} (${direction})`}
         </p>
         <div
           ref={scrollRef}
@@ -445,6 +449,7 @@ export default function TafelVolgordeExercise({ selectedTables, directions, diff
           elapsedMs={startMs ? (endMs ?? Date.now()) - startMs : 0}
           onRetry={handleRetry}
           onNew={handleNew}
+          t={t}
         />
       )}
     </div>
