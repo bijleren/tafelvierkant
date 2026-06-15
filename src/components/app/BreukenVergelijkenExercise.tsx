@@ -24,8 +24,12 @@ function makeFraction(simplN: number, simplD: number, factor: number): Fraction 
   return { num: simplN * factor, den: simplD * factor, simplN, simplD };
 }
 
+function allDistinct(a: number, b: number, c: number, d: number): boolean {
+  return new Set([a, b, c, d]).size === 4;
+}
+
 function generateQuestion(): Question {
-  for (let attempt = 0; attempt < 200; attempt++) {
+  for (let attempt = 0; attempt < 400; attempt++) {
     const simplN = 1 + Math.floor(Math.random() * 4);
     const simplD = simplN + 1 + Math.floor(Math.random() * (9 - simplN));
     if (simplD > 10) continue;
@@ -42,11 +46,10 @@ function generateQuestion(): Question {
       for (let f = 2; f <= maxFA; f++) if (f !== fA) others.push(f);
       if (others.length === 0) continue;
       const fB = others[Math.floor(Math.random() * others.length)];
-      return {
-        fractionA: makeFraction(simplN, simplD, fA),
-        fractionB: makeFraction(simplN, simplD, fB),
-        equal: true,
-      };
+      const fa = makeFraction(simplN, simplD, fA);
+      const fb = makeFraction(simplN, simplD, fB);
+      if (!allDistinct(fa.num, fa.den, fb.num, fb.den)) continue;
+      return { fractionA: fa, fractionB: fb, equal: true };
     } else {
       for (let a2 = 0; a2 < 50; a2++) {
         const sN2 = 1 + Math.floor(Math.random() * 4);
@@ -58,11 +61,10 @@ function generateQuestion(): Question {
         if (maxFB < 2) continue;
         const fB = 2 + Math.floor(Math.random() * (maxFB - 1));
         if (simplD * fA === sD2 * fB) continue;
-        return {
-          fractionA: makeFraction(simplN, simplD, fA),
-          fractionB: makeFraction(sN2, sD2, fB),
-          equal: false,
-        };
+        const fa = makeFraction(simplN, simplD, fA);
+        const fb = makeFraction(sN2, sD2, fB);
+        if (!allDistinct(fa.num, fa.den, fb.num, fb.den)) continue;
+        return { fractionA: fa, fractionB: fb, equal: false };
       }
     }
   }
@@ -75,28 +77,41 @@ function generateQuestion(): Question {
 
 // ─── Fraction visuals ─────────────────────────────────────────────────────────
 
-function FractionDisplay({ num, den, label, size = 'lg' }: { num: number; den: number; label?: string; size?: 'sm' | 'lg' }) {
-  const textSize = size === 'lg' ? 'text-3xl' : 'text-xl';
-  const barW = size === 'lg' ? 'w-8' : 'w-6';
+function FractionDisplay({ num, den, label, numColor, denColor }: {
+  num: number; den: number; label?: string;
+  numColor?: string; denColor?: string;
+}) {
   return (
     <div className="flex flex-col items-center gap-0.5">
       {label && <span className="text-[10px] font-bold text-ink-soft uppercase tracking-wide mb-0.5">{label}</span>}
       <div className="inline-flex flex-col items-center gap-[3px]">
-        <span className={`font-fredoka font-bold ${textSize} text-ink leading-none`}>{num}</span>
-        <div className={`${barW} h-[3px] bg-ink rounded-full`} />
-        <span className={`font-fredoka font-bold ${textSize} text-ink leading-none`}>{den}</span>
+        <span className={`font-fredoka font-bold text-3xl leading-none ${numColor ?? 'text-ink'}`}>{num}</span>
+        <div className="w-8 h-[3px] bg-ink rounded-full" />
+        <span className={`font-fredoka font-bold text-3xl leading-none ${denColor ?? 'text-ink'}`}>{den}</span>
       </div>
     </div>
   );
 }
 
-// Inline fraction for feedback text
-function InlineFraction({ num, den, color }: { num: number; den: number; color: string }) {
+function InlineFraction({ num, den, colorClass }: { num: number; den: number; colorClass: string }) {
   return (
     <span className="inline-flex flex-col items-center align-middle mx-1" style={{ lineHeight: 1, verticalAlign: 'middle' }}>
-      <span className={`font-fredoka font-bold text-sm leading-none ${color}`}>{num}</span>
-      <span className={`block h-[2px] w-5 rounded-full my-[2px] ${color === 'text-green-800' ? 'bg-green-800' : 'bg-red-700'}`} />
-      <span className={`font-fredoka font-bold text-sm leading-none ${color}`}>{den}</span>
+      <span className={`font-fredoka font-bold text-sm leading-none ${colorClass}`}>{num}</span>
+      <span className={`block h-[2px] w-5 rounded-full my-[2px] ${colorClass === 'text-green-800' ? 'bg-green-800' : 'bg-red-700'}`} />
+      <span className={`font-fredoka font-bold text-sm leading-none ${colorClass}`}>{den}</span>
+    </span>
+  );
+}
+
+// ─── Number badge ─────────────────────────────────────────────────────────────
+
+function NumBadge({ value, variant }: { value: number; variant: 'a' | 'b' }) {
+  const cls = variant === 'a'
+    ? 'bg-blue-100 text-blue-700 border-blue-300'
+    : 'bg-orange-100 text-orange-700 border-orange-300';
+  return (
+    <span className={`inline-flex items-center justify-center w-6 h-6 rounded-md border font-fredoka font-bold text-sm ${cls}`}>
+      {value}
     </span>
   );
 }
@@ -111,10 +126,12 @@ interface TableProps {
   clicked: Set<string>;
   highlightedRows: Set<number>;
   highlightedCols: Set<number>;
+  preA: Set<number>; // cell values to tint blue (fraction A)
+  preB: Set<number>; // cell values to tint orange (fraction B)
   onCellClick: (row: number, col: number) => void;
 }
 
-function FractionTable({ clicked, highlightedRows, highlightedCols, onCellClick }: TableProps) {
+function FractionTable({ clicked, highlightedRows, highlightedCols, preA, preB, onCellClick }: TableProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -133,25 +150,20 @@ function FractionTable({ clicked, highlightedRows, highlightedCols, onCellClick 
     return '#946B29';
   }
 
-  function cellBg(row: number, col: number): string {
+  function cellStyle(row: number, col: number): { bg: string; color: string; ring?: string } {
     const key = `${row}-${col}`;
-    if (clicked.has(key)) return '#fde68a';
+    const val = row * col;
+    const isClicked = clicked.has(key);
     const rowHL = highlightedRows.has(row);
     const colHL = highlightedCols.has(col);
-    if (rowHL && colHL) return '#d1fae5';
-    if (rowHL || colHL) return '#ecfdf5';
-    return row === col ? '#f3e9d6' : '#ffffff';
-  }
 
-  function cellTextColor(row: number, col: number): string {
-    const key = `${row}-${col}`;
-    if (clicked.has(key)) return '#92400e';
-    if (highlightedRows.has(row) || highlightedCols.has(col)) return '#166534';
-    return '#4a3f2e';
-  }
-
-  function cellIsBold(row: number, col: number): boolean {
-    return clicked.has(`${row}-${col}`);
+    if (isClicked) return { bg: '#fde68a', color: '#92400e' };
+    if (rowHL && colHL) return { bg: '#d1fae5', color: '#166534' };
+    if (rowHL || colHL) return { bg: '#ecfdf5', color: '#166534' };
+    if (preA.has(val) && preB.has(val)) return { bg: '#e9d5ff', color: '#6b21a8' }; // both — purple
+    if (preA.has(val)) return { bg: '#dbeafe', color: '#1d4ed8' };
+    if (preB.has(val)) return { bg: '#ffedd5', color: '#c2410c' };
+    return { bg: row === col ? '#f3e9d6' : '#ffffff', color: '#4a3f2e' };
   }
 
   return (
@@ -172,13 +184,16 @@ function FractionTable({ clicked, highlightedRows, highlightedCols, onCellClick 
               <tr key={i}>
                 <td style={{ backgroundColor: headerBg(i, true), transition: 'background-color 0.2s' }}
                   className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm">{i}</td>
-                {COLS.map(j => (
-                  <td key={j}
-                    style={{ backgroundColor: cellBg(i, j), color: cellTextColor(i, j), transition: 'background-color 0.15s' }}
-                    onClick={() => onCellClick(i, j)}
-                    className={`w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka text-sm leading-none cursor-pointer hover:opacity-75 select-none ${cellIsBold(i, j) ? 'font-bold' : 'font-semibold'}`}
-                  >{i * j}</td>
-                ))}
+                {COLS.map(j => {
+                  const s = cellStyle(i, j);
+                  return (
+                    <td key={j}
+                      style={{ backgroundColor: s.bg, color: s.color, transition: 'background-color 0.15s' }}
+                      onClick={() => onCellClick(i, j)}
+                      className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none cursor-pointer hover:opacity-75 select-none"
+                    >{i * j}</td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -236,7 +251,6 @@ export default function BreukenVergelijkenExercise({
     setAnswered(true);
   }
 
-  // Rows/cols with 2+ clicked cells get highlighted
   const rowCounts = new Map<number, number>();
   const colCounts = new Map<number, number>();
   for (const key of clicked) {
@@ -250,6 +264,10 @@ export default function BreukenVergelijkenExercise({
   for (const [c, count] of colCounts) if (count >= 2) highlightedCols.add(c);
 
   const { fractionA, fractionB, equal } = question;
+
+  // Pre-highlight sets: values for each fraction
+  const preA = new Set([fractionA.num, fractionA.den]);
+  const preB = new Set([fractionB.num, fractionB.den]);
 
   return (
     <div className="space-y-2">
@@ -280,6 +298,8 @@ export default function BreukenVergelijkenExercise({
             clicked={clicked}
             highlightedRows={highlightedRows}
             highlightedCols={highlightedCols}
+            preA={answered ? new Set() : preA}
+            preB={answered ? new Set() : preB}
             onCellClick={handleCellClick}
           />
         </div>
@@ -289,16 +309,43 @@ export default function BreukenVergelijkenExercise({
 
           {/* Fractions */}
           <div className="flex items-center justify-center gap-3">
-            <FractionDisplay num={fractionA.num} den={fractionA.den} label="Breuk A" />
+            <FractionDisplay
+              num={fractionA.num} den={fractionA.den} label="Breuk A"
+              numColor="text-blue-700" denColor="text-blue-700"
+            />
             <span className="font-fredoka font-bold text-xl text-ink-soft self-center mt-4">=?</span>
-            <FractionDisplay num={fractionB.num} den={fractionB.den} label="Breuk B" />
+            <FractionDisplay
+              num={fractionB.num} den={fractionB.den} label="Breuk B"
+              numColor="text-orange-600" denColor="text-orange-600"
+            />
           </div>
 
-          {/* Hint */}
+          {/* Instruction */}
           {!answered && (
-            <p className="text-center text-[11px] font-semibold text-ink-soft leading-snug">
-              Gebruik het tafelvierkant om te redeneren.
-            </p>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 space-y-2">
+              <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">Werkwijze</p>
+              <div className="space-y-1.5 text-[11px] font-semibold text-ink leading-snug">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-ink-soft">1.</span>
+                  <span>Zoek</span>
+                  <NumBadge value={fractionA.num} variant="a" />
+                  <span>en</span>
+                  <NumBadge value={fractionB.num} variant="b" />
+                  <span>in dezelfde rij</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-ink-soft">2.</span>
+                  <span>Zoek</span>
+                  <NumBadge value={fractionA.den} variant="a" />
+                  <span>en</span>
+                  <NumBadge value={fractionB.den} variant="b" />
+                  <span>in dezelfde rij</span>
+                </div>
+                <p className="text-ink-soft pt-0.5 border-t border-slate-200">
+                  Beide in dezelfde rij? Dan zijn de breuken <strong className="text-ink">gelijk</strong>.
+                </p>
+              </div>
+            </div>
           )}
 
           {/* Feedback */}
@@ -314,9 +361,9 @@ export default function BreukenVergelijkenExercise({
                 </span>
               </div>
               <div className={`flex items-center gap-1 flex-wrap text-sm font-fredoka font-semibold ${wasCorrect ? 'text-green-800' : 'text-red-700'}`}>
-                <InlineFraction num={fractionA.simplN} den={fractionA.simplD} color={wasCorrect ? 'text-green-800' : 'text-red-700'} />
+                <InlineFraction num={fractionA.simplN} den={fractionA.simplD} colorClass={wasCorrect ? 'text-green-800' : 'text-red-700'} />
                 <span>{equal ? '=' : '≠'}</span>
-                <InlineFraction num={fractionB.simplN} den={fractionB.simplD} color={wasCorrect ? 'text-green-800' : 'text-red-700'} />
+                <InlineFraction num={fractionB.simplN} den={fractionB.simplD} colorClass={wasCorrect ? 'text-green-800' : 'text-red-700'} />
               </div>
             </div>
           )}
