@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Heart, Sparkles, Clock, Star, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowRight, Heart, Sparkles, Clock, Star, Loader2, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudent } from '../contexts/StudentContext';
 import { useLicense } from '../contexts/LicenseContext';
@@ -9,12 +9,12 @@ import { isAdmin } from '../lib/isAdmin';
 import LegalLinks from '../components/app/LegalLinks';
 
 const TIERS = [
-  { tier: 'solidair',   label: '€0',    name: 'Solidair',    desc: 'Voor wie nu niet kan bijdragen' },
-  { tier: 'support',    label: '€7,50',  name: 'Steun',       desc: 'Kleine bijdrage, dekt een deel van de hostingkosten' },
-  { tier: 'minimum',    label: '€15',   name: 'Budget',      desc: 'Basisexploitatie van het platform' },
-  { tier: 'basis',      label: '€25',   name: 'Basis',       desc: 'Aanbevolen bijdrage, hiermee blijft het project groeien', recommended: true },
-  { tier: 'growth',     label: '€45',   name: 'Groei',       desc: 'Steunt nieuwe functies en uitbreidingen' },
-  { tier: 'ambassador', label: '€90',   name: 'Ambassadeur', desc: 'Maakt het mogelijk om anderen mee te dragen' },
+  { tier: 'solidair',   label: '€0',    monthly: 'gratis',      name: 'Solidair',    desc: 'Voor wie nu niet kan bijdragen' },
+  { tier: 'support',    label: '€7,50', monthly: '€2,50/maand', name: 'Steun',       desc: 'Kleine bijdrage, dekt een deel van de hostingkosten' },
+  { tier: 'minimum',    label: '€15',   monthly: '€5/maand',    name: 'Budget',      desc: 'Basisexploitatie van het platform' },
+  { tier: 'basis',      label: '€25',   monthly: '≈€8,33/maand',name: 'Basis',       desc: 'Aanbevolen bijdrage, hiermee blijft het project groeien', recommended: true },
+  { tier: 'growth',     label: '€45',   monthly: '€15/maand',   name: 'Groei',       desc: 'Steunt nieuwe functies en uitbreidingen' },
+  { tier: 'ambassador', label: '€90',   monthly: '€30/maand',   name: 'Ambassadeur', desc: 'Maakt het mogelijk om anderen mee te dragen' },
 ] as const;
 
 function fmtDate(iso: string | null): string {
@@ -25,16 +25,19 @@ function fmtDate(iso: string | null): string {
 export default function Renew() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { activeSchool } = useStudent();
+  const { schools, activeSchool } = useStudent();
   const { purchaseState, licenseStatus } = useLicense();
   const admin = isAdmin(user);
+
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>(activeSchool?.id ?? '');
+  const selectedSchool = schools.find(s => s.id === selectedSchoolId) ?? activeSchool;
 
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleCheckout() {
-    if (!selectedTier || !activeSchool) return;
+    if (!selectedTier || !selectedSchool) return;
     setLoading(true);
     setError(null);
 
@@ -43,7 +46,7 @@ export default function Renew() {
       const { data, error: fnErr } = await supabase.functions.invoke('create-checkout', {
         body: {
           tier:        selectedTier,
-          school_id:   activeSchool.id,
+          school_id:   selectedSchool.id,
           success_url: `${origin}/renew/success?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url:  `${origin}/renew?canceled=1`,
         },
@@ -154,12 +157,34 @@ export default function Renew() {
           </p>
         </div>
 
+        {/* School / family dropdown */}
+        {schools.length > 0 && (
+          <div className="bg-white border border-line rounded-2xl px-5 py-4">
+            <label className="block text-xs font-bold text-ink-soft uppercase tracking-wide mb-2">
+              Gezin of organisatie
+            </label>
+            <div className="relative">
+              <select
+                value={selectedSchoolId}
+                onChange={e => setSelectedSchoolId(e.target.value)}
+                className="w-full appearance-none bg-brand-tint/40 border border-brand-soft rounded-xl px-4 py-2.5 pr-9 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-brand/40 transition-colors"
+              >
+                <option value="">— Selecteer een gezin of organisatie —</option>
+                {schools.map(s => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-soft pointer-events-none" />
+            </div>
+          </div>
+        )}
+
         {/* Current status bar */}
-        {activeSchool && licenseStatus && (
+        {selectedSchool && licenseStatus && (
           <div className="bg-white border border-line rounded-2xl px-5 py-4 flex items-center gap-3">
             <CheckCircle2 className={`w-5 h-5 flex-shrink-0 ${licenseStatus.status === 'active' ? 'text-ok-line' : 'text-ink-soft'}`} />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-ink">{activeSchool.name}</p>
+              <p className="text-sm font-bold text-ink">{selectedSchool.name}</p>
               {licenseStatus.validUntil ? (
                 <p className="text-xs font-semibold text-ink-soft">Toegang tot {fmtDate(licenseStatus.validUntil)}</p>
               ) : (
@@ -226,10 +251,13 @@ export default function Renew() {
                       <div className={`font-fredoka font-bold text-xl ${selected || ('recommended' in t && t.recommended) ? 'text-brand' : 'text-ink'}`}>
                         {t.label}
                       </div>
-                      <div className={`font-fredoka font-semibold text-xs mt-0.5 ${selected || ('recommended' in t && t.recommended) ? 'text-brand' : 'text-ink'}`}>
+                      <div className={`text-[10px] font-bold mt-0.5 ${selected || ('recommended' in t && t.recommended) ? 'text-brand/70' : 'text-ink-soft'}`}>
+                        {t.monthly}
+                      </div>
+                      <div className={`font-fredoka font-semibold text-xs mt-1 ${selected || ('recommended' in t && t.recommended) ? 'text-brand' : 'text-ink'}`}>
                         {t.name}
                       </div>
-                      <p className="text-[10px] font-semibold text-ink-soft leading-snug mt-1">{t.desc}</p>
+                      <p className="text-[10px] font-semibold text-ink-soft leading-snug mt-0.5">{t.desc}</p>
                       {selected && (
                         <div className="absolute top-2 right-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-brand" />
@@ -251,7 +279,7 @@ export default function Renew() {
             <div className="px-6 pb-6 flex flex-col gap-2.5">
               <button
                 onClick={handleCheckout}
-                disabled={!selectedTier || loading || !activeSchool}
+                disabled={!selectedTier || loading || !selectedSchool}
                 className="w-full flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed text-white font-fredoka font-semibold text-base rounded-xl shadow transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0"
               >
                 {loading ? (
@@ -262,9 +290,9 @@ export default function Renew() {
                   <>Betalen via Stripe <ArrowRight className="w-4 h-4" /></>
                 )}
               </button>
-              {!activeSchool && (
+              {!selectedSchool && (
                 <p className="text-center text-xs font-semibold text-amber-600">
-                  Selecteer eerst een school of gezin via de app.
+                  Selecteer eerst een gezin of organisatie hierboven.
                 </p>
               )}
               <p className="text-center text-xs font-semibold text-ink-soft">
