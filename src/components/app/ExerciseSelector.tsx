@@ -31,8 +31,9 @@ const GROUPS = [
   {
     label: 'Tafels en breuken',
     items: [
-      { value: 'breuken'      as ExerciseType, label: 'Breuken vereenvoudigen',           desc: 'Vereenvoudig breuken met de tabel', icon: Divide },
-      { value: 'tafelbreuken' as ExerciseType, label: 'Tafels in breuken', desc: 'Herhaal de tafels via breuken',     icon: Percent },
+      { value: 'breuken'            as ExerciseType, label: 'Breuken vereenvoudigen',  desc: 'Vereenvoudig breuken met de tabel',            icon: Divide },
+      { value: 'tafelbreuken'       as ExerciseType, label: 'Tafels in breuken',       desc: 'Herhaal de tafels via breuken',                icon: Percent },
+      { value: 'breuken_vergelijken' as ExerciseType, label: 'Breuken vergelijken',    desc: 'Zijn de twee breuken gelijk? Gebruik het tafelvierkant', icon: ArrowRight },
     ],
   },
   {

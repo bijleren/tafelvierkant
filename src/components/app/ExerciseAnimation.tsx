@@ -610,6 +610,30 @@ function BreukOppervlakteAnim() {
   );
 }
 
+// ── 14. Breuken vergelijken: two fractions with = ? and table highlight ───────
+
+function BreukenVergelijkenAnim() {
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: "'Fredoka', sans-serif", fontWeight: 700, color: CELL_TEXT }}>
+        <FractionWithDiv top="2" bottom="4" color="#16a34a" />
+        <span style={{ color: '#888', fontSize: 12 }}>=?</span>
+        <FractionWithDiv top="3" bottom="6" color="#1d4ed8" />
+        <div
+          style={{
+            background: OK_BG, border: '1.5px solid #4CAF50',
+            borderRadius: 20, padding: '2px 8px',
+            fontSize: 9, fontWeight: 700, color: '#2e7d32',
+            animation: 'ex-answer-reveal 3s ease 1s infinite',
+          }}
+        >
+          ✓ ja
+        </div>
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -638,8 +662,9 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   tafelbreuken:   TafelBreukenAnim,
   patronen:       PatronenAnim,
   aanvullen:      AanvullenAnim,
-  hoeveel_vakjes:    HoeveelVakjesAnim,
-  breuk_oppervlakte: BreukOppervlakteAnim,
+  hoeveel_vakjes:       HoeveelVakjesAnim,
+  breuk_oppervlakte:    BreukOppervlakteAnim,
+  breuken_vergelijken:  BreukenVergelijkenAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {

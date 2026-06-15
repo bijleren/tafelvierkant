@@ -1,4 +1,4 @@
-export type ExerciseType = 'square' | 'quiz' | 'view' | 'tafeltest' | 'deeltest' | 'herkenning' | 'breuken' | 'tafelbreuken' | 'volgorde' | 'patronen' | 'aanvullen' | 'zoek-fout' | 'hoeveel_vakjes' | 'breuk_oppervlakte';
+export type ExerciseType = 'square' | 'quiz' | 'view' | 'tafeltest' | 'deeltest' | 'herkenning' | 'breuken' | 'tafelbreuken' | 'volgorde' | 'patronen' | 'aanvullen' | 'zoek-fout' | 'hoeveel_vakjes' | 'breuk_oppervlakte' | 'breuken_vergelijken';
 export type GameMode = 1 | 2 | 3;
 export type HalfTablePosition = 'top-left' | 'bottom-right';
 export type SelectionMode = 'tables' | 'answers';
