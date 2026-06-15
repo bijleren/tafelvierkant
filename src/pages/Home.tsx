@@ -777,16 +777,7 @@ export default function Home() {
             )}
 
             {isDeeltest && (
-              <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
-                <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={deeltest.tableSecondFactor}
-                    onChange={e => deeltest.handleSecondFactorChange(e.target.checked)}
-                    className="w-4 h-4 accent-brand"
-                  />
-                  {t('home.onlyAsDivisor')}
-                </label>
+              <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
                 <label className="flex items-center gap-2 font-bold text-sm text-ink cursor-pointer select-none">
                   <input
                     type="checkbox"
