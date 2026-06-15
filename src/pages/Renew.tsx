@@ -369,21 +369,19 @@ export default function Renew() {
               </div>
             )}
 
+            {(() => {
+              const base = licenseStatus?.valid_until
+                ? new Date(Math.max(Date.now(), new Date(licenseStatus.valid_until).getTime()))
+                : new Date();
+              const until = new Date(base);
+              until.setDate(until.getDate() + 90);
+              const untilStr = until.toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+              return (
             <div className="px-6 pb-6 flex flex-col gap-2.5">
-              {(() => {
-                const base = licenseStatus?.valid_until
-                  ? new Date(Math.max(Date.now(), new Date(licenseStatus.valid_until).getTime()))
-                  : new Date();
-                const until = new Date(base);
-                until.setDate(until.getDate() + 90);
-                const untilStr = until.toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
-                return (
-                  <div className="flex items-center justify-center gap-2 py-2.5 bg-brand-tint/60 border border-brand-soft/60 rounded-xl text-sm font-semibold text-ink">
-                    <CalendarDays className="w-4 h-4 text-brand flex-shrink-0" />
-                    Licentie geldig tot <strong className="text-brand">{untilStr}</strong>
-                  </div>
-                );
-              })()}
+              <div className="flex items-center justify-center gap-2 py-2.5 bg-brand-tint/60 border border-brand-soft/60 rounded-xl text-sm font-semibold text-ink">
+                <CalendarDays className="w-4 h-4 text-brand flex-shrink-0" />
+                Licentie geldig tot <strong className="text-brand">{untilStr}</strong>
+              </div>
               <button
                 onClick={handleCheckout}
                 disabled={!selectedTier || loading}
@@ -391,16 +389,16 @@ export default function Renew() {
               >
                 {loading ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> Even geduld…</>
-                ) : selectedTier === 'solidair' ? (
-                  <>Activeer gratis licentie <ArrowRight className="w-4 h-4" /></>
                 ) : (
-                  <>Betalen via Stripe <ArrowRight className="w-4 h-4" /></>
+                  <>Verleng tot {untilStr} <ArrowRight className="w-4 h-4" /></>
                 )}
               </button>
               <p className="text-center text-xs font-semibold text-ink-soft">
                 Geen automatische verlenging · Veilig betalen via Stripe
               </p>
             </div>
+              );
+            })()}
           </div>
         ) : null}
 
