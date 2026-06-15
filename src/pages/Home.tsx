@@ -4,6 +4,7 @@ import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, T
 import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb, Youtube } from 'lucide-react';
 import QrScannerOverlay from '../components/app/QrScannerOverlay';
 import VideoHelpModal from '../components/app/VideoHelpModal';
+import FeedbackModal from '../components/app/FeedbackModal';
 
 import ExerciseSelector from '../components/app/ExerciseSelector';
 import Settings from '../components/app/Settings';
@@ -137,6 +138,7 @@ export default function Home() {
   const [showScanner, setShowScanner] = useState(false);
   const [switchToast, setSwitchToast] = useState('');
   const [showVideoHelp, setShowVideoHelp] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   const isTafeltest = game.exerciseType === 'tafeltest';
   const isDeeltest = game.exerciseType === 'deeltest';
@@ -1284,12 +1286,20 @@ export default function Home() {
           </div>
         )}
 
-        <footer className="mt-8 pt-4 border-t border-line text-center text-[13px] font-semibold text-ink-soft">
-          een app van{' '}
-          <a href="https://bijleren.eu" target="_blank" rel="noopener" className="text-brand hover:text-brand-dark">
-            bijleren.eu
-          </a>
-          {' '}— gebaseerd op het tafelvierkant-model
+        <footer className="mt-8 pt-4 border-t border-line text-center text-[13px] font-semibold text-ink-soft space-y-2">
+          <div>
+            een app van{' '}
+            <a href="https://bijleren.eu" target="_blank" rel="noopener" className="text-brand hover:text-brand-dark">
+              bijleren.eu
+            </a>
+            {' '}— gebaseerd op het tafelvierkant-model
+          </div>
+          <button
+            onClick={() => setShowFeedback(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-white hover:bg-brand-tint hover:border-brand-soft text-ink-soft hover:text-brand transition-colors text-xs font-semibold"
+          >
+            Feedback geven
+          </button>
         </footer>
       </div>
 
@@ -1319,6 +1329,8 @@ export default function Home() {
           onClose={() => setShowVideoHelp(false)}
         />
       )}
+
+      <FeedbackModal open={showFeedback} onClose={() => setShowFeedback(false)} />
 
       {/* QR hot-swap button — fixed bottom-right, above fullscreen button */}
       <button
