@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb } from 'lucide-react';
+import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb, Youtube } from 'lucide-react';
 import QrScannerOverlay from '../components/app/QrScannerOverlay';
+import VideoHelpModal from '../components/app/VideoHelpModal';
 
 import ExerciseSelector from '../components/app/ExerciseSelector';
 import Settings from '../components/app/Settings';
@@ -45,6 +46,22 @@ import { ANSWER_RANGES } from '../lib/types';
 type AppPhase = 'pick' | 'configure' | 'running';
 
 const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const VIDEO_MAP: Partial<Record<ExerciseType, string>> = {
+  'zoek-fout':          'ocrTokSDaCA',
+  square:               'QTVf2q3_K5A',
+  tafeltest:            'Hyqhh0S--ag',
+  deeltest:             'Hyqhh0S--ag',
+  volgorde:             'Q_EKRUZI52Y',
+  herkenning:           'vitvJDxG75Y',
+  patronen:             'iqlCx_3Umv0',
+  hoeveel_vakjes:       'DSt9Ym7-5Dk',
+  breuk_oppervlakte:    'p_obaol30EA',
+  tafelbreuken:         'Z69cqetvsvE',
+  breuken_vergelijken:  'pszfGndUzz4',
+  aanvullen:            'xGe9DxYcCSw',
+  quiz:                 'rD3jKPa9jVk',
+};
 
 const EXERCISE_SLUGS: Record<ExerciseType, string> = {
   square: 'tafelvierkant',
@@ -119,6 +136,7 @@ export default function Home() {
   const liveStatsRef = useRef({ correct: 0, mistakes: 0 });
   const [showScanner, setShowScanner] = useState(false);
   const [switchToast, setSwitchToast] = useState('');
+  const [showVideoHelp, setShowVideoHelp] = useState(false);
 
   const isTafeltest = game.exerciseType === 'tafeltest';
   const isDeeltest = game.exerciseType === 'deeltest';
@@ -271,6 +289,8 @@ export default function Home() {
   }
 
   function handleStopRunning() {
+    exerciseAudio.stop();
+    setShowVideoHelp(false);
     const et = game.exerciseType;
     if (et === 'view') {
       setAppPhase('configure');
@@ -899,9 +919,20 @@ export default function Home() {
             {/* Compact running header */}
             <div className="flex items-center justify-between bg-white border border-line rounded-2xl shadow-sm px-4 py-3">
               <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 min-w-0">
-                <span className="font-fredoka font-bold text-base text-ink truncate">
-                  {EXERCISE_LABELS[game.exerciseType]}
-                </span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="font-fredoka font-bold text-base text-ink truncate">
+                    {EXERCISE_LABELS[game.exerciseType]}
+                  </span>
+                  {VIDEO_MAP[game.exerciseType] && (
+                    <button
+                      onClick={() => setShowVideoHelp(true)}
+                      title="Bekijk uitlegvideo"
+                      className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-red-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <Youtube className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
                 {game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && (
                   <span className="text-xs font-bold text-ink-soft truncate">
                     {(game.exerciseType === 'tafelbreuken' || game.exerciseType === 'breuk_oppervlakte')
@@ -1278,6 +1309,14 @@ export default function Home() {
           elapsedMs={runStartRef.current ? Date.now() - runStartRef.current : 0}
           onConfirm={handleConfirmStopUnified}
           onCancel={() => setShowStopConfirm(false)}
+        />
+      )}
+
+      {showVideoHelp && VIDEO_MAP[game.exerciseType] && (
+        <VideoHelpModal
+          videoId={VIDEO_MAP[game.exerciseType]!}
+          title={EXERCISE_LABELS[game.exerciseType]}
+          onClose={() => setShowVideoHelp(false)}
         />
       )}
 
