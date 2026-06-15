@@ -14,7 +14,7 @@ interface Props {
 export default function RatingBanner({
   appId,
   triggerAfterMs,
-  question = 'Hoe beoordeel je jouw ervaring?',
+  question = 'Hoeveel sterren geef je tafelvierkant.be op dit moment?',
   placeholder = 'Wil je iets kwijt? (niet verplicht)',
 }: Props) {
   const { user } = useAuth();
