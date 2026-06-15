@@ -81,6 +81,7 @@ export default function Renew() {
   const selectedSchool = eligibleSchools.find(s => s.id === selectedSchoolId) ?? null;
 
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
+  const [herroepingAccepted, setHerroepingAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -241,7 +242,7 @@ export default function Renew() {
             <div className="relative">
               <select
                 value={selectedSchoolId}
-                onChange={e => { setSelectedSchoolId(e.target.value); setSelectedTier(null); setError(null); }}
+                onChange={e => { setSelectedSchoolId(e.target.value); setSelectedTier(null); setHerroepingAccepted(false); setError(null); }}
                 className="w-full appearance-none bg-brand-tint/40 border border-brand-soft rounded-xl px-4 py-2.5 pr-9 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-brand/40 transition-colors"
               >
                 <option value="">— Selecteer een gezin of organisatie —</option>
@@ -382,19 +383,62 @@ export default function Renew() {
                 <CalendarDays className="w-4 h-4 text-brand flex-shrink-0" />
                 Licentie geldig tot <strong className="text-brand">{untilStr}</strong>
               </div>
+
+              {/* EU herroepingsrecht — mandatory consent */}
+              <div className={`rounded-xl border px-4 py-3.5 transition-colors ${herroepingAccepted ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'}`}>
+                <p className="text-[11px] font-bold text-ink uppercase tracking-wide mb-2">
+                  Onmiddellijke toegang &amp; herroepingsrecht
+                </p>
+                <p className="text-xs font-semibold text-ink-soft leading-relaxed mb-3">
+                  Je krijgt direct na bevestiging toegang tot de digitale dienst (90 dagen platformtoegang).
+                  Volgens EU-consumentenrecht moet je hiervoor uitdrukkelijk instemmen.
+                </p>
+                <label className="flex items-start gap-2.5 cursor-pointer group">
+                  <input
+                    type="checkbox"
+                    checked={herroepingAccepted}
+                    onChange={e => setHerroepingAccepted(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 flex-shrink-0 accent-brand cursor-pointer"
+                  />
+                  <span className="text-xs font-semibold text-ink leading-relaxed group-hover:text-brand transition-colors">
+                    Ik geef uitdrukkelijk toestemming voor onmiddellijke uitvoering van deze overeenkomst
+                    en ik aanvaard dat ik daardoor mijn wettelijk herroepingsrecht van 14 dagen verlies
+                    zodra de dienst start.
+                  </span>
+                </label>
+                <details className="mt-2.5">
+                  <summary className="text-[11px] font-bold text-brand cursor-pointer hover:text-brand-dark transition-colors select-none">
+                    Meer informatie over je herroepingsrecht
+                  </summary>
+                  <div className="mt-2 text-[11px] font-semibold text-ink-soft leading-relaxed space-y-1.5">
+                    <p>
+                      Bij digitale diensten die onmiddellijk worden uitgevoerd, vervalt het wettelijk herroepingsrecht
+                      van 14 dagen zodra de uitvoering met jouw uitdrukkelijke voorafgaande toestemming is begonnen
+                      (art.&nbsp;VI.53, 13°&nbsp;WER).
+                    </p>
+                    <p>
+                      Als je deze toestemming niet geeft, kunnen we de toegang niet onmiddellijk activeren.
+                      Voor vragen of een verzoek tot terugbetaling — ook na de waiver — kun je altijd contact opnemen via{' '}
+                      <a href="mailto:info@bijleren.eu" className="text-brand underline hover:text-brand-dark">info@bijleren.eu</a>.
+                      We behandelen elke vraag eerlijk en kijken naar de specifieke situatie.
+                    </p>
+                  </div>
+                </details>
+              </div>
+
               <button
                 onClick={handleCheckout}
-                disabled={!selectedTier || loading}
+                disabled={!selectedTier || !herroepingAccepted || loading}
                 className="w-full flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed text-white font-fredoka font-semibold text-base rounded-xl shadow transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0"
               >
                 {loading ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> Even geduld…</>
                 ) : (
-                  <>Verleng tot {untilStr} <ArrowRight className="w-4 h-4" /></>
+                  <>Verleng nu <ArrowRight className="w-4 h-4" /></>
                 )}
               </button>
               <p className="text-center text-xs font-semibold text-ink-soft">
-                Geen automatische verlenging · Veilig betalen via Stripe
+                Betalingen verlopen veilig via Stripe (kaart of Bancontact). Kies je Solidair, dan activeren we meteen — zonder betaling.
               </p>
             </div>
               );
