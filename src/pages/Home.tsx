@@ -706,7 +706,7 @@ export default function Home() {
                                 prev.includes(k) ? prev.filter(r => r !== k) : [...prev, k]
                               );
                             }}
-                            className="sr-only"
+                            className="w-3.5 h-3.5 accent-brand flex-shrink-0 mr-1.5"
                           />
                           {range.label}
                         </label>
