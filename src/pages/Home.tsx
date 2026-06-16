@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb, Youtube } from 'lucide-react';
 import QrScannerOverlay from '../components/app/QrScannerOverlay';
@@ -107,6 +107,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
 export default function Home() {
   const { exerciseSlug } = useParams<{ exerciseSlug?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { activeStudent, activeSchool } = useStudent();
   const { t } = useI18n();
   const timer = useTimer();
@@ -155,6 +156,13 @@ export default function Home() {
     if (et === 'deeltest') deeltest.handleTablesChange(game.selectedTables);
     setAppPhase('configure');
   }, [exerciseSlug]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Nav "oefenen" button clicked: reset to exercise picker
+  const navTs = (location.state as { navTs?: number } | null)?.navTs;
+  useEffect(() => {
+    if (!navTs) return;
+    setAppPhase('pick');
+  }, [navTs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Show a brief toast when the active student changes via QR scan
   const prevStudentId = useRef<string | null>(null);

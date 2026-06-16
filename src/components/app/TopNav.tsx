@@ -110,7 +110,7 @@ export default function TopNav() {
     ? (user.user_metadata.full_name as string).split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
     : user?.email?.[0]?.toUpperCase() ?? '?';
 
-  const isApp = location.pathname === '/oefenen';
+  const isApp = location.pathname === '/oefenen' || location.pathname.startsWith('/oefenen/');
   const isHistory = location.pathname === '/history';
   const isPricing = location.pathname === '/pricing';
   const isWaarom = location.pathname === '/waarom';
@@ -136,10 +136,13 @@ export default function TopNav() {
             <span className="font-fredoka font-bold text-xl text-ink hidden sm:block">{t('app.name')}</span>
           </Link>
 
-          <Link to="/oefenen" className={navLinkClass(isApp)}>
+          <button
+            onClick={() => navigate('/oefenen', { state: { navTs: Date.now() } })}
+            className={navLinkClass(isApp)}
+          >
             <Grid3X3 className="w-4 h-4" />
             <span className="hidden sm:inline">{t('nav.practice')}</span>
-          </Link>
+          </button>
 
           <Link to="/waarom" className={navLinkClass(isWaarom)}>
             <HelpCircle className="w-4 h-4" />
