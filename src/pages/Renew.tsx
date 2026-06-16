@@ -131,7 +131,15 @@ export default function Renew() {
           cancel_url:  `${origin}/renew?canceled=1`,
         },
       });
-      if (fnErr) throw fnErr;
+      if (fnErr) {
+        // Try to extract the actual error detail from the edge function response
+        let detail: string | null = null;
+        try {
+          const body = await (fnErr as { context?: Response }).context?.json();
+          detail = body?.detail ?? body?.error ?? null;
+        } catch { /* ignore */ }
+        throw new Error(detail ?? fnErr.message ?? 'Er ging iets mis. Probeer opnieuw.');
+      }
       if (data?.status === 'checkout' && data?.url) { window.location.href = data.url; return; }
       if (data?.status === 'granted')               { navigate('/renew/success');        return; }
       if (data?.status === 'already_queued') {

@@ -132,6 +132,8 @@ Deno.serve(async (req: Request) => {
       "payment_intent_data[metadata][school_id]": schoolId,
       "payment_intent_data[metadata][tier]":      tier,
     });
+    stripeParams.append("payment_method_types[]", "card");
+    stripeParams.append("payment_method_types[]", "bancontact");
 
     const stripeRes = await fetch(`${STRIPE_API}/checkout/sessions`, {
       method:  "POST",
