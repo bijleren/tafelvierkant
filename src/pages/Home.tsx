@@ -663,13 +663,13 @@ export default function Home() {
                       {ALL_TABLES.map(n => (
                         <label
                           key={n}
-                          className={`flex items-center justify-center text-sm font-bold rounded-xl px-2 py-2.5 cursor-pointer transition-colors select-none border ${
+                          className={`flex items-center justify-center gap-1.5 text-sm font-bold rounded-xl px-2 py-2.5 cursor-pointer transition-colors select-none border ${
                             game.selectedTables.includes(n)
                               ? 'bg-brand border-brand text-white'
                               : 'bg-brand-tint border-brand-soft/40 text-ink hover:bg-brand-soft/30'
                           }`}
                         >
-                          <input type="checkbox" checked={game.selectedTables.includes(n)} onChange={() => toggleTable(n)} className="sr-only" />
+                          <input type="checkbox" checked={game.selectedTables.includes(n)} onChange={() => toggleTable(n)} className="w-3.5 h-3.5 accent-brand flex-shrink-0" />
                           {n}
                         </label>
                       ))}
