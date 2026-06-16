@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
 
     // ── 4b. Paid tier: create a Stripe Checkout Session ───────────────────────
     const coveredUntil = state?.covered_until ?? new Date().toISOString();
-    const idempotencyKey = `co_v2:${schoolId}:${tier}:${coveredUntil}`;
+    const idempotencyKey = `co_v3:${schoolId}:${tier}:${coveredUntil}`;
 
     const stripeParams = new URLSearchParams({
       mode:                               "payment",
