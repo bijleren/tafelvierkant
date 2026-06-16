@@ -114,8 +114,6 @@ Deno.serve(async (req: Request) => {
 
     const stripeParams = new URLSearchParams({
       mode:                               "payment",
-      "payment_method_types[]":           "card",
-      "payment_method_types[]":           "bancontact",
       customer_email:                     userEmail,
       client_reference_id:                schoolId,
       locale:                             "nl",
