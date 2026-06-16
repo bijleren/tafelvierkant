@@ -339,7 +339,10 @@ export default function Renew() {
           /* Tier chooser */
           <div className="bg-white border border-line rounded-2xl overflow-hidden shadow-sm">
             <div className="px-6 pt-6 pb-4">
-              <p className="font-fredoka font-semibold text-base text-ink mb-4">Kies je bijdrage</p>
+              <div className="flex items-baseline justify-between mb-4">
+                <p className="font-fredoka font-semibold text-base text-ink">Kies je bijdrage</p>
+                <p className="text-[11px] font-semibold text-ink-soft">incl. 21% btw</p>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {TIERS.map(t => {
                   const sel = selectedTier === t.tier;

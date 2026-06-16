@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
       "line_items[0][price_data][currency]":                "eur",
       "line_items[0][price_data][unit_amount]":             String(amountCents),
       "line_items[0][price_data][product_data][name]":      `Bijleren – ${tierRow.label} (90 dagen)`,
-      "line_items[0][price_data][product_data][description]": "90 dagen volledige toegang voor uw gezin of organisatie",
+      "line_items[0][price_data][product_data][description]": "90 dagen volledige toegang voor uw gezin of organisatie (incl. 21% btw)",
       "metadata[school_id]":              schoolId,
       "metadata[user_id]":                userId,
       "metadata[tier]":                   tier,
