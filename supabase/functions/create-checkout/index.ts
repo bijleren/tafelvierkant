@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
     // ── 3. Pre-check: refuse if a prepaid future period already exists ─────────
     const { data: purchaseState } = await admin.rpc("family_purchase_state", {
       p_school_id: schoolId,
-      p_product:   "woordenschat",
+      p_product:   "oefentijd",
     });
 
     const state = Array.isArray(purchaseState) ? purchaseState[0] : purchaseState;
@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
 
     // ── 4b. Paid tier: create a Stripe Checkout Session ───────────────────────
     const coveredUntil = state?.covered_until ?? new Date().toISOString();
-    const idempotencyKey = `co:${schoolId}:${tier}:${coveredUntil}`;
+    const idempotencyKey = `co_v2:${schoolId}:${tier}:${coveredUntil}`;
 
     const stripeParams = new URLSearchParams({
       mode:                               "payment",
