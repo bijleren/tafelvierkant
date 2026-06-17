@@ -15,6 +15,8 @@ import Pricing from './pages/Pricing';
 import Waarom from './pages/Waarom';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import SchoolPicker from './pages/SchoolPicker';
 import StudentPicker from './pages/StudentPicker';
 import Renew from './pages/Renew';
@@ -109,6 +111,8 @@ export default function App() {
           <LicenseProvider>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/leerling" element={<StudentLogin />} />
               <Route path="/register" element={<Register />} />
               <Route path="/" element={<LandingWrapper><Landing /></LandingWrapper>} />

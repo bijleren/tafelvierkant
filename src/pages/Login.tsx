@@ -69,7 +69,12 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-ink mb-1.5">{t('login.password')}</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-sm font-bold text-ink">{t('login.password')}</label>
+                <Link to="/forgot-password" className="text-xs font-semibold text-brand hover:text-brand-dark transition-colors">
+                  {t('login.forgotPassword')}
+                </Link>
+              </div>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
