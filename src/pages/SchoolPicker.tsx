@@ -84,6 +84,16 @@ function CreateForm({ onCreated, onCancel }: { onCreated: () => void; onCancel: 
 
     const school_code = Math.random().toString(36).substring(2, 8).toUpperCase();
 
+    // Ensure a profile row exists — required by schools FK (created_by → profiles.id).
+    // Covers users registered before the auto-create trigger was added.
+    await supabase.from('profiles').upsert({
+      id: user.id,
+      email: user.email ?? '',
+      first_name: '',
+      last_name: '',
+      newsletter_opt_in: false,
+    }, { onConflict: 'id', ignoreDuplicates: true });
+
     const { data: school, error: schoolErr } = await supabase
       .from('schools')
       .insert({

@@ -44,9 +44,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (extra?.firstName) metadata.first_name = extra.firstName;
     if (extra?.lastName) metadata.last_name = extra.lastName;
 
-    const { error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
-    if (error) console.error('[signUp] Supabase error:', error.status, error.message, error);
-    return { error: error as Error | null };
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: metadata } });
+    if (error) {
+      console.error('[signUp] Supabase error:', error.status, error.message, error);
+      return { error: error as Error | null };
+    }
+
+    if (data.user) {
+      await supabase.from('profiles').upsert({
+        id: data.user.id,
+        email,
+        first_name: extra?.firstName ?? '',
+        last_name: extra?.lastName ?? '',
+        newsletter_opt_in: extra?.newsletterOptIn ?? false,
+      }, { onConflict: 'id' });
+    }
+
+    return { error: null };
   }
 
   async function signOut() {
