@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb, Youtube } from 'lucide-react';
+import { Square, StopCircle, ChevronLeft, Play, ScanLine, Lightbulb, Youtube, Download } from 'lucide-react';
 import QrScannerOverlay from '../components/app/QrScannerOverlay';
 import VideoHelpModal from '../components/app/VideoHelpModal';
 import FeedbackModal from '../components/app/FeedbackModal';
@@ -36,6 +36,7 @@ import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
 import { useConfetti } from '../hooks/useConfetti';
 import { saveExerciseTablesquareSession, saveTafeltestSession, saveDeeltestSession, type SessionSnapshot } from '../hooks/useSessionSave';
+import { downloadTablesquarePdf } from '../lib/exportTafeltest';
 import { useTafeltest } from '../hooks/useTafeltest';
 import { useDeeltest } from '../hooks/useDeeltest';
 import { useHoeveelVakjes } from '../hooks/useHoeveelVakjes';
@@ -606,6 +607,25 @@ export default function Home() {
               <h2 className="font-fredoka font-bold text-2xl text-ink">{t('home.pickTitle')}</h2>
               <p className="text-sm font-semibold text-ink-soft mt-1">{t('home.pickSubtitle')}</p>
             </div>
+
+            {/* Tablesquare PDF download banner */}
+            <div className="flex items-center gap-3 bg-brand-tint border border-brand-soft/60 rounded-2xl px-4 py-3">
+              <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center flex-shrink-0 shadow-sm">
+                <Download className="w-4 h-4 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-fredoka font-semibold text-sm text-ink leading-tight">Download het tafelvierkant</p>
+                <p className="text-[11px] font-semibold text-ink-soft mt-0.5 leading-relaxed">Genereer een PDF op A4 in dezelfde kleuren, klaar om af te drukken</p>
+              </div>
+              <button
+                onClick={downloadTablesquarePdf}
+                className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 bg-brand hover:bg-brand-dark text-white font-fredoka font-semibold text-sm rounded-xl transition-colors shadow-sm"
+              >
+                <Download className="w-3.5 h-3.5" />
+                PDF
+              </button>
+            </div>
+
             <ExerciseSelector mode="pick" value={game.exerciseType} onChange={handlePickExercise} />
           </div>
         )}
