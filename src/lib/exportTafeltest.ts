@@ -228,57 +228,47 @@ export function exportReportCsv(questions: TafeltestQuestion[], elapsedMs: numbe
 
 // ─── A4 tablesquare PDF export ──────────────────────────────────────────────
 
-export function downloadTablesquarePdf() {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+const PAGE_W = 210;
+const PAGE_H = 297;
+const FOOTER_URL = 'tafelvierkant.be';
 
-  const CELL = 16;
-  const PAGE_W = 210;
-  const TABLE_W = CELL * 11; // 11 cols (header + 1-10)
-  const LEFT = (PAGE_W - TABLE_W) / 2;
-  const TOP = 42;
-
-  // Cream background
+function fillPageBackground(doc: jsPDF) {
   doc.setFillColor(250, 246, 238);
-  doc.rect(0, 0, 210, 297, 'F');
+  doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
+}
 
-  // Title
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(22);
-  doc.setTextColor(47, 42, 34);
-  doc.text('Tafelvierkant', PAGE_W / 2, 18, { align: 'center' });
-
-  // Subtitle
+function drawPageFooter(doc: jsPDF) {
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(8);
   doc.setTextColor(117, 106, 88);
-  doc.text('Maaltafel 1 t.e.m. 10', PAGE_W / 2, 26, { align: 'center' });
+  doc.text(FOOTER_URL, PAGE_W / 2, PAGE_H - 8, { align: 'center' });
+}
 
-  // Divider
-  doc.setDrawColor(232, 221, 200);
-  doc.setLineWidth(0.4);
-  doc.line(LEFT, 32, LEFT + TABLE_W, 32);
+function drawTable(doc: jsPDF, originX: number, originY: number, cell: number) {
+  const fs = cell >= 10 ? 10 : cell >= 6 ? 7 : 5;
+  const fsHeader = fs + 1;
+  const lineW = cell >= 10 ? 0.25 : 0.15;
+  const textOffY = cell * 0.35; // visual vertical center offset
 
   for (let r = 0; r <= 10; r++) {
     for (let c = 0; c <= 10; c++) {
-      const x = LEFT + c * CELL;
-      const y = TOP + r * CELL;
+      const x = originX + c * cell;
+      const y = originY + r * cell;
       const header = r === 0 || c === 0;
 
       if (r === 0 && c === 0) {
-        doc.setFillColor(116, 83, 31);  // brand-dark
+        doc.setFillColor(116, 83, 31);
       } else if (header) {
-        doc.setFillColor(148, 107, 41); // brand
+        doc.setFillColor(148, 107, 41);
       } else {
-        doc.setFillColor(250, 246, 238); // cream
+        doc.setFillColor(250, 246, 238);
       }
-      doc.rect(x, y, CELL, CELL, 'F');
+      doc.rect(x, y, cell, cell, 'F');
 
-      // Border
       doc.setDrawColor(200, 185, 158);
-      doc.setLineWidth(0.25);
-      doc.rect(x, y, CELL, CELL, 'S');
+      doc.setLineWidth(lineW);
+      doc.rect(x, y, cell, cell, 'S');
 
-      // Text
       let label: string;
       if (r === 0 && c === 0) label = '×';
       else if (r === 0) label = String(c);
@@ -286,17 +276,84 @@ export function downloadTablesquarePdf() {
       else label = String(r * c);
 
       doc.setFont('helvetica', header ? 'bold' : 'normal');
-      doc.setFontSize(header ? 11 : 10);
+      doc.setFontSize(header ? fsHeader : fs);
       doc.setTextColor(header ? 255 : 47, header ? 255 : 42, header ? 255 : 34);
-      doc.text(label, x + CELL / 2, y + CELL / 2 + 1, { align: 'center' });
+      doc.text(label, x + cell / 2, y + textOffY + lineW, { align: 'center' });
     }
   }
+}
 
-  // Footer
+function drawSectionLabel(doc: jsPDF, label: string, x: number, y: number) {
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(148, 107, 41);
+  doc.text(label, x, y);
+}
+
+export function downloadTablesquarePdf() {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  // ── Page 1: full-size ──────────────────────────────────────────────────────
+  const CELL = 16;
+  const TABLE_W = CELL * 11;
+  const left1 = (PAGE_W - TABLE_W) / 2;
+
+  fillPageBackground(doc);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(47, 42, 34);
+  doc.text('Tafelvierkant', PAGE_W / 2, 18, { align: 'center' });
+
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
+  doc.setFontSize(10);
   doc.setTextColor(117, 106, 88);
-  doc.text('bijleren.eu', PAGE_W / 2, 287, { align: 'center' });
+  doc.text('Maaltafel 1 t.e.m. 10', PAGE_W / 2, 26, { align: 'center' });
+
+  doc.setDrawColor(232, 221, 200);
+  doc.setLineWidth(0.4);
+  doc.line(left1, 32, left1 + TABLE_W, 32);
+
+  drawTable(doc, left1, 38, CELL);
+  drawPageFooter(doc);
+
+  // ── Page 2: half + quarter ─────────────────────────────────────────────────
+  doc.addPage();
+  fillPageBackground(doc);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(47, 42, 34);
+  doc.text('Tafelvierkant', PAGE_W / 2, 16, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(117, 106, 88);
+  doc.text('Kleinere versies om af te drukken', PAGE_W / 2, 23, { align: 'center' });
+
+  doc.setDrawColor(232, 221, 200);
+  doc.setLineWidth(0.4);
+  doc.line(15, 27, PAGE_W - 15, 27);
+
+  // Half-size (cell = 8mm → table = 88mm wide)
+  const CELL_HALF = 8;
+  const tableHalfW = CELL_HALF * 11;
+  const leftHalf = (PAGE_W - tableHalfW) / 2;
+  const topHalf = 34;
+
+  drawSectionLabel(doc, 'Halve grootte', leftHalf, topHalf - 3);
+  drawTable(doc, leftHalf, topHalf, CELL_HALF);
+
+  // Quarter-size (cell = 4mm → table = 44mm wide)
+  const CELL_QTR = 4;
+  const tableQtrW = CELL_QTR * 11;
+  const leftQtr = (PAGE_W - tableQtrW) / 2;
+  const topQtr = topHalf + tableHalfW + 14;
+
+  drawSectionLabel(doc, 'Kwart grootte', leftQtr, topQtr - 3);
+  drawTable(doc, leftQtr, topQtr, CELL_QTR);
+
+  drawPageFooter(doc);
 
   doc.save('tafelvierkant.pdf');
 }
