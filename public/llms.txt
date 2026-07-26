@@ -1,0 +1,22 @@
+# tafelvierkant
+
+> Tafels oefenen via het tafelvierkant-model — een 10x10-rooster dat de structuur achter de maaltafels zichtbaar maakt. Voor leerlingen, ouders, leerkrachten en logopedisten.
+
+Tafelvierkant is een webapp van bijleren.eu om maaltafels te leren en oefenen. In plaats van losse tafels stampen, gebruikt de app een 10x10-rooster (het tafelvierkant) dat de samenhang tussen alle tafels toont: commutativiteit (3x7 = 7x3), kwadraten op de diagonaal, patronen in de kolommen, en de brug naar breuken, deeltafels en oppervlakte.
+
+De app bevat 15 oefenvormen in 5 groepen:
+- Tafelvierkant: vul aan, quiz, ingevuld bekijken, zoek de fout
+- Tafels (her)kennen: tafeltest, deeltest, herkenning, volgorde
+- Tafels en breuken: breuken vereenvoudigen, tafels in breuken, breuken vergelijken
+- Tafels aanleren: patronen, aanvullen
+- Tafels en oppervlakte: hoeveel vakjes, breuk van een oppervlakte
+
+De tafeltest meet per som zowel snelheid als nauwkeurigheid, met een heatmap-visualisatie en CSV-export voor rapportage. De app werkt als redelijke aanpassing voor leerlingen met dyscalculie.
+
+## Links
+
+- [Start oefenen](https://tafelvierkant.bijleren.eu/oefenen)
+- [Waarom werkt het tafelvierkant?](https://tafelvierkant.bijleren.eu/waarom)
+- [Prijzen](https://tafelvierkant.bijleren.eu/pricing)
+- [bijleren.eu](https://bijleren.eu)
+- [Volledige beschrijving (llms-full.txt)](https://tafelvierkant.bijleren.eu/llms-full.txt)

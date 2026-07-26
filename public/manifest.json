@@ -1,0 +1,25 @@
+{
+  "name": "Tafelvierkant – Tafels oefenen",
+  "short_name": "Tafelvierkant",
+  "description": "Oefen de tafels van vermenigvuldiging met het tafelvierkant-model. Interactief, visueel en geschikt voor de lagere school.",
+  "start_url": "/oefenen",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#946B29",
+  "orientation": "any",
+  "lang": "nl",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/bijleren.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

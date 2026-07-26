@@ -1,0 +1,83 @@
+# tafelvierkant — volledige beschrijving
+
+## Wat is tafelvierkant?
+
+Tafelvierkant is een webapp van bijleren.eu om maaltafels (tafels van vermenigvuldiging) te leren en oefenen. De kern is het tafelvierkant: een 10x10-rooster dat alle 100 producten in één overzicht toont. In plaats van losse tafels als rijtjes te herhalen, ziet de leerling de samenhang: hoe 3x4 en 4x3 hetzelfde antwoord geven, hoe de tafels van 5 altijd op 0 of 5 eindigen, hoe de kwadraten op de diagonaal liggen.
+
+Deze structurele aanpak legt een verband aan in het werkgeheugen. Begrip is robuuster dan geheugen — dat is het didactisch uitgangspunt.
+
+## Voor wie
+
+- **Leerkrachten**: Beheer leerlingen per klas, volg ieders voortgang, exporteer tafeltest-resultaten voor rapportages.
+- **Logopedisten**: Nauwkeurige timing per som — ook bij dyscalculie of trage verwerkingssnelheid. Onderbouw begeleiding met objectieve gegevens.
+- **Ouders**: Oefen thuis met je kind. Geen app te installeren, geen account voor je kind nodig. Werkt in de browser.
+- **Leerlingen**: Oefen zelfstandig, zie je eigen groei, gebruik het tafelvierkant als naslaghulpmiddel.
+
+## De 15 oefenvormen
+
+### Tafelvierkant
+1. **Vul tafelvierkant aan** — De leerling bouwt de tabel actief op door tegels op de juiste plek te slepen. Constructief leren.
+2. **Quiz** — Klik op het antwoord in het tafelvierkant. Leer het hulpmiddel gebruiken en de structuur kennen.
+3. **Ingevuld bekijken** — Het volledige tafelvierkant in één oogopslag. Gebruik dit om patronen te bespreken of fouten te situeren.
+4. **Zoek de fout** — Het vierkant staat ingevuld maar één getal klopt niet. Vind het zo snel mogelijk. Traint kritisch kijken en patroonherkenning.
+
+### Tafels (her)kennen
+5. **Tafeltest** (account vereist) — Typ het antwoord zo snel mogelijk. Meet echte automatisering. Krijg inzicht in nauwkeurigheid en snelheid per som.
+6. **Deeltest** (account vereist) — Typ het quotiënt zo snel mogelijk. Oefent de deeltafels met nauwkeurige timing per som.
+7. **Herkenning** — Gegeven een reeks getallen: bij welke tafel passen ze allemaal? Traint patroondenken en het zien van gemeenschappelijke factoren.
+8. **Tafel in volgorde** — Klik de veelvouden van een tafel in de juiste volgorde aan. Traint het geordend denken en de mentale lijn van een tafel.
+
+### Tafels en breuken
+9. **Breuken vereenvoudigen** — Het tafelvierkant als hulpmiddel bij breuken. Kies een gemeenschappelijke deler en vereenvoudig stap voor stap.
+10. **Tafels in breuken** — Herhaal de tafels via breuken. Redeneer vanuit de tafelstructuur naar de breukwaarde.
+11. **Breuken vergelijken** — Zijn twee breuken gelijk? Gebruik het tafelvierkant om tellers en noemers te vergelijken via dezelfde kolom.
+
+### Tafels aanleren
+12. **Patronen** — Typ de volledige tafel stap voor stap. Bij even tafels ontdek je het patroon in de eenheidscijfers.
+13. **Aanvullen** — Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.
+
+### Tafels en oppervlakte
+14. **Hoeveel vakjes?** — Tel de vakjes van een rechthoek en klik op het juiste antwoord. Verbindt de tafels met het concept oppervlakte.
+15. **Breuk van een oppervlakte** — Zie de breuk als een deel van een rechthoek en typ het antwoord. Geometrisch denken over breuken.
+
+## Didactische principes
+
+### Toon altijd het volledige vierkant
+Het gehele 10x10-rooster is geen toevallige keuze. De structuur werkt alleen als de leerling het geheel ziet. Dat 6x7 = 42 dringt pas echt door als de leerling ook 7x6 ziet, de diagonaal herkent, de 5-kolom ziet eindigen op 0 of 5, en ziet hoe het getal 42 zich verhoudt tot zijn buren.
+
+Sommen die de leerling al beheerst zijn geen verspilde ruimte — ze zijn ankerpunten. Ze geven houvast bij het navigeren naar de moeilijkere sommen.
+
+### Snelheid als maatstaf
+Juist is niet genoeg — snel én juist is het doel. Rekenen kost werkgeheugen. Bij complexere opgaven heeft de leerling datzelfde werkgeheugen nodig voor hogere-orde redenering. Automatisch kennen van tafels bevrijdt die capaciteit.
+
+De snelheidskaart in de Tafeltest maakt dit zichtbaar: welke sommen gaan vlot, en welke kosten nog moeite?
+
+### Data-gedreven feedback
+- Per som: snelheid én nauwkeurigheid
+- Voortgang over tijd
+- Exporteerbaar voor rapportage (CSV)
+- Fouten contextualiseren (random vs. structureel)
+
+## Meer dan maaltafels
+- **Maaltafels**: rij x kolom = cel. Alle 100 producten in één overzicht.
+- **Deeltafels**: omgekeerd redeneren: welke rij en kolom leiden tot deze cel?
+- **Kwadraten**: de diagonaal bevat alle kwadraten.
+- **Vereenvoudigen**: een breuk als 6/9 vereenvoudigen: zoek de kolom van de GGD. De tabel IS de vereenvoudigingstool.
+- **Inzicht**: door commutatief rekenen (3x7 = 7x3) hoeft een leerling maar de helft van het vierkant te kennen.
+
+## Redelijke aanpassing
+In het kader van inclusief onderwijs en het VN-verdrag inzake de rechten van personen met een handicap hebben leerlingen met dyscalculie recht op redelijke aanpassingen. Het tafelvierkant kan als redelijke aanpassing worden ingezet bij toetsen waarbij tafels een hulpmiddel zijn — niet het onderwerp van meting.
+
+## Techniek
+- Webapp — geen installatie nodig, werkt in de browser op elk apparaat.
+- Accounts voor leerkrachten/ouders; leerlingen loggen in via QR-kaart (kiosk-modus).
+- Licenties: proefperiode van 3 weken, nadien zelf te kiezen wat je betaalt.
+- Meertalig: Nederlands, English, Français.
+- Per-leerling data-opslag met per-som timing.
+
+## URLs
+- Start oefenen: https://tafelvierkant.bijleren.eu/oefenen
+- Waarom: https://tafelvierkant.bijleren.eu/waarom
+- Prijzen: https://tafelvierkant.bijleren.eu/pricing
+- Registreren: https://tafelvierkant.bijleren.eu/register
+- bijleren.eu: https://bijleren.eu
