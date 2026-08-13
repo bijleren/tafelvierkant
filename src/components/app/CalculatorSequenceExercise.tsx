@@ -301,33 +301,6 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
               <span className="text-sm text-ink-soft">{t('exercise.calcHighlightKeypad')}</span>
             </label>
           </div>
-
-          {/* Sequence strip — horizontal under the calculator on desktop */}
-          <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
-            <p className="text-xs font-semibold text-ink-soft mb-2">{t('exercise.calcSequenceInstruction')}</p>
-            <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
-              {sequence.map((val, i) => {
-                const stepNum = i + 1;
-                const isCompleted = stepNum < currentStep;
-                const isCurrent = stepNum === currentStep;
-                return (
-                  <div
-                    key={i}
-                    className="h-12 w-12 flex flex-col items-center justify-center rounded-xl border-2 font-fredoka font-bold select-none flex-shrink-0 transition-all"
-                    style={{
-                      backgroundColor: isCompleted ? '#d6f0d6' : isCurrent ? '#fef3c7' : '#f3f0eb',
-                      borderColor: isCompleted ? '#86efac' : isCurrent ? '#fbbf24' : '#d4cfc5',
-                      color: isCompleted ? '#166534' : isCurrent ? '#92400e' : '#b0a898',
-                      animation: isCurrent && feedback === null ? 'ex-glow-green 2s ease infinite' : 'none',
-                    }}
-                  >
-                    <span className="text-[9px] font-semibold opacity-60">{stepNum}×</span>
-                    <span className="text-base leading-none">{val}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
 
         {/* Table square panel */}
@@ -338,6 +311,33 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
             </p>
             <TableSquare table={table} step={currentStep} />
           </div>
+        </div>
+      </div>
+
+      {/* Sequence strip — full width below both columns */}
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+        <p className="text-xs font-semibold text-ink-soft mb-2">{t('exercise.calcSequenceInstruction')}</p>
+        <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
+          {sequence.map((val, i) => {
+            const stepNum = i + 1;
+            const isCompleted = stepNum < currentStep;
+            const isCurrent = stepNum === currentStep;
+            return (
+              <div
+                key={i}
+                className="h-12 w-12 flex flex-col items-center justify-center rounded-xl border-2 font-fredoka font-bold select-none flex-shrink-0 transition-all"
+                style={{
+                  backgroundColor: isCompleted ? '#d6f0d6' : isCurrent ? '#fef3c7' : '#f3f0eb',
+                  borderColor: isCompleted ? '#86efac' : isCurrent ? '#fbbf24' : '#d4cfc5',
+                  color: isCompleted ? '#166534' : isCurrent ? '#92400e' : '#b0a898',
+                  animation: isCurrent && feedback === null ? 'ex-glow-green 2s ease infinite' : 'none',
+                }}
+              >
+                <span className="text-[9px] font-semibold opacity-60">{stepNum}×</span>
+                <span className="text-base leading-none">{val}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
