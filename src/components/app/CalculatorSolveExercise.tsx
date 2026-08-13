@@ -18,17 +18,11 @@ interface Question {
 const TOTAL_QUESTIONS = 10;
 
 function generateQuestions(tables: number[]): Question[] {
-  const qs: Question[] = [];
-  const used = new Set<string>();
-  while (qs.length < TOTAL_QUESTIONS) {
-    const row = tables[Math.floor(Math.random() * tables.length)];
-    const col = 1 + Math.floor(Math.random() * 10);
-    const key = `${row}-${col}`;
-    if (used.has(key)) continue;
-    used.add(key);
-    qs.push({ row, col, answer: row * col });
-  }
-  return qs;
+  const row = tables[Math.floor(Math.random() * tables.length)];
+  return Array.from({ length: TOTAL_QUESTIONS }, (_, i) => {
+    const col = i + 1;
+    return { row, col, answer: row * col };
+  });
 }
 
 function TableSquare({ highlightRow, highlightCol }: { highlightRow: number | null; highlightCol: number | null }) {
