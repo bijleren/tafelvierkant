@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
-import { Calculator, Eye, EyeOff, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { Calculator, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 import NumPad from './NumPad';
 
@@ -9,17 +9,17 @@ interface Props {
   onMistake?: () => void;
 }
 
-const STEPS = 10; // 1×table through 10×table
+const STEPS = 10;
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function MiniTable({ table, step }: { table: number; step: number | null }) {
-  const TABLE_PX = 418;
+function TableSquare({ table, step }: { table: number; step: number | null }) {
   const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const TABLE_PX = 418;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -127,14 +127,13 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
 
   const initialTable = useRef(pickRandom(tables));
   const [table, setTable] = useState(initialTable.current);
-  const [currentStep, setCurrentStep] = useState(1); // 1 through 10
+  const [currentStep, setCurrentStep] = useState(1);
   const [inputValue, setInputValue] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [wrongCount, setWrongCount] = useState(0);
   const [done, setDone] = useState(false);
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
-  const [showTable, setShowTable] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -197,7 +196,6 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
     setEndMs(null);
   }
 
-  // Build the sequence display: 1×t, 2×t, ..., 10×t
   const sequence = Array.from({ length: STEPS }, (_, i) => (i + 1) * table);
   const unitDigits = Array.from(new Set(sequence.map(value => String(value % 10))));
 
@@ -227,98 +225,100 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
         <div className="h-full bg-brand transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
-      {/* Sequence display: shows all steps, current one highlighted */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
-        <p className="text-xs font-semibold text-ink-soft mb-2.5">{t('exercise.calcSequenceInstruction')}</p>
-        <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
-          {sequence.map((val, i) => {
-            const stepNum = i + 1;
-            const isCompleted = stepNum < currentStep;
-            const isCurrent = stepNum === currentStep;
-            return (
-              <div
-                key={i}
-                className="h-14 w-14 flex flex-col items-center justify-center rounded-xl border-2 font-fredoka font-bold select-none flex-shrink-0 transition-all"
-                style={{
-                  backgroundColor: isCompleted ? '#d6f0d6' : isCurrent ? '#fef3c7' : '#f3f0eb',
-                  borderColor: isCompleted ? '#86efac' : isCurrent ? '#fbbf24' : '#d4cfc5',
-                  color: isCompleted ? '#166534' : isCurrent ? '#92400e' : '#b0a898',
-                  animation: isCurrent && feedback === null ? 'ex-glow-green 2s ease infinite' : 'none',
-                }}
-              >
-                <span className="text-[10px] font-semibold opacity-60">{stepNum}×</span>
-                <span className="text-lg leading-none">{val}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* Two-column layout: calculator left, table square right */}
+      <div className="flex flex-col lg:flex-row gap-3">
+        {/* Calculator panel */}
+        <div className="lg:w-72 lg:flex-shrink-0 space-y-3">
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
+            <form onSubmit={e => { e.preventDefault(); checkAnswer(inputValue); }}>
+              {/* Equation */}
+              <div className="flex items-center justify-center gap-2 py-1">
+                <span className="font-fredoka font-bold text-3xl text-ink">{table}</span>
+                <span className="font-fredoka font-bold text-2xl text-ink-soft">×</span>
+                <span className="font-fredoka font-bold text-3xl text-ink">{currentStep}</span>
+                <span className="font-fredoka font-bold text-2xl text-ink-soft">=</span>
 
-      {/* Calculator display + equation */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-5 space-y-4">
-        <form onSubmit={e => { e.preventDefault(); checkAnswer(inputValue); }}>
-          <div className="flex items-center justify-center gap-4 py-2">
-            <span className="font-fredoka font-bold text-5xl text-ink">{table}</span>
-            <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
-            <span className="font-fredoka font-bold text-5xl text-ink">{currentStep}</span>
-            <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
-
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="none"
-              value={inputValue}
-              onChange={e => handleInputChange(e.target.value)}
-              maxLength={1}
-              autoComplete="off"
-              className="absolute opacity-0 w-0 h-0 pointer-events-none"
-            />
-            <div
-              onClick={() => inputRef.current?.focus()}
-              className="h-14 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors px-3 min-w-[3.5rem]"
-              style={{
-                backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
-                borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
-              }}
-            >
-              <span className="font-fredoka font-bold text-3xl flex items-baseline">
-                {tensPart && (
-                  <span style={{
-                    color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
-                    opacity: feedback === null ? 0.4 : 1,
-                  }}>
-                    {tensPart}
+                <input
+                  ref={inputRef}
+                  type="text"
+                  inputMode="none"
+                  value={inputValue}
+                  onChange={e => handleInputChange(e.target.value)}
+                  maxLength={1}
+                  autoComplete="off"
+                  className="absolute opacity-0 w-0 h-0 pointer-events-none"
+                />
+                <div
+                  onClick={() => inputRef.current?.focus()}
+                  className="h-12 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors px-2 min-w-[3rem]"
+                  style={{
+                    backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
+                    borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
+                  }}
+                >
+                  <span className="font-fredoka font-bold text-2xl flex items-baseline">
+                    {tensPart && (
+                      <span style={{
+                        color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
+                        opacity: feedback === null ? 0.4 : 1,
+                      }}>
+                        {tensPart}
+                      </span>
+                    )}
+                    <span style={{
+                      color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
+                    }}>
+                      {inputValue || (feedback === null ? <span style={{ opacity: 0.3 }}>_</span> : '')}
+                    </span>
                   </span>
-                )}
-                <span style={{
-                  color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
-                }}>
-                  {inputValue || (feedback === null ? <span style={{ opacity: 0.3 }}>_</span> : '')}
-                </span>
-              </span>
+                </div>
+              </div>
+
+              {/* NumPad */}
+              <div className="pt-1">
+                <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={unitDigits} />
+              </div>
+            </form>
+          </div>
+
+          {/* Sequence strip — horizontal under the calculator on desktop */}
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+            <p className="text-xs font-semibold text-ink-soft mb-2">{t('exercise.calcSequenceInstruction')}</p>
+            <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
+              {sequence.map((val, i) => {
+                const stepNum = i + 1;
+                const isCompleted = stepNum < currentStep;
+                const isCurrent = stepNum === currentStep;
+                return (
+                  <div
+                    key={i}
+                    className="h-12 w-12 flex flex-col items-center justify-center rounded-xl border-2 font-fredoka font-bold select-none flex-shrink-0 transition-all"
+                    style={{
+                      backgroundColor: isCompleted ? '#d6f0d6' : isCurrent ? '#fef3c7' : '#f3f0eb',
+                      borderColor: isCompleted ? '#86efac' : isCurrent ? '#fbbf24' : '#d4cfc5',
+                      color: isCompleted ? '#166534' : isCurrent ? '#92400e' : '#b0a898',
+                      animation: isCurrent && feedback === null ? 'ex-glow-green 2s ease infinite' : 'none',
+                    }}
+                  >
+                    <span className="text-[9px] font-semibold opacity-60">{stepNum}×</span>
+                    <span className="text-base leading-none">{val}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
+        </div>
 
-          {/* NumPad */}
-          <div className="pt-2">
-            <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={unitDigits} />
+        {/* Table square panel */}
+        <div className="flex-1 min-w-0">
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+            <p className="text-xs font-semibold text-ink-soft mb-2 text-center">
+              {t('exercise.tableOf')} {table} — {currentStep}×{table} = {targetAnswer}
+            </p>
+            <TableSquare table={table} step={currentStep} />
           </div>
-        </form>
+        </div>
       </div>
-
-      {/* Toggle table */}
-      <button
-        onClick={() => setShowTable(v => !v)}
-        className="w-full flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-sm rounded-xl border border-line transition-colors"
-      >
-        {showTable ? <EyeOff className="w-4 h-4 text-brand" /> : <Eye className="w-4 h-4 text-brand" />}
-        {showTable ? t('exercise.calcHideTable') : t('exercise.calcShowTable')}
-      </button>
-
-      {/* Reference table */}
-      {showTable && (
-        <MiniTable table={table} step={currentStep} />
-      )}
 
       {/* Done overlay */}
       {done && (

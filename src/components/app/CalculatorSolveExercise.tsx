@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Calculator, Eye, EyeOff, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { Calculator, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 import NumPad from './NumPad';
 
@@ -31,11 +31,11 @@ function generateQuestions(tables: number[]): Question[] {
   return qs;
 }
 
-function MiniTable({ highlightRow, highlightCol }: { highlightRow: number | null; highlightCol: number | null }) {
-  const TABLE_PX = 418;
+function TableSquare({ highlightRow, highlightCol }: { highlightRow: number | null; highlightCol: number | null }) {
   const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const TABLE_PX = 418;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -95,7 +95,6 @@ function SummaryOverlay({ correct, wrong, elapsedMs, onRetry, onNew, t }: {
   const mins = Math.floor(secs / 60);
   const timeStr = mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
   const total = correct + wrong;
-  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
@@ -152,7 +151,6 @@ export default function CalculatorSolveExercise({ selectedTables, onCorrect, onM
   const [done, setDone] = useState(false);
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
-  const [showTable, setShowTable] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -244,71 +242,73 @@ export default function CalculatorSolveExercise({ selectedTables, onCorrect, onM
         <div className="h-full bg-brand transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
-      {/* Calculator display + equation */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-5 space-y-4">
-        <form onSubmit={e => { e.preventDefault(); checkAnswer(inputValue); }}>
-          <div className="flex items-center justify-center gap-4 py-2">
-            <span className="font-fredoka font-bold text-5xl text-ink">{current.row}</span>
-            <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
-            <span className="font-fredoka font-bold text-5xl text-ink">{current.col}</span>
-            <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
+      {/* Two-column layout: calculator left, table square right */}
+      <div className="flex flex-col lg:flex-row gap-3">
+        {/* Calculator panel */}
+        <div className="lg:w-72 lg:flex-shrink-0">
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-4 space-y-3">
+            <form onSubmit={e => { e.preventDefault(); checkAnswer(inputValue); }}>
+              {/* Equation */}
+              <div className="flex items-center justify-center gap-2 py-1">
+                <span className="font-fredoka font-bold text-3xl text-ink">{current.row}</span>
+                <span className="font-fredoka font-bold text-2xl text-ink-soft">×</span>
+                <span className="font-fredoka font-bold text-3xl text-ink">{current.col}</span>
+                <span className="font-fredoka font-bold text-2xl text-ink-soft">=</span>
 
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="none"
-              value={inputValue}
-              onChange={e => handleInputChange(e.target.value)}
-              maxLength={1}
-              autoComplete="off"
-              className="absolute opacity-0 w-0 h-0 pointer-events-none"
-            />
-            <div
-              onClick={() => inputRef.current?.focus()}
-              className="h-14 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors px-3 min-w-[3.5rem]"
-              style={{
-                backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
-                borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
-              }}
-            >
-              <span className="font-fredoka font-bold text-3xl flex items-baseline">
-                {tensPart && (
-                  <span style={{
-                    color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
-                    opacity: feedback === null ? 0.4 : 1,
-                  }}>
-                    {tensPart}
+                <input
+                  ref={inputRef}
+                  type="text"
+                  inputMode="none"
+                  value={inputValue}
+                  onChange={e => handleInputChange(e.target.value)}
+                  maxLength={1}
+                  autoComplete="off"
+                  className="absolute opacity-0 w-0 h-0 pointer-events-none"
+                />
+                <div
+                  onClick={() => inputRef.current?.focus()}
+                  className="h-12 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors px-2 min-w-[3rem]"
+                  style={{
+                    backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
+                    borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
+                  }}
+                >
+                  <span className="font-fredoka font-bold text-2xl flex items-baseline">
+                    {tensPart && (
+                      <span style={{
+                        color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
+                        opacity: feedback === null ? 0.4 : 1,
+                      }}>
+                        {tensPart}
+                      </span>
+                    )}
+                    <span style={{
+                      color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
+                    }}>
+                      {inputValue || (feedback === null ? <span style={{ opacity: 0.3 }}>_</span> : '')}
+                    </span>
                   </span>
-                )}
-                <span style={{
-                  color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
-                }}>
-                  {inputValue || (feedback === null ? <span style={{ opacity: 0.3 }}>_</span> : '')}
-                </span>
-              </span>
-            </div>
-          </div>
+                </div>
+              </div>
 
-          {/* NumPad */}
-          <div className="pt-2">
-            <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={unitDigits} />
+              {/* NumPad */}
+              <div className="pt-1">
+                <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={unitDigits} />
+              </div>
+            </form>
           </div>
-        </form>
+        </div>
+
+        {/* Table square panel */}
+        <div className="flex-1 min-w-0">
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+            <p className="text-xs font-semibold text-ink-soft mb-2 text-center">
+              {t('exercise.tableOf')} {current.row} — {current.col}×{current.row} = {current.answer}
+            </p>
+            <TableSquare highlightRow={current.row} highlightCol={current.col} />
+          </div>
+        </div>
       </div>
-
-      {/* Toggle table */}
-      <button
-        onClick={() => setShowTable(v => !v)}
-        className="w-full flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-sm rounded-xl border border-line transition-colors"
-      >
-        {showTable ? <EyeOff className="w-4 h-4 text-brand" /> : <Eye className="w-4 h-4 text-brand" />}
-        {showTable ? t('exercise.calcHideTable') : t('exercise.calcShowTable')}
-      </button>
-
-      {/* Reference table */}
-      {showTable && (
-        <MiniTable highlightRow={current.row} highlightCol={current.col} />
-      )}
 
       {/* Done overlay */}
       {done && (
