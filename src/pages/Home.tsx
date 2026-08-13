@@ -1230,6 +1230,24 @@ export default function Home() {
               </>
             )}
 
+            {/* ── Calculator: solve ── */}
+            {isCalcSolve && (
+              <CalculatorSolveExercise
+                selectedTables={game.selectedTables}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
+              />
+            )}
+
+            {/* ── Calculator: sequence ── */}
+            {isCalcSequence && (
+              <CalculatorSequenceExercise
+                selectedTables={game.selectedTables}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
+              />
+            )}
+
             {/* ── Square / Quiz / View ── */}
             {!isTafeltest && !isDeeltest && !isHoeveelVakjes && !isBreukOppervlakte && !isCalcSolve && !isCalcSequence && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
               <>
