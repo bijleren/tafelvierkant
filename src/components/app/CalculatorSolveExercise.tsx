@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Calculator, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { Calculator, RotateCcw, Trophy, RefreshCw, Lightbulb } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 import NumPad from './NumPad';
 
@@ -234,6 +234,12 @@ export default function CalculatorSolveExercise({ selectedTables, onCorrect, onM
       {/* Progress bar */}
       <div className="h-1.5 bg-line rounded-full overflow-hidden">
         <div className="h-full bg-brand transition-all duration-300" style={{ width: `${progress}%` }} />
+      </div>
+
+      {/* Explanation banner */}
+      <div className="bg-brand-tint border border-brand-soft rounded-2xl px-4 py-3 flex items-start gap-2.5">
+        <Lightbulb className="w-5 h-5 text-brand flex-shrink-0 mt-0.5" />
+        <p className="text-sm text-ink leading-snug">{t('exercise.calcExplanation')}</p>
       </div>
 
       {/* Two-column layout: calculator left, table square right */}
