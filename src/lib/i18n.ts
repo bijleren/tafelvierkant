@@ -424,6 +424,8 @@ const nl = {
     calcSequenceInstruction: 'Typ de tafel in volgorde',
     calcStep: 'Stap',
     calcExplanation: 'De tientallen staan al klaar. Je hoeft alleen de eenheden in te typen. Zo leer je het patroon in de cijfers herkennen — net zoals we spreken: 24 is 4 en 20.',
+    calcKeypadExplanation: 'De opgelichte knoppen op het toetsenbord zijn de mogelijke antwoorden voor deze tafel. Kijk goed welke cijfers je nodig hebt.',
+    calcHighlightKeypad: 'Markeer de knoppen van deze tafel',
   },
 };
 
@@ -845,6 +847,8 @@ const en: typeof nl = {
     calcSequenceInstruction: 'Type the table in order',
     calcStep: 'Step',
     calcExplanation: 'The tens are already filled in. You only need to type the units. This helps you recognise the pattern in the digits — just like we say it: 24 is 4 and 20.',
+    calcKeypadExplanation: 'The highlighted buttons on the keypad are the possible answers for this table. Look carefully at which digits you need.',
+    calcHighlightKeypad: 'Highlight the buttons for this table',
   },
 };
 
@@ -1266,6 +1270,8 @@ const fr: typeof nl = {
     calcSequenceInstruction: 'Tapez la table dans l\'ordre',
     calcStep: 'Étape',
     calcExplanation: 'Les dizaines sont déjà remplies. Tu n\'as qu\'à taper les unités. Cela t\'aide à reconnaître le motif dans les chiffres — comme on le dit : 24, c\'est 4 et 20.',
+    calcKeypadExplanation: 'Les boutons mis en évidence sur le clavier sont les réponses possibles pour cette table. Regarde bien les chiffres dont tu as besoin.',
+    calcHighlightKeypad: 'Mettre en évidence les boutons de cette table',
   },
 };
 

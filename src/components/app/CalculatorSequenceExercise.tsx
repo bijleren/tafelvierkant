@@ -134,6 +134,7 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
   const [done, setDone] = useState(false);
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
+  const [highlightKeypad, setHighlightKeypad] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -228,7 +229,10 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
       {/* Explanation banner */}
       <div className="bg-brand-tint border border-brand-soft rounded-2xl px-4 py-3 flex items-start gap-2.5">
         <Lightbulb className="w-5 h-5 text-brand flex-shrink-0 mt-0.5" />
-        <p className="text-sm text-ink leading-snug">{t('exercise.calcExplanation')}</p>
+        <div className="space-y-1">
+          <p className="text-sm text-ink leading-snug">{t('exercise.calcExplanation')}</p>
+          <p className="text-sm text-ink-soft leading-snug">{t('exercise.calcKeypadExplanation')}</p>
+        </div>
       </div>
 
       {/* Two-column layout: calculator left, table square right */}
@@ -282,9 +286,20 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
 
               {/* NumPad */}
               <div className="pt-1">
-                <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={unitDigits} />
+                <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={highlightKeypad ? unitDigits : []} />
               </div>
             </form>
+
+            {/* Highlight toggle */}
+            <label className="flex items-center gap-2 cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                checked={highlightKeypad}
+                onChange={e => setHighlightKeypad(e.target.checked)}
+                className="w-4 h-4 accent-brand"
+              />
+              <span className="text-sm text-ink-soft">{t('exercise.calcHighlightKeypad')}</span>
+            </label>
           </div>
 
           {/* Sequence strip — horizontal under the calculator on desktop */}
