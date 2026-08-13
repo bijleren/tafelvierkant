@@ -307,7 +307,6 @@ export default function Home() {
   }
 
   function handleStopRunning() {
-    exerciseAudio.stop();
     setShowVideoHelp(false);
     const et = game.exerciseType;
     if (et === 'view') {

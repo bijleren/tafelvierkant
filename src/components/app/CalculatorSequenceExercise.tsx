@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, FormEvent } from 'react';
+import { useState, useEffect, useRef, FormEvent, type CSSProperties } from 'react';
 import { Calculator, Eye, EyeOff, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 import NumPad from './NumPad';
@@ -191,6 +191,7 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
 
   // Build the sequence display: 1×t, 2×t, ..., 10×t
   const sequence = Array.from({ length: STEPS }, (_, i) => (i + 1) * table);
+  const unitDigits = Array.from(new Set(sequence.map(value => String(value % 10))));
 
   return (
     <div className="space-y-3">
@@ -221,7 +222,7 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
       {/* Sequence display: shows all steps, current one highlighted */}
       <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
         <p className="text-xs font-semibold text-ink-soft mb-2.5">{t('exercise.calcSequenceInstruction')}</p>
-        <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
+        <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as CSSProperties}>
           {sequence.map((val, i) => {
             const stepNum = i + 1;
             const isCompleted = stepNum < currentStep;
@@ -289,7 +290,7 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
 
           {/* NumPad */}
           <div className="pt-2">
-            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} />
+            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} highlightedDigits={unitDigits} />
           </div>
         </form>
       </div>

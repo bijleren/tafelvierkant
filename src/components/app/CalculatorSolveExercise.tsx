@@ -158,6 +158,9 @@ export default function CalculatorSolveExercise({ selectedTables, onCorrect, onM
 
   const current = questions[currentIndex];
   const progress = ((currentIndex) / TOTAL_QUESTIONS) * 100;
+  const unitDigits = Array.from(new Set(
+    questions.map(q => String(q.answer % 10))
+  ));
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -277,7 +280,7 @@ export default function CalculatorSolveExercise({ selectedTables, onCorrect, onM
 
           {/* NumPad */}
           <div className="pt-2">
-            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} />
+            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} highlightedDigits={unitDigits} />
           </div>
         </form>
       </div>
