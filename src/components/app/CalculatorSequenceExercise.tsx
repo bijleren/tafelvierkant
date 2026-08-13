@@ -233,9 +233,9 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
             <form onSubmit={e => { e.preventDefault(); checkAnswer(inputValue); }}>
               {/* Equation */}
               <div className="flex items-center justify-center gap-2 py-1">
-                <span className="font-fredoka font-bold text-3xl text-ink">{table}</span>
-                <span className="font-fredoka font-bold text-2xl text-ink-soft">×</span>
                 <span className="font-fredoka font-bold text-3xl text-ink">{currentStep}</span>
+                <span className="font-fredoka font-bold text-2xl text-ink-soft">×</span>
+                <span className="font-fredoka font-bold text-3xl text-ink">{table}</span>
                 <span className="font-fredoka font-bold text-2xl text-ink-soft">=</span>
 
                 <input
