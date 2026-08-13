@@ -634,6 +634,54 @@ function BreukenVergelijkenAnim() {
   );
 }
 
+// ── 15. Calculator solve: equation + calculator display ──────────────────────
+
+function CalcSolveAnim() {
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}>
+        <span style={{ fontSize: 14, color: CELL_TEXT }}>7 × 8 =</span>
+        <div style={{
+          width: 36, height: 22, borderRadius: 4, background: '#1a1a2e',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '0 4px',
+        }}>
+          <span style={{
+            color: '#0f0', fontSize: 11, fontFamily: 'monospace',
+            animation: 'ex-answer-reveal 2.5s ease 0.3s infinite',
+          }}>56</span>
+        </div>
+      </div>
+    </Wrapper>
+  );
+}
+
+// ── 16. Calculator sequence: table typed in order ─────────────────────────────
+
+function CalcSequenceAnim() {
+  const seq = [3, 6, 9, 12];
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+        {seq.map((n, i) => (
+          <div key={n} style={{
+            width: 22, height: 22, borderRadius: 4,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 9, fontWeight: 700, fontFamily: "'Fredoka', sans-serif",
+            background: i <= 1 ? OK_BG : CELL_BG,
+            color: i <= 1 ? '#2e7d32' : CELL_TEXT,
+            border: i === 2 ? '1.5px solid #4CAF50' : '1px solid transparent',
+            animation: i === 2 ? 'ex-glow-green 2s ease infinite' : 'none',
+          }}>
+            {n}
+          </div>
+        ))}
+        <span style={{ fontSize: 10, color: '#888', fontWeight: 700 }}>…</span>
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -665,6 +713,8 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   hoeveel_vakjes:       HoeveelVakjesAnim,
   breuk_oppervlakte:    BreukOppervlakteAnim,
   breuken_vergelijken:  BreukenVergelijkenAnim,
+  calc_solve:            CalcSolveAnim,
+  calc_sequence:         CalcSequenceAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {

@@ -83,6 +83,7 @@ const nl = {
       fractions: 'Tafels en breuken',
       learn: 'Tafels aanleren',
       surface: 'Tafels en oppervlakte',
+      calculator: 'Rekenmachine',
     },
     view: { name: 'Ingevuld bekijken', desc: 'Bekijk het volledige vierkant' },
     square: { name: 'Tafelvierkant', desc: 'Vul het tafelvierkant aan' },
@@ -99,6 +100,8 @@ const nl = {
     aanvullen: { name: 'Aanvullen', desc: 'Vul het ontbrekende getal in de tafel aan' },
     hoeveel_vakjes: { name: 'Hoeveel vakjes?', desc: 'Tel het rechthoek en klik op het antwoord' },
     breuk_oppervlakte: { name: 'Breuk van een oppervlakte', desc: 'Zie de breuk als oppervlakte en type het antwoord' },
+    calc_solve: { name: 'Rekenmachine: oplossen', desc: 'Typ het product op de rekenmachine' },
+    calc_sequence: { name: 'Rekenmachine: tafel', desc: 'Typ de tafel in volgorde op de rekenmachine' },
     accountRequired: 'Account vereist',
     guestModal: {
       title: 'Tafeltest vereist een account',
@@ -413,6 +416,13 @@ const nl = {
     breukOppervlaktePerRow: 'per rij',
     breukOppervlakteRowSg: 'rij',
     breukOppervlakteRowPl: 'rijen',
+    calcSolveTitle: 'Rekenmachine: oplossen',
+    calcSequenceTitle: 'Rekenmachine: tafel',
+    calcTableOf: 'Tafel van',
+    calcShowTable: 'Toon tafelvierkant',
+    calcHideTable: 'Verberg tafelvierkant',
+    calcSequenceInstruction: 'Typ de tafel in volgorde',
+    calcStep: 'Stap',
   },
 };
 
@@ -493,6 +503,7 @@ const en: typeof nl = {
       fractions: 'Tables & Fractions',
       learn: 'Learning Tables',
       surface: 'Tables & Area',
+      calculator: 'Calculator',
     },
     view: { name: 'View completed', desc: 'View the full multiplication table' },
     square: { name: 'Multiplication Table', desc: 'Fill in the multiplication table' },
@@ -509,6 +520,8 @@ const en: typeof nl = {
     aanvullen: { name: 'Fill in', desc: 'Fill in the missing number in the table' },
     hoeveel_vakjes: { name: 'How many squares?', desc: 'Count the rectangle and click the answer' },
     breuk_oppervlakte: { name: 'Fraction of an area', desc: 'See the fraction as an area and type the answer' },
+    calc_solve: { name: 'Calculator: solve', desc: 'Type the product on the calculator' },
+    calc_sequence: { name: 'Calculator: table', desc: 'Type the table in order on the calculator' },
     accountRequired: 'Account required',
     guestModal: {
       title: 'Times Table Test requires an account',
@@ -823,6 +836,13 @@ const en: typeof nl = {
     breukOppervlaktePerRow: 'per row',
     breukOppervlakteRowSg: 'row',
     breukOppervlakteRowPl: 'rows',
+    calcSolveTitle: 'Calculator: solve',
+    calcSequenceTitle: 'Calculator: table',
+    calcTableOf: 'Table of',
+    calcShowTable: 'Show multiplication table',
+    calcHideTable: 'Hide multiplication table',
+    calcSequenceInstruction: 'Type the table in order',
+    calcStep: 'Step',
   },
 };
 
@@ -903,6 +923,7 @@ const fr: typeof nl = {
       fractions: 'Tables et fractions',
       learn: 'Apprendre les tables',
       surface: 'Tables et surfaces',
+      calculator: 'Calculatrice',
     },
     view: { name: 'Voir complété', desc: 'Voir la table de multiplication complète' },
     square: { name: 'Table de Multiplication', desc: 'Compléter la table de multiplication' },
@@ -919,6 +940,8 @@ const fr: typeof nl = {
     aanvullen: { name: 'Compléter', desc: 'Remplissez le chiffre manquant dans la table' },
     hoeveel_vakjes: { name: 'Combien de cases ?', desc: 'Comptez le rectangle et cliquez sur la réponse' },
     breuk_oppervlakte: { name: 'Fraction d\'une surface', desc: 'Voir la fraction comme une surface et tapez la réponse' },
+    calc_solve: { name: 'Calculatrice : résoudre', desc: 'Tapez le produit sur la calculatrice' },
+    calc_sequence: { name: 'Calculatrice : table', desc: 'Tapez la table dans l\'ordre sur la calculatrice' },
     accountRequired: 'Compte requis',
     guestModal: {
       title: 'Le test de table nécessite un compte',
@@ -1233,6 +1256,13 @@ const fr: typeof nl = {
     breukOppervlaktePerRow: 'par rangée',
     breukOppervlakteRowSg: 'rangée',
     breukOppervlakteRowPl: 'rangées',
+    calcSolveTitle: 'Calculatrice : résoudre',
+    calcSequenceTitle: 'Calculatrice : table',
+    calcTableOf: 'Table de',
+    calcShowTable: 'Afficher la table de multiplication',
+    calcHideTable: 'Masquer la table de multiplication',
+    calcSequenceInstruction: 'Tapez la table dans l\'ordre',
+    calcStep: 'Étape',
   },
 };
 

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3, Calculator,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -62,6 +62,13 @@ const GROUPS: GroupDef[] = [
     items: [
       { value: 'hoeveel_vakjes',    labelKey: 'exercises.hoeveel_vakjes.name',    descKey: 'exercises.hoeveel_vakjes.desc',    icon: Grid3x3 },
       { value: 'breuk_oppervlakte', labelKey: 'exercises.breuk_oppervlakte.name', descKey: 'exercises.breuk_oppervlakte.desc', icon: Percent },
+    ],
+  },
+  {
+    labelKey: 'exercises.groups.calculator',
+    items: [
+      { value: 'calc_solve',     labelKey: 'exercises.calc_solve.name',     descKey: 'exercises.calc_solve.desc',     icon: Calculator },
+      { value: 'calc_sequence',  labelKey: 'exercises.calc_sequence.name',  descKey: 'exercises.calc_sequence.desc',  icon: Calculator },
     ],
   },
 ];

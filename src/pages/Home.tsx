@@ -31,6 +31,8 @@ import AanvullenExercise from '../components/app/AanvullenExercise';
 import ZoekDeFoutExercise from '../components/app/ZoekDeFoutExercise';
 import HoeveelVakjesExercise from '../components/app/HoeveelVakjesExercise';
 import BreukenVergelijkenExercise from '../components/app/BreukenVergelijkenExercise';
+import CalculatorSolveExercise from '../components/app/CalculatorSolveExercise';
+import CalculatorSequenceExercise from '../components/app/CalculatorSequenceExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -80,6 +82,8 @@ const EXERCISE_SLUGS: Record<ExerciseType, string> = {
   hoeveel_vakjes: 'hoeveel-vakjes',
   breuk_oppervlakte: 'breuk-oppervlakte',
   breuken_vergelijken: 'breuken-vergelijken',
+  calc_solve: 'rekenmachine-oplossen',
+  calc_sequence: 'rekenmachine-tafel',
 };
 
 const SLUG_TO_EXERCISE: Record<string, ExerciseType> = Object.fromEntries(
@@ -102,6 +106,8 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   hoeveel_vakjes: 'Hoeveel vakjes?',
   breuk_oppervlakte: 'Breuk van een oppervlakte',
   breuken_vergelijken: 'Breuken vergelijken',
+  calc_solve: 'Rekenmachine: oplossen',
+  calc_sequence: 'Rekenmachine: tafel',
 };
 
 export default function Home() {
@@ -145,6 +151,8 @@ export default function Home() {
   const isDeeltest = game.exerciseType === 'deeltest';
   const isHoeveelVakjes = game.exerciseType === 'hoeveel_vakjes';
   const isBreukOppervlakte = game.exerciseType === 'breuk_oppervlakte';
+  const isCalcSolve = game.exerciseType === 'calc_solve';
+  const isCalcSequence = game.exerciseType === 'calc_sequence';
 
   // Deep-link: visiting /oefenen/:slug directly → jump to configure for that exercise
   useEffect(() => {
@@ -1224,7 +1232,7 @@ export default function Home() {
             )}
 
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && !isBreukOppervlakte && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
+            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && !isBreukOppervlakte && !isCalcSolve && !isCalcSequence && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
               <>
                 {isQuiz && (
                   <QuizBar

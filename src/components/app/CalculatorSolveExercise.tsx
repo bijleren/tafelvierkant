@@ -1,0 +1,312 @@
+import { useState, useEffect, useRef, FormEvent } from 'react';
+import { Calculator, Eye, EyeOff, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
+import NumPad from './NumPad';
+
+interface Props {
+  selectedTables: number[];
+  onCorrect?: () => void;
+  onMistake?: () => void;
+}
+
+interface Question {
+  row: number;
+  col: number;
+  answer: number;
+}
+
+const TOTAL_QUESTIONS = 10;
+
+function generateQuestions(tables: number[]): Question[] {
+  const qs: Question[] = [];
+  const used = new Set<string>();
+  while (qs.length < TOTAL_QUESTIONS) {
+    const row = tables[Math.floor(Math.random() * tables.length)];
+    const col = 1 + Math.floor(Math.random() * 10);
+    const key = `${row}-${col}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    qs.push({ row, col, answer: row * col });
+  }
+  return qs;
+}
+
+function MiniTable({ highlightRow, highlightCol }: { highlightRow: number | null; highlightCol: number | null }) {
+  const TABLE_PX = 418;
+  const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setZoom(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  function headerBg(n: number) {
+    return n === highlightRow || n === highlightCol ? '#5c3a10' : '#946B29';
+  }
+  function cellBg(row: number, col: number) {
+    const isAnswer = highlightRow !== null && highlightCol !== null &&
+      row === highlightRow && col === highlightCol;
+    if (isAnswer) return '#fbbf24';
+    const inHighlight = row === highlightRow || col === highlightCol;
+    if (inHighlight) return '#fef3c7';
+    return row === col ? '#fef3dc' : '#ffffff';
+  }
+
+  return (
+    <div ref={containerRef} className="w-full overflow-hidden">
+      <div style={{ zoom: zoom as number, width: TABLE_PX }}>
+        <table className="border-collapse rounded-xl overflow-hidden bg-white shadow-sm" style={{ width: TABLE_PX }}>
+          <tbody>
+            <tr>
+              <td className="w-[38px] h-[38px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">×</td>
+              {AXIS.map(j => (
+                <td key={j} style={{ backgroundColor: headerBg(j), transition: 'background-color 0.2s' }}
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{j}</td>
+              ))}
+            </tr>
+            {AXIS.map(i => (
+              <tr key={i}>
+                <td style={{ backgroundColor: headerBg(i), transition: 'background-color 0.2s' }}
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{i}</td>
+                {AXIS.map(j => (
+                  <td key={j} style={{ backgroundColor: cellBg(i, j), transition: 'background-color 0.2s' }}
+                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink">{i * j}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function SummaryOverlay({ correct, wrong, elapsedMs, onRetry, onNew, t }: {
+  correct: number; wrong: number; elapsedMs: number; onRetry: () => void; onNew: () => void; t: (key: string) => string;
+}) {
+  const secs = Math.round(elapsedMs / 1000);
+  const mins = Math.floor(secs / 60);
+  const timeStr = mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl border border-line shadow-xl w-full max-w-sm overflow-hidden animate-slide-up">
+        <div className="bg-brand-tint border-b border-brand-soft px-6 pt-6 pb-5 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-white border border-brand-soft flex items-center justify-center shadow-sm mx-auto mb-3">
+            <Trophy className="w-7 h-7 text-brand" />
+          </div>
+          <h2 className="font-fredoka font-bold text-2xl text-ink">{t('exercise.done')}</h2>
+          <p className={`font-fredoka font-semibold text-lg mt-0.5 ${wrong === 0 ? 'text-ok-line' : 'text-brand'}`}>
+            {wrong === 0 ? t('exercise.flawless') : `${correct}/${total}`}
+          </p>
+        </div>
+        <div className="px-6 py-4 border-b border-line grid grid-cols-3 gap-3 text-center">
+          <div>
+            <p className="font-fredoka font-bold text-2xl text-ok-line">{correct}</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.good')}</p>
+          </div>
+          <div>
+            <p className="font-fredoka font-bold text-2xl text-wrong-line">{wrong}</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.errors')}</p>
+          </div>
+          <div>
+            <p className="font-fredoka font-bold text-2xl text-ink">{timeStr}</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.time')}</p>
+          </div>
+        </div>
+        <div className="px-6 py-5 space-y-2.5">
+          <button onClick={onRetry}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors shadow-sm">
+            <RotateCcw className="w-4 h-4" />{t('exercise.retry')}
+          </button>
+          <button onClick={onNew}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors">
+            <RefreshCw className="w-4 h-4" />{t('exercise.new')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function CalculatorSolveExercise({ selectedTables, onCorrect, onMistake }: Props) {
+  const { t } = useI18n();
+  const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  const initialQuestions = useRef(generateQuestions(tables));
+  const [questions, setQuestions] = useState(initialQuestions.current);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [inputValue, setInputValue] = useState('');
+  const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [done, setDone] = useState(false);
+  const [startMs, setStartMs] = useState<number | null>(null);
+  const [endMs, setEndMs] = useState<number | null>(null);
+  const [showTable, setShowTable] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const current = questions[currentIndex];
+  const progress = ((currentIndex) / TOTAL_QUESTIONS) * 100;
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [currentIndex]);
+
+  useEffect(() => {
+    return () => { if (feedbackTimer.current) clearTimeout(feedbackTimer.current); };
+  }, []);
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (inputValue.trim() === '' || feedback !== null) return;
+    if (startMs === null) setStartMs(Date.now());
+
+    const answer = parseInt(inputValue, 10);
+    const isCorrect = answer === current.answer;
+
+    setFeedback(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) {
+      setCorrectCount(c => c + 1);
+      onCorrect?.();
+    } else {
+      setWrongCount(w => w + 1);
+      onMistake?.();
+    }
+
+    feedbackTimer.current = setTimeout(() => {
+      setFeedback(null);
+      setInputValue('');
+      if (currentIndex + 1 >= TOTAL_QUESTIONS) {
+        setDone(true);
+        setEndMs(Date.now());
+      } else {
+        setCurrentIndex(i => i + 1);
+      }
+    }, isCorrect ? 500 : 1200);
+  }
+
+  function startNew() {
+    const newQs = generateQuestions(tables);
+    setQuestions(newQs);
+    setCurrentIndex(0);
+    setInputValue('');
+    setFeedback(null);
+    setCorrectCount(0);
+    setWrongCount(0);
+    setDone(false);
+    setStartMs(null);
+    setEndMs(null);
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Header */}
+      <div className="bg-white border border-line rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Calculator className="w-5 h-5 text-brand" />
+          <span className="font-fredoka font-bold text-base text-ink">{t('exercise.calcSolveTitle')}</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-bold text-ink-soft tabular-nums">{currentIndex + 1}/{TOTAL_QUESTIONS}</span>
+          <div className="flex items-center gap-1.5">
+            {Array(TOTAL_QUESTIONS).fill(0).map((_, i) => (
+              <div key={i} className="w-2.5 h-2.5 rounded-full transition-colors"
+                style={{ backgroundColor: i < currentIndex ? '#86efac' : i === currentIndex ? '#946B29' : '#e0d4bb' }} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      <div className="h-1.5 bg-line rounded-full overflow-hidden">
+        <div className="h-full bg-brand transition-all duration-300" style={{ width: `${progress}%` }} />
+      </div>
+
+      {/* Calculator display + equation */}
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-5 space-y-4">
+        <form onSubmit={handleSubmit}>
+          <div className="flex items-center justify-center gap-4 py-2">
+            <span className="font-fredoka font-bold text-5xl text-ink">{current.row}</span>
+            <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
+            <span className="font-fredoka font-bold text-5xl text-ink">{current.col}</span>
+            <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
+
+            {/* Calculator-style display */}
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="none"
+              value={inputValue}
+              onChange={e => setInputValue(e.target.value)}
+              maxLength={3}
+              autoComplete="off"
+              className="absolute opacity-0 w-0 h-0 pointer-events-none"
+            />
+            <div
+              onClick={() => inputRef.current?.focus()}
+              className="w-24 h-14 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors"
+              style={{
+                backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
+                borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
+              }}
+            >
+              <span
+                className="font-fredoka font-bold text-3xl"
+                style={{ color: feedback !== null ? (feedback === 'correct' ? '#166534' : '#991b1b') : '#0f0' }}
+              >
+                {inputValue || (feedback === null ? <span style={{ color: '#0f0', opacity: 0.3 }}>?</span> : '')}
+              </span>
+            </div>
+
+            <button type="submit" disabled={inputValue.trim() === '' || feedback !== null}
+              className="h-14 px-5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-lg rounded-xl transition-colors">
+              OK
+            </button>
+          </div>
+
+          {/* NumPad */}
+          <div className="pt-2">
+            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} />
+          </div>
+        </form>
+      </div>
+
+      {/* Toggle table */}
+      <button
+        onClick={() => setShowTable(v => !v)}
+        className="w-full flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-sm rounded-xl border border-line transition-colors"
+      >
+        {showTable ? <EyeOff className="w-4 h-4 text-brand" /> : <Eye className="w-4 h-4 text-brand" />}
+        {showTable ? t('exercise.calcHideTable') : t('exercise.calcShowTable')}
+      </button>
+
+      {/* Reference table */}
+      {showTable && (
+        <MiniTable highlightRow={current.row} highlightCol={current.col} />
+      )}
+
+      {/* Done overlay */}
+      {done && (
+        <SummaryOverlay
+          correct={correctCount}
+          wrong={wrongCount}
+          elapsedMs={startMs ? (endMs ?? Date.now()) - startMs : 0}
+          onRetry={startNew}
+          onNew={startNew}
+          t={t}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,324 @@
+import { useState, useEffect, useRef, FormEvent } from 'react';
+import { Calculator, Eye, EyeOff, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { useI18n } from '../../contexts/I18nContext';
+import NumPad from './NumPad';
+
+interface Props {
+  selectedTables: number[];
+  onCorrect?: () => void;
+  onMistake?: () => void;
+}
+
+const STEPS = 10; // 1×table through 10×table
+
+function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function MiniTable({ table, step }: { table: number; step: number | null }) {
+  const TABLE_PX = 418;
+  const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setZoom(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  function headerBg(n: number) {
+    return n === table ? '#5c3a10' : '#946B29';
+  }
+  function cellBg(row: number, col: number) {
+    const inTable = row === table || col === table;
+    const isStep = step !== null &&
+      ((row === table && col === step) || (row === step && col === table));
+    if (isStep) return '#fbbf24';
+    if (inTable) return '#fef3c7';
+    return row === col ? '#fef3dc' : '#ffffff';
+  }
+
+  return (
+    <div ref={containerRef} className="w-full overflow-hidden">
+      <div style={{ zoom: zoom as number, width: TABLE_PX }}>
+        <table className="border-collapse rounded-xl overflow-hidden bg-white shadow-sm" style={{ width: TABLE_PX }}>
+          <tbody>
+            <tr>
+              <td className="w-[38px] h-[38px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">×</td>
+              {AXIS.map(j => (
+                <td key={j} style={{ backgroundColor: headerBg(j), transition: 'background-color 0.2s' }}
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{j}</td>
+              ))}
+            </tr>
+            {AXIS.map(i => (
+              <tr key={i}>
+                <td style={{ backgroundColor: headerBg(i), transition: 'background-color 0.2s' }}
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{i}</td>
+                {AXIS.map(j => (
+                  <td key={j} style={{ backgroundColor: cellBg(i, j), transition: 'background-color 0.2s' }}
+                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink">{i * j}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function SummaryOverlay({ table, wrong, elapsedMs, onRetry, onNew, t }: {
+  table: number; wrong: number; elapsedMs: number; onRetry: () => void; onNew: () => void; t: (key: string) => string;
+}) {
+  const secs = Math.round(elapsedMs / 1000);
+  const mins = Math.floor(secs / 60);
+  const timeStr = mins > 0 ? `${mins}m ${secs % 60}s` : `${secs}s`;
+  const perfect = wrong === 0;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl border border-line shadow-xl w-full max-w-sm overflow-hidden animate-slide-up">
+        <div className="bg-brand-tint border-b border-brand-soft px-6 pt-6 pb-5 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-white border border-brand-soft flex items-center justify-center shadow-sm mx-auto mb-3">
+            <Trophy className="w-7 h-7 text-brand" />
+          </div>
+          <h2 className="font-fredoka font-bold text-2xl text-ink">{t('exercise.done')}</h2>
+          <p className={`font-fredoka font-semibold text-lg mt-0.5 ${perfect ? 'text-ok-line' : 'text-brand'}`}>
+            {perfect ? t('exercise.flawless') : `${wrong} ${wrong === 1 ? t('exercise.errors') : t('exercise.errors')}`}
+          </p>
+        </div>
+        <div className="px-6 py-4 border-b border-line grid grid-cols-3 gap-3 text-center">
+          <div>
+            <p className="font-fredoka font-bold text-2xl text-ink">{table}</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.tableOf')}</p>
+          </div>
+          <div>
+            <p className="font-fredoka font-bold text-2xl text-ink">{timeStr}</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.time')}</p>
+          </div>
+          <div>
+            <p className={`font-fredoka font-bold text-2xl ${perfect ? 'text-ok-line' : 'text-wrong-line'}`}>{wrong}</p>
+            <p className="text-[11px] font-bold text-ink-soft uppercase tracking-wide">{t('exercise.errors')}</p>
+          </div>
+        </div>
+        <div className="px-6 py-5 space-y-2.5">
+          <button onClick={onRetry}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-base rounded-xl transition-colors shadow-sm">
+            <RotateCcw className="w-4 h-4" />{t('exercise.retry')}
+          </button>
+          <button onClick={onNew}
+            className="w-full flex items-center justify-center gap-2 py-3 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-base rounded-xl border border-line transition-colors">
+            <RefreshCw className="w-4 h-4" />{t('exercise.newTable')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function CalculatorSequenceExercise({ selectedTables, onCorrect, onMistake }: Props) {
+  const { t } = useI18n();
+  const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  const initialTable = useRef(pickRandom(tables));
+  const [table, setTable] = useState(initialTable.current);
+  const [currentStep, setCurrentStep] = useState(1); // 1 through 10
+  const [inputValue, setInputValue] = useState('');
+  const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
+  const [wrongCount, setWrongCount] = useState(0);
+  const [done, setDone] = useState(false);
+  const [startMs, setStartMs] = useState<number | null>(null);
+  const [endMs, setEndMs] = useState<number | null>(null);
+  const [showTable, setShowTable] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const targetAnswer = table * currentStep;
+  const progress = ((currentStep - 1) / STEPS) * 100;
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [currentStep]);
+
+  useEffect(() => {
+    return () => { if (feedbackTimer.current) clearTimeout(feedbackTimer.current); };
+  }, []);
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (inputValue.trim() === '' || feedback !== null) return;
+    if (startMs === null) setStartMs(Date.now());
+
+    const answer = parseInt(inputValue, 10);
+    const isCorrect = answer === targetAnswer;
+
+    setFeedback(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) {
+      onCorrect?.();
+    } else {
+      setWrongCount(w => w + 1);
+      onMistake?.();
+    }
+
+    feedbackTimer.current = setTimeout(() => {
+      setFeedback(null);
+      setInputValue('');
+      if (currentStep >= STEPS) {
+        setDone(true);
+        setEndMs(Date.now());
+      } else {
+        setCurrentStep(s => s + 1);
+      }
+    }, isCorrect ? 400 : 1200);
+  }
+
+  function startNew(newTable?: number) {
+    const nt = newTable ?? pickRandom(tables);
+    setTable(nt);
+    setCurrentStep(1);
+    setInputValue('');
+    setFeedback(null);
+    setWrongCount(0);
+    setDone(false);
+    setStartMs(null);
+    setEndMs(null);
+  }
+
+  // Build the sequence display: 1×t, 2×t, ..., 10×t
+  const sequence = Array.from({ length: STEPS }, (_, i) => (i + 1) * table);
+
+  return (
+    <div className="space-y-3">
+      {/* Header */}
+      <div className="bg-white border border-line rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Calculator className="w-5 h-5 text-brand" />
+          <span className="font-fredoka font-bold text-base text-ink">
+            {t('exercise.tableOf')} {table}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-bold text-ink-soft tabular-nums">{t('exercise.calcStep')} {currentStep}/{STEPS}</span>
+          <div className="flex items-center gap-1.5">
+            {Array(STEPS).fill(0).map((_, i) => (
+              <div key={i} className="w-2.5 h-2.5 rounded-full transition-colors"
+                style={{ backgroundColor: i < currentStep - 1 ? '#86efac' : i === currentStep - 1 ? '#946B29' : '#e0d4bb' }} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      <div className="h-1.5 bg-line rounded-full overflow-hidden">
+        <div className="h-full bg-brand transition-all duration-300" style={{ width: `${progress}%` }} />
+      </div>
+
+      {/* Sequence display: shows all steps, current one highlighted */}
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+        <p className="text-xs font-semibold text-ink-soft mb-2.5">{t('exercise.calcSequenceInstruction')}</p>
+        <div className="flex flex-row gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
+          {sequence.map((val, i) => {
+            const stepNum = i + 1;
+            const isCompleted = stepNum < currentStep;
+            const isCurrent = stepNum === currentStep;
+            return (
+              <div
+                key={i}
+                className="h-14 w-14 flex flex-col items-center justify-center rounded-xl border-2 font-fredoka font-bold select-none flex-shrink-0 transition-all"
+                style={{
+                  backgroundColor: isCompleted ? '#d6f0d6' : isCurrent ? '#fef3c7' : '#f3f0eb',
+                  borderColor: isCompleted ? '#86efac' : isCurrent ? '#fbbf24' : '#d4cfc5',
+                  color: isCompleted ? '#166534' : isCurrent ? '#92400e' : '#b0a898',
+                  animation: isCurrent && feedback === null ? 'ex-glow-green 2s ease infinite' : 'none',
+                }}
+              >
+                <span className="text-[10px] font-semibold opacity-60">{stepNum}×</span>
+                <span className="text-lg leading-none">{val}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Calculator display + equation */}
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-5 space-y-4">
+        <form onSubmit={handleSubmit}>
+          <div className="flex items-center justify-center gap-4 py-2">
+            <span className="font-fredoka font-bold text-5xl text-ink">{table}</span>
+            <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
+            <span className="font-fredoka font-bold text-5xl text-ink">{currentStep}</span>
+            <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
+
+            {/* Calculator-style display */}
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="none"
+              value={inputValue}
+              onChange={e => setInputValue(e.target.value)}
+              maxLength={3}
+              autoComplete="off"
+              className="absolute opacity-0 w-0 h-0 pointer-events-none"
+            />
+            <div
+              onClick={() => inputRef.current?.focus()}
+              className="w-24 h-14 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors"
+              style={{
+                backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
+                borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
+              }}
+            >
+              <span
+                className="font-fredoka font-bold text-3xl"
+                style={{ color: feedback !== null ? (feedback === 'correct' ? '#166534' : '#991b1b') : '#0f0' }}
+              >
+                {inputValue || (feedback === null ? <span style={{ color: '#0f0', opacity: 0.3 }}>?</span> : '')}
+              </span>
+            </div>
+
+            <button type="submit" disabled={inputValue.trim() === '' || feedback !== null}
+              className="h-14 px-5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-lg rounded-xl transition-colors">
+              OK
+            </button>
+          </div>
+
+          {/* NumPad */}
+          <div className="pt-2">
+            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} />
+          </div>
+        </form>
+      </div>
+
+      {/* Toggle table */}
+      <button
+        onClick={() => setShowTable(v => !v)}
+        className="w-full flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-brand-tint text-ink font-fredoka font-semibold text-sm rounded-xl border border-line transition-colors"
+      >
+        {showTable ? <EyeOff className="w-4 h-4 text-brand" /> : <Eye className="w-4 h-4 text-brand" />}
+        {showTable ? t('exercise.calcHideTable') : t('exercise.calcShowTable')}
+      </button>
+
+      {/* Reference table */}
+      {showTable && (
+        <MiniTable table={table} step={currentStep} />
+      )}
+
+      {/* Done overlay */}
+      {done && (
+        <SummaryOverlay
+          table={table}
+          wrong={wrongCount}
+          elapsedMs={startMs ? (endMs ?? Date.now()) - startMs : 0}
+          onRetry={() => startNew(table)}
+          onNew={() => startNew()}
+          t={t}
+        />
+      )}
+    </div>
+  );
+}
