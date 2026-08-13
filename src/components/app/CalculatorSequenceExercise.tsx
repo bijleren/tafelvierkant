@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, FormEvent, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import { Calculator, Eye, EyeOff, RotateCcw, Trophy, RefreshCw } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 import NumPad from './NumPad';
@@ -139,6 +139,9 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const targetAnswer = table * currentStep;
+  const answerStr = String(targetAnswer);
+  const tensPart = answerStr.length > 1 ? answerStr.slice(0, -1) : '';
+  const correctUnit = answerStr.slice(-1);
   const progress = ((currentStep - 1) / STEPS) * 100;
 
   useEffect(() => {
@@ -149,13 +152,11 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
     return () => { if (feedbackTimer.current) clearTimeout(feedbackTimer.current); };
   }, []);
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (inputValue.trim() === '' || feedback !== null) return;
+  function checkAnswer(val: string) {
+    if (val.trim() === '' || feedback !== null) return;
     if (startMs === null) setStartMs(Date.now());
 
-    const answer = parseInt(inputValue, 10);
-    const isCorrect = answer === targetAnswer;
+    const isCorrect = val === correctUnit;
 
     setFeedback(isCorrect ? 'correct' : 'wrong');
     if (isCorrect) {
@@ -175,6 +176,13 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
         setCurrentStep(s => s + 1);
       }
     }, isCorrect ? 400 : 1200);
+  }
+
+  function handleInputChange(v: string) {
+    setInputValue(v);
+    if (v.length === 1 && feedback === null) {
+      checkAnswer(v);
+    }
   }
 
   function startNew(newTable?: number) {
@@ -248,49 +256,52 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
 
       {/* Calculator display + equation */}
       <div className="bg-white border border-line rounded-2xl shadow-sm p-5 space-y-4">
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={e => { e.preventDefault(); checkAnswer(inputValue); }}>
           <div className="flex items-center justify-center gap-4 py-2">
             <span className="font-fredoka font-bold text-5xl text-ink">{table}</span>
             <span className="font-fredoka font-bold text-4xl text-ink-soft">×</span>
             <span className="font-fredoka font-bold text-5xl text-ink">{currentStep}</span>
             <span className="font-fredoka font-bold text-4xl text-ink-soft">=</span>
 
-            {/* Calculator-style display */}
             <input
               ref={inputRef}
               type="text"
               inputMode="none"
               value={inputValue}
-              onChange={e => setInputValue(e.target.value)}
-              maxLength={3}
+              onChange={e => handleInputChange(e.target.value)}
+              maxLength={1}
               autoComplete="off"
               className="absolute opacity-0 w-0 h-0 pointer-events-none"
             />
             <div
               onClick={() => inputRef.current?.focus()}
-              className="w-24 h-14 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors"
+              className="h-14 rounded-xl border-2 flex items-center justify-center cursor-pointer select-none transition-colors px-3 min-w-[3.5rem]"
               style={{
                 backgroundColor: feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#1a1a2e',
                 borderColor: feedback === 'correct' ? '#4CAF50' : feedback === 'wrong' ? '#D9663F' : '#3a3a5e',
               }}
             >
-              <span
-                className="font-fredoka font-bold text-3xl"
-                style={{ color: feedback !== null ? (feedback === 'correct' ? '#166534' : '#991b1b') : '#0f0' }}
-              >
-                {inputValue || (feedback === null ? <span style={{ color: '#0f0', opacity: 0.3 }}>?</span> : '')}
+              <span className="font-fredoka font-bold text-3xl flex items-baseline">
+                {tensPart && (
+                  <span style={{
+                    color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
+                    opacity: feedback === null ? 0.4 : 1,
+                  }}>
+                    {tensPart}
+                  </span>
+                )}
+                <span style={{
+                  color: feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#0f0',
+                }}>
+                  {inputValue || (feedback === null ? <span style={{ opacity: 0.3 }}>_</span> : '')}
+                </span>
               </span>
             </div>
-
-            <button type="submit" disabled={inputValue.trim() === '' || feedback !== null}
-              className="h-14 px-5 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-lg rounded-xl transition-colors">
-              OK
-            </button>
           </div>
 
           {/* NumPad */}
           <div className="pt-2">
-            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} highlightedDigits={unitDigits} />
+            <NumPad value={inputValue} onChange={handleInputChange} maxLength={1} highlightedDigits={unitDigits} />
           </div>
         </form>
       </div>
