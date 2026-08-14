@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3, Calculator,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3, Calculator, ArrowLeftRight,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -69,6 +69,12 @@ const GROUPS: GroupDef[] = [
     items: [
       { value: 'calc_solve',     labelKey: 'exercises.calc_solve.name',     descKey: 'exercises.calc_solve.desc',     icon: Calculator },
       { value: 'calc_sequence',  labelKey: 'exercises.calc_sequence.name',  descKey: 'exercises.calc_sequence.desc',  icon: Calculator },
+    ],
+  },
+  {
+    labelKey: 'exercises.groups.sort',
+    items: [
+      { value: 'sorteer',  labelKey: 'exercises.sorteer.name',  descKey: 'exercises.sorteer.desc',  icon: ArrowLeftRight },
     ],
   },
 ];
