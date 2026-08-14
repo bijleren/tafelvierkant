@@ -169,11 +169,13 @@ export default function CalculatorSequenceExercise({ selectedTables, onCorrect, 
     feedbackTimer.current = setTimeout(() => {
       setFeedback(null);
       setInputValue('');
-      if (currentStep >= STEPS) {
-        setDone(true);
-        setEndMs(Date.now());
-      } else {
-        setCurrentStep(s => s + 1);
+      if (isCorrect) {
+        if (currentStep >= STEPS) {
+          setDone(true);
+          setEndMs(Date.now());
+        } else {
+          setCurrentStep(s => s + 1);
+        }
       }
     }, isCorrect ? 400 : 1200);
   }

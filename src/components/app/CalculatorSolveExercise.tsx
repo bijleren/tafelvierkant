@@ -184,11 +184,13 @@ export default function CalculatorSolveExercise({ selectedTables, onCorrect, onM
     feedbackTimer.current = setTimeout(() => {
       setFeedback(null);
       setInputValue('');
-      if (currentIndex + 1 >= TOTAL_QUESTIONS) {
-        setDone(true);
-        setEndMs(Date.now());
-      } else {
-        setCurrentIndex(i => i + 1);
+      if (isCorrect) {
+        if (currentIndex + 1 >= TOTAL_QUESTIONS) {
+          setDone(true);
+          setEndMs(Date.now());
+        } else {
+          setCurrentIndex(i => i + 1);
+        }
       }
     }, isCorrect ? 500 : 1200);
   }
