@@ -360,13 +360,13 @@ export function SorteerThuisExercise({ selectedTables, onCorrect, onMistake }: S
   const feedbackTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
-  const remaining = items.filter(v => placed[v] === null);
+  const remaining = items.filter(v => placed[v] == null);
 
   function handleDragEnd(e: DragEndEvent) {
     const value = parseInt(String(e.active.id).replace('val-', ''), 10);
     const dropId = String(e.over?.id ?? '');
     if (dropId !== 'drop-yes' && dropId !== 'drop-no') return;
-    if (placed[value] !== null) return;
+    if (placed[value] != null) return;
 
     const choice: 'yes' | 'no' = dropId === 'drop-yes' ? 'yes' : 'no';
     const isCorrect = (choice === 'yes') === tableProducts.has(value);
@@ -387,7 +387,7 @@ export function SorteerThuisExercise({ selectedTables, onCorrect, onMistake }: S
       feedbackTimers.current.push(timer);
     }
 
-    const allPlaced = items.every(v => ({ ...placed, [value]: choice })[v] !== null);
+    const allPlaced = items.every(v => ({ ...placed, [value]: choice })[v] != null);
     if (allPlaced && isCorrect) {
       setDone(true);
       setEndMs(Date.now());
@@ -542,13 +542,13 @@ export function SorteerTafelExercise({ selectedTables, onCorrect, onMistake }: S
   const feedbackTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
-  const remaining = items.filter(v => placed[v] === null);
+  const remaining = items.filter(v => placed[v] == null);
 
   function handleDragEnd(e: DragEndEvent) {
     const value = parseInt(String(e.active.id).replace('val-', ''), 10);
     const dropId = String(e.over?.id ?? '');
     if (!dropId.startsWith('drop-table-')) return;
-    if (placed[value] !== null) return;
+    if (placed[value] != null) return;
 
     const dropTable = parseInt(dropId.replace('drop-table-', ''), 10);
     const correctTable = roundTables.find(t => AXIS.some(m => m * t === value)) ?? roundTables[0];
@@ -570,7 +570,7 @@ export function SorteerTafelExercise({ selectedTables, onCorrect, onMistake }: S
       feedbackTimers.current.push(timer);
     }
 
-    const allPlaced = items.every(v => ({ ...placed, [value]: dropTable })[v] !== null);
+    const allPlaced = items.every(v => ({ ...placed, [value]: dropTable })[v] != null);
     if (allPlaced && isCorrect) {
       setDone(true);
       setEndMs(Date.now());
