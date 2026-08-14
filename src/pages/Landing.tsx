@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, Grid3X3, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck,
   HeartHandshake, Search, Divide, HelpCircle, Percent, Sparkles, PenLine, ScanSearch,
+  ArrowUpDown, Filter, LayoutGrid,
 } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 import ExerciseAnimation from '../components/app/ExerciseAnimation';
@@ -36,6 +37,9 @@ export default function Landing() {
     { type: 'breuken_vergelijken', icon: Search,   labelKey: 'landing.modes.breukenVergelijkenLabel', descKey: 'landing.modes.breukenVergelijkenDesc', color: 'bg-orange-50 border-orange-200', iconColor: 'text-orange-500',   groupKey: 'exercises.groups.fractions' },
     { type: 'hoeveel_vakjes',   icon: Grid3X3,     labelKey: 'landing.modes.hoeveelVakjesLabel',    descKey: 'landing.modes.hoeveelVakjesDesc',    color: 'bg-lime-50 border-lime-200',          iconColor: 'text-lime-600',     groupKey: 'exercises.groups.surface' },
     { type: 'breuk_oppervlakte', icon: Percent,    labelKey: 'landing.modes.breukOppervlakteLabel', descKey: 'landing.modes.breukOppervlakteDesc', color: 'bg-sky-50 border-sky-200',            iconColor: 'text-sky-500',      groupKey: 'exercises.groups.surface' },
+    { type: 'sorteer_volgorde', icon: ArrowUpDown, labelKey: 'landing.modes.sorteerVolgordeLabel', descKey: 'landing.modes.sorteerVolgordeDesc', color: 'bg-amber-50 border-amber-200',        iconColor: 'text-amber-600',     groupKey: 'exercises.groups.sort' },
+    { type: 'sorteer_thuis',    icon: Filter,     labelKey: 'landing.modes.sorteerThuisLabel',    descKey: 'landing.modes.sorteerThuisDesc',    color: 'bg-fuchsia-50 border-fuchsia-200',    iconColor: 'text-fuchsia-500',  groupKey: 'exercises.groups.sort' },
+    { type: 'sorteer_tafel',    icon: LayoutGrid,  labelKey: 'landing.modes.sorteerTafelLabel',    descKey: 'landing.modes.sorteerTafelDesc',    color: 'bg-slate-50 border-slate-200',        iconColor: 'text-slate-600',     groupKey: 'exercises.groups.sort' },
   ];
 
   const AUDIENCE = [

@@ -682,6 +682,103 @@ function CalcSequenceAnim() {
   );
 }
 
+// ── 17. Sorteer volgorde: tiles snap into ordered slots ─────────────────────
+
+function SorteerVolgordeAnim() {
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+        <div style={{ display: 'flex', gap: 3 }}>
+          {[6, 12, 18, 24].map((v, i) => (
+            <div key={v} style={{
+              width: 22, height: 22, borderRadius: 5,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 9, fontWeight: 700, fontFamily: "'Fredoka', sans-serif",
+              background: i < 2 ? OK_BG : i === 2 ? BRAND_TINT : CELL_BG,
+              color: i < 2 ? '#166534' : i === 2 ? BRAND : CELL_TEXT,
+              border: `1.5px solid ${i < 2 ? '#86efac' : i === 2 ? BRAND : '#e0d4bb'}`,
+              animation: i === 2 ? 'ex-tile-drop 3s ease 0.4s infinite' : 'none',
+            }}>
+              {v}
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 3 }}>
+          {[30, 36].map(v => (
+            <div key={v} style={{
+              width: 22, height: 22, borderRadius: 5,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 9, fontWeight: 700, fontFamily: "'Fredoka', sans-serif",
+              background: CELL_BG, color: CELL_TEXT, border: '1.5px solid #e0d4bb',
+              opacity: 0.5,
+            }}>
+              {v}
+            </div>
+          ))}
+        </div>
+      </div>
+    </Wrapper>
+  );
+}
+
+// ── 18. Sorteer thuis: tiles drop into belongs / not-belongs bins ────────────
+
+function SorteerThuisAnim() {
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <div style={{
+          width: 34, height: 32, borderRadius: 7, border: '1.5px solid #86efac',
+          background: OK_BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+        }}>
+          <span style={{ fontSize: 10, fontWeight: 700, color: '#2e7d32' }}>✓</span>
+          <span style={{ fontSize: 8, fontWeight: 700, fontFamily: "'Fredoka', sans-serif", color: '#166534', animation: 'ex-tile-drop 3s ease 0.3s infinite' }}>21</span>
+        </div>
+        <div style={{
+          width: 34, height: 32, borderRadius: 7, border: '1.5px solid #f7d9d2',
+          background: WRONG_BG, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+        }}>
+          <span style={{ fontSize: 10, fontWeight: 700, color: '#c0392b' }}>✗</span>
+          <span style={{ fontSize: 8, fontWeight: 700, fontFamily: "'Fredoka', sans-serif", color: '#991b1b', animation: 'ex-tile-drop 3s ease 1.5s infinite' }}>14</span>
+        </div>
+      </div>
+    </Wrapper>
+  );
+}
+
+// ── 19. Sorteer tafel: tiles drop into correct table containers ──────────────
+
+function SorteerTafelAnim() {
+  const tables = [3, 5, 7];
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', gap: 5 }}>
+        {tables.map((tbl, ti) => (
+          <div key={tbl} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+            <div style={{
+              width: 18, height: 14, borderRadius: 4, background: BRAND,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 8, fontWeight: 700, color: '#fff', fontFamily: "'Fredoka', sans-serif",
+            }}>{tbl}</div>
+            <div style={{
+              width: 28, minHeight: 24, borderRadius: 5, border: '1.5px dashed #e0d4bb',
+              background: '#faf8f4', display: 'flex', flexWrap: 'wrap', gap: 2,
+              padding: 2, justifyContent: 'center', alignContent: 'center',
+            }}>
+              <div style={{
+                width: 16, height: 14, borderRadius: 3, background: OK_BG, border: '1px solid #86efac',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 7, fontWeight: 700, fontFamily: "'Fredoka', sans-serif", color: '#166534',
+                animation: `ex-tile-drop 3s ease ${ti * 0.4}s infinite`,
+              }}>{tbl * 2}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -715,6 +812,9 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   breuken_vergelijken:  BreukenVergelijkenAnim,
   calc_solve:            CalcSolveAnim,
   calc_sequence:         CalcSequenceAnim,
+  sorteer_volgorde:      SorteerVolgordeAnim,
+  sorteer_thuis:         SorteerThuisAnim,
+  sorteer_tafel:         SorteerTafelAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {
