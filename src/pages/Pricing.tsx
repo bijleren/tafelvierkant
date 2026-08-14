@@ -247,10 +247,7 @@ export default function Pricing() {
         </div>
 
         <p className="text-center text-xs font-semibold text-ink-soft mt-3">
-          Is zelfs het minimumbedrag te veel?{' '}
-          <a href="mailto:info@bijleren.eu" className="text-brand underline hover:text-brand-dark">
-            Neem contact op voor ons solidariteitsprogramma.
-          </a>
+          Met de optie Solidair krijg je volledige toegang zonder betaling.
         </p>
       </section>
 
