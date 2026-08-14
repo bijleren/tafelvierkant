@@ -103,7 +103,9 @@ const nl = {
     breuk_oppervlakte: { name: 'Breuk van een oppervlakte', desc: 'Zie de breuk als oppervlakte en type het antwoord' },
     calc_solve: { name: 'Rekenmachine: oplossen', desc: 'Typ het product op de rekenmachine' },
     calc_sequence: { name: 'Rekenmachine: tafel', desc: 'Typ de tafel in volgorde op de rekenmachine' },
-    sorteer: { name: 'Sorteer', desc: 'Sorteer getallen in de juiste tafel of volgorde' },
+    sorteer_volgorde: { name: 'Sorteer: volgorde', desc: 'Sleep de getallen van links naar rechts in de juiste volgorde' },
+    sorteer_thuis: { name: 'Sorteer: hoort bij', desc: 'Sorteer getallen: horen ze bij deze tafel of niet?' },
+    sorteer_tafel: { name: 'Sorteer: tafel', desc: 'Sleep elk getal naar de juiste tafel' },
     accountRequired: 'Account vereist',
     guestModal: {
       title: 'Tafeltest vereist een account',
@@ -539,7 +541,9 @@ const en: typeof nl = {
     breuk_oppervlakte: { name: 'Fraction of an area', desc: 'See the fraction as an area and type the answer' },
     calc_solve: { name: 'Calculator: solve', desc: 'Type the product on the calculator' },
     calc_sequence: { name: 'Calculator: table', desc: 'Type the table in order on the calculator' },
-    sorteer: { name: 'Sorting', desc: 'Sort numbers into the right table or order' },
+    sorteer_volgorde: { name: 'Sorting: order', desc: 'Drag the numbers from left to right in the correct order' },
+    sorteer_thuis: { name: 'Sorting: belongs', desc: 'Sort numbers: do they belong to this table or not?' },
+    sorteer_tafel: { name: 'Sorting: table', desc: 'Drag each number to the correct table' },
     accountRequired: 'Account required',
     guestModal: {
       title: 'Times Table Test requires an account',
@@ -975,7 +979,9 @@ const fr: typeof nl = {
     breuk_oppervlakte: { name: 'Fraction d\'une surface', desc: 'Voir la fraction comme une surface et tapez la réponse' },
     calc_solve: { name: 'Calculatrice : résoudre', desc: 'Tapez le produit sur la calculatrice' },
     calc_sequence: { name: 'Calculatrice : table', desc: 'Tapez la table dans l\'ordre sur la calculatrice' },
-    sorteer: { name: 'Trier', desc: 'Trie les nombres dans la bonne table ou le bon ordre' },
+    sorteer_volgorde: { name: 'Trier : ordre', desc: 'Glisse les nombres de gauche à droite dans le bon ordre' },
+    sorteer_thuis: { name: 'Trier : appartient', desc: 'Trie les nombres : appartiennent-ils à cette table ou non ?' },
+    sorteer_tafel: { name: 'Trier : table', desc: 'Glisse chaque nombre vers la bonne table' },
     accountRequired: 'Compte requis',
     guestModal: {
       title: 'Le test de table nécessite un compte',

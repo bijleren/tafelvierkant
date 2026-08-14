@@ -4,7 +4,7 @@ import {
   useDraggable, useDroppable,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { RotateCcw, RefreshCw, Trophy, ArrowLeftRight, Check, X } from 'lucide-react';
+import { RotateCcw, RefreshCw, Trophy, Check, X } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 
 export interface SorteerProps {
@@ -12,8 +12,6 @@ export interface SorteerProps {
   onCorrect?: () => void;
   onMistake?: () => void;
 }
-
-type SorteerMode = 'order' | 'belongs' | 'sort';
 
 const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const TABLE_PX = 418;
@@ -33,7 +31,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 // ─── Shared table square ─────────────────────────────────────────────────────
 
-function TableSquare({ highlightTable, highlightCell }: { highlightTable: number; highlightCell: { row: number; col: number } | null }) {
+function TableSquare({ highlightTable }: { highlightTable: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -52,8 +50,6 @@ function TableSquare({ highlightTable, highlightCell }: { highlightTable: number
   }
   function cellBg(row: number, col: number) {
     const inTable = row === highlightTable || col === highlightTable;
-    const isCell = highlightCell && row === highlightCell.row && col === highlightCell.col;
-    if (isCell) return '#fbbf24';
     if (inTable) return '#fef3c7';
     return row === col ? '#fef3dc' : '#ffffff';
   }
@@ -89,21 +85,17 @@ function TableSquare({ highlightTable, highlightCell }: { highlightTable: number
 
 // ─── Draggable tile ───────────────────────────────────────────────────────────
 
-function DraggableTile({ id, value, disabled, feedback }: { id: string; value: number; disabled?: boolean; feedback?: 'correct' | 'wrong' | null }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, disabled });
+function DraggableTile({ id, value }: { id: string; value: number }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
-
-  const bg = feedback === 'correct' ? '#d6f0d6' : feedback === 'wrong' ? '#f7d9d2' : '#ffffff';
-  const border = feedback === 'correct' ? '#86efac' : feedback === 'wrong' ? '#ef4444' : '#e0d4bb';
-  const color = feedback === 'correct' ? '#166534' : feedback === 'wrong' ? '#991b1b' : '#4a3f2e';
 
   return (
     <div
       ref={setNodeRef}
-      style={{ ...style, backgroundColor: bg, borderColor: border, color, opacity: isDragging ? 0.4 : disabled ? 0.5 : 1 }}
+      style={{ ...style, opacity: isDragging ? 0.4 : 1 }}
       {...attributes}
       {...listeners}
-      className="h-12 w-12 flex items-center justify-center rounded-xl border-2 font-fredoka font-bold text-base select-none transition-colors cursor-grab active:cursor-grabbing flex-shrink-0 touch-none"
+      className="h-12 w-12 flex items-center justify-center rounded-xl border-2 border-[#e0d4bb] bg-white font-fredoka font-bold text-base text-ink select-none transition-colors cursor-grab active:cursor-grabbing flex-shrink-0 touch-none"
     >
       {value}
     </div>
@@ -177,9 +169,14 @@ function SummaryOverlay({ correct, wrong, elapsedMs, onRetry, onNew, t }: {
   );
 }
 
-// ─── Mode 1: Order — drag scrambled multiples into correct left-to-right order ─
+// ─── Exercise 1: SorteerVolgorde — drag scrambled multiples into left-to-right order ─
 
-function OrderMode({ table, onCorrect, onMistake, t }: { table: number; onCorrect?: () => void; onMistake?: () => void; t: (key: string) => string }) {
+export function SorteerVolgordeExercise({ selectedTables, onCorrect, onMistake }: SorteerProps) {
+  const { t } = useI18n();
+  const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const [table, setTable] = useState(() => pickRandom(tables));
+  const [round, setRound] = useState(0);
+
   const correctOrder = AXIS.map(m => m * table);
   const [scrambled, setScrambled] = useState(() => shuffle(correctOrder));
   const [placed, setPlaced] = useState<(number | null)[]>(Array(10).fill(null));
@@ -242,16 +239,22 @@ function OrderMode({ table, onCorrect, onMistake, t }: { table: number; onCorrec
     }
   }
 
-  function retry() {
-    setScrambled(shuffle(correctOrder));
+  function startRound(t: number) {
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    setTable(t);
+    const order = AXIS.map(m => m * t);
+    setScrambled(shuffle(order));
     setPlaced(Array(10).fill(null));
     setFeedback(Array(10).fill(null));
     setDone(false);
     setEndMs(null);
     setCorrectCount(0);
     setWrongCount(0);
-    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    setRound(r => r + 1);
   }
+
+  function retry() { startRound(table); }
+  function newTable() { startRound(pickRandom(tables)); }
 
   useEffect(() => {
     return () => { if (feedbackTimer.current) clearTimeout(feedbackTimer.current); };
@@ -265,7 +268,6 @@ function OrderMode({ table, onCorrect, onMistake, t }: { table: number; onCorrec
         <p className="text-sm text-ink leading-snug">{t('exercise.sorteerOrderInstruction')}</p>
       </div>
 
-      {/* Drop slots */}
       <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
         <p className="text-xs font-semibold text-ink-soft mb-2 text-center">{t('exercise.sorteerDragHere')}</p>
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
@@ -291,7 +293,6 @@ function OrderMode({ table, onCorrect, onMistake, t }: { table: number; onCorrec
             ))}
           </div>
 
-          {/* Scrambled tiles */}
           {scrambled.length > 0 && !done && (
             <div className="mt-4 pt-3 border-t border-line">
               <p className="text-xs font-semibold text-ink-soft mb-2 text-center">{t('exercise.sorteerDragFrom')}</p>
@@ -305,16 +306,39 @@ function OrderMode({ table, onCorrect, onMistake, t }: { table: number; onCorrec
         </DndContext>
       </div>
 
+      <div className="flex justify-center gap-2.5">
+        <button onClick={retry}
+          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-line text-brand-dark font-fredoka font-semibold text-sm rounded-xl shadow-sm hover:bg-brand-tint transition-colors">
+          <RotateCcw className="w-4 h-4" /> {t('exercise.retry')}
+        </button>
+        <button onClick={newTable}
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-sm rounded-xl shadow-sm transition-colors">
+          <RefreshCw className="w-4 h-4" /> {t('exercise.newTable')}
+        </button>
+      </div>
+
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+        <p className="text-xs font-semibold text-ink-soft mb-2 text-center">
+          {t('exercise.tableOf')} {table}
+        </p>
+        <TableSquare highlightTable={table} />
+      </div>
+
       {done && (
-        <SummaryOverlay correct={correctCount} wrong={wrongCount} elapsedMs={elapsedMs} onRetry={retry} onNew={retry} t={t} />
+        <SummaryOverlay key={`summary-${round}`} correct={correctCount} wrong={wrongCount} elapsedMs={elapsedMs} onRetry={retry} onNew={newTable} t={t} />
       )}
     </div>
   );
 }
 
-// ─── Mode 2: Belongs — sort numbers into "belongs to table" vs "not" ──────────
+// ─── Exercise 2: SorteerThuis — sort numbers into "belongs to table" vs "not" ──
 
-function BelongsMode({ table, onCorrect, onMistake, t }: { table: number; onCorrect?: () => void; onMistake?: () => void; t: (key: string) => string }) {
+export function SorteerThuisExercise({ selectedTables, onCorrect, onMistake }: SorteerProps) {
+  const { t } = useI18n();
+  const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const [table, setTable] = useState(() => pickRandom(tables));
+  const [round, setRound] = useState(0);
+
   const tableProducts = new Set(AXIS.map(m => m * table));
   const allProducts = new Set<number>();
   for (const r of AXIS) for (const c of AXIS) allProducts.add(r * c);
@@ -370,18 +394,25 @@ function BelongsMode({ table, onCorrect, onMistake, t }: { table: number; onCorr
     }
   }
 
-  function retry() {
+  function startRound(t: number) {
     feedbackTimers.current.forEach(clearTimeout);
     feedbackTimers.current = [];
-    const r = generateRound();
-    setItems(r);
+    setTable(t);
+    const tp = new Set(AXIS.map(m => m * t));
+    const inTable = shuffle([...tp]).slice(0, 5);
+    const notInTable = shuffle([...allProducts].filter(p => !tp.has(p))).slice(0, 5);
+    setItems(shuffle([...inTable, ...notInTable]));
     setPlaced({});
     setFeedback({});
     setDone(false);
     setEndMs(null);
     setCorrectCount(0);
     setWrongCount(0);
+    setRound(r => r + 1);
   }
+
+  function retry() { startRound(table); }
+  function newTable() { startRound(pickRandom(tables)); }
 
   useEffect(() => {
     return () => { feedbackTimers.current.forEach(clearTimeout); };
@@ -396,7 +427,6 @@ function BelongsMode({ table, onCorrect, onMistake, t }: { table: number; onCorr
       </div>
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-        {/* Two drop zones */}
         <div className="grid grid-cols-2 gap-3">
           <DroppableZone id="drop-yes" className="bg-white border border-line rounded-2xl shadow-sm p-4 min-h-[6rem]">
             <div className="flex items-center gap-2 mb-3">
@@ -441,7 +471,6 @@ function BelongsMode({ table, onCorrect, onMistake, t }: { table: number; onCorr
           </DroppableZone>
         </div>
 
-        {/* Remaining tiles */}
         {remaining.length > 0 && !done && (
           <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
             <p className="text-xs font-semibold text-ink-soft mb-2 text-center">{t('exercise.sorteerDragFrom')}</p>
@@ -454,16 +483,53 @@ function BelongsMode({ table, onCorrect, onMistake, t }: { table: number; onCorr
         )}
       </DndContext>
 
+      <div className="flex justify-center gap-2.5">
+        <button onClick={retry}
+          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-line text-brand-dark font-fredoka font-semibold text-sm rounded-xl shadow-sm hover:bg-brand-tint transition-colors">
+          <RotateCcw className="w-4 h-4" /> {t('exercise.retry')}
+        </button>
+        <button onClick={newTable}
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-sm rounded-xl shadow-sm transition-colors">
+          <RefreshCw className="w-4 h-4" /> {t('exercise.newTable')}
+        </button>
+      </div>
+
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+        <p className="text-xs font-semibold text-ink-soft mb-2 text-center">
+          {t('exercise.tableOf')} {table}
+        </p>
+        <TableSquare highlightTable={table} />
+      </div>
+
       {done && (
-        <SummaryOverlay correct={correctCount} wrong={wrongCount} elapsedMs={elapsedMs} onRetry={retry} onNew={retry} t={t} />
+        <SummaryOverlay key={`summary-${round}`} correct={correctCount} wrong={wrongCount} elapsedMs={elapsedMs} onRetry={retry} onNew={newTable} t={t} />
       )}
     </div>
   );
 }
 
-// ─── Mode 3: Sort — drag numbers into the correct table (3 containers) ────────
+// ─── Exercise 3: SorteerTafel — drag numbers into the correct table (3 containers) ─
 
-function SortMode({ tables, onCorrect, onMistake, t }: { tables: number[]; onCorrect?: () => void; onMistake?: () => void; t: (key: string) => string }) {
+export function SorteerTafelExercise({ selectedTables, onCorrect, onMistake }: SorteerProps) {
+  const { t } = useI18n();
+  const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const [round, setRound] = useState(0);
+
+  function pickThree(arr: number[]): number[] {
+    return shuffle(arr).slice(0, Math.min(3, arr.length));
+  }
+
+  function generateSortItems(tables: number[]): number[] {
+    const result: number[] = [];
+    const used = new Set<number>();
+    for (const table of tables) {
+      const products = AXIS.map(m => m * table).filter(p => !used.has(p));
+      const picked = shuffle(products).slice(0, 5);
+      picked.forEach(p => { used.add(p); result.push(p); });
+    }
+    return shuffle(result);
+  }
+
   const [roundTables, setRoundTables] = useState(() => pickThree(tables));
   const [items, setItems] = useState(() => generateSortItems(roundTables));
   const [placed, setPlaced] = useState<Record<number, number | null>>({});
@@ -477,22 +543,6 @@ function SortMode({ tables, onCorrect, onMistake, t }: { tables: number[]; onCor
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   const remaining = items.filter(v => placed[v] === null);
-
-  function pickThree(arr: number[]): number[] {
-    const shuffled = shuffle(arr);
-    return shuffled.slice(0, Math.min(3, shuffled.length));
-  }
-
-  function generateSortItems(tables: number[]): number[] {
-    const result: number[] = [];
-    const used = new Set<number>();
-    for (const table of tables) {
-      const products = AXIS.map(m => m * table).filter(p => !used.has(p));
-      const picked = shuffle(products).slice(0, 5);
-      picked.forEach(p => { used.add(p); result.push(p); });
-    }
-    return shuffle(result);
-  }
 
   function handleDragEnd(e: DragEndEvent) {
     const value = parseInt(String(e.active.id).replace('val-', ''), 10);
@@ -527,20 +577,22 @@ function SortMode({ tables, onCorrect, onMistake, t }: { tables: number[]; onCor
     }
   }
 
-  function retry() {
+  function startRound() {
     feedbackTimers.current.forEach(clearTimeout);
     feedbackTimers.current = [];
     const newTables = pickThree(tables);
     setRoundTables(newTables);
-    const newItems = generateSortItems(newTables);
-    setItems(newItems);
+    setItems(generateSortItems(newTables));
     setPlaced({});
     setFeedback({});
     setDone(false);
     setEndMs(null);
     setCorrectCount(0);
     setWrongCount(0);
+    setRound(r => r + 1);
   }
+
+  function retry() { startRound(); }
 
   useEffect(() => {
     return () => { feedbackTimers.current.forEach(clearTimeout); };
@@ -555,7 +607,6 @@ function SortMode({ tables, onCorrect, onMistake, t }: { tables: number[]; onCor
       </div>
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-        {/* Three containers */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {roundTables.map(table => (
             <DroppableZone key={table} id={`drop-table-${table}`} className="bg-white border border-line rounded-2xl shadow-sm p-3 min-h-[8rem]">
@@ -581,7 +632,6 @@ function SortMode({ tables, onCorrect, onMistake, t }: { tables: number[]; onCor
           ))}
         </div>
 
-        {/* Remaining tiles */}
         {remaining.length > 0 && !done && (
           <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
             <p className="text-xs font-semibold text-ink-soft mb-2 text-center">{t('exercise.sorteerDragFrom')}</p>
@@ -594,89 +644,19 @@ function SortMode({ tables, onCorrect, onMistake, t }: { tables: number[]; onCor
         )}
       </DndContext>
 
-      {done && (
-        <SummaryOverlay correct={correctCount} wrong={wrongCount} elapsedMs={elapsedMs} onRetry={retry} onNew={retry} t={t} />
-      )}
-    </div>
-  );
-}
-
-// ─── Main component ───────────────────────────────────────────────────────────
-
-export default function SorteerExercise({ selectedTables, onCorrect, onMistake }: SorteerProps) {
-  const { t } = useI18n();
-  const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-  const [mode, setMode] = useState<SorteerMode>('order');
-  const [table, setTable] = useState(() => pickRandom(tables));
-  const [round, setRound] = useState(0);
-
-  const startNew = useCallback(() => {
-    setTable(pickRandom(tables));
-    setRound(r => r + 1);
-  }, [tables]);
-
-  const modeButtons: { value: SorteerMode; labelKey: string }[] = [
-    { value: 'order', labelKey: 'exercise.sorteerModeOrder' },
-    { value: 'belongs', labelKey: 'exercise.sorteerModeBelongs' },
-    { value: 'sort', labelKey: 'exercise.sorteerModeSort' },
-  ];
-
-  return (
-    <div className="space-y-3">
-      {/* Header with mode tabs */}
-      <div className="bg-white border border-line rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ArrowLeftRight className="w-5 h-5 text-brand" />
-          <span className="font-fredoka font-bold text-base text-ink">{t('exercise.sorteerTitle')}</span>
-        </div>
-        <div className="flex gap-1">
-          {modeButtons.map(mb => (
-            <button
-              key={mb.value}
-              onClick={() => { setMode(mb.value); setRound(r => r + 1); }}
-              className={`px-3 py-1.5 rounded-lg font-fredoka font-semibold text-xs transition-colors ${
-                mode === mb.value ? 'bg-brand text-white' : 'bg-brand-tint text-brand hover:bg-brand-soft/30'
-              }`}
-            >
-              {t(mb.labelKey)}
-            </button>
-          ))}
-        </div>
+      <div className="flex justify-center">
+        <button onClick={retry}
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-sm rounded-xl shadow-sm transition-colors">
+          <RefreshCw className="w-4 h-4" /> {t('exercise.new')}
+        </button>
       </div>
 
-      {/* Mode content */}
-      {mode === 'order' && (
-        <OrderMode key={`order-${table}-${round}`} table={table} onCorrect={onCorrect} onMistake={onMistake} t={t} />
-      )}
-      {mode === 'belongs' && (
-        <BelongsMode key={`belongs-${table}-${round}`} table={table} onCorrect={onCorrect} onMistake={onMistake} t={t} />
-      )}
-      {mode === 'sort' && (
-        <SortMode key={`sort-${round}`} tables={tables} onCorrect={onCorrect} onMistake={onMistake} t={t} />
-      )}
-
-      {/* New table button */}
-      {mode !== 'sort' && (
-        <div className="flex justify-center">
-          <button
-            onClick={startNew}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-line text-brand-dark font-fredoka font-semibold text-sm rounded-xl shadow-sm hover:bg-brand-tint transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" /> {t('exercise.newTable')}
-          </button>
-        </div>
-      )}
-
-      {/* Reference table */}
-      {mode !== 'sort' && (
-        <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
-          <p className="text-xs font-semibold text-ink-soft mb-2 text-center">
-            {t('exercise.tableOf')} {table}
-          </p>
-          <TableSquare highlightTable={table} highlightCell={null} />
-        </div>
+      {done && (
+        <SummaryOverlay key={`summary-${round}`} correct={correctCount} wrong={wrongCount} elapsedMs={elapsedMs} onRetry={retry} onNew={retry} t={t} />
       )}
     </div>
   );
 }
+
+// Keep default export for backwards compat (not used but prevents import errors)
+export default { SorteerVolgordeExercise, SorteerThuisExercise, SorteerTafelExercise };

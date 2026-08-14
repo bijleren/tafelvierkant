@@ -74,7 +74,9 @@ const GROUPS: GroupDef[] = [
   {
     labelKey: 'exercises.groups.sort',
     items: [
-      { value: 'sorteer',  labelKey: 'exercises.sorteer.name',  descKey: 'exercises.sorteer.desc',  icon: ArrowLeftRight },
+      { value: 'sorteer_volgorde', labelKey: 'exercises.sorteer_volgorde.name', descKey: 'exercises.sorteer_volgorde.desc', icon: ArrowLeftRight },
+      { value: 'sorteer_thuis',    labelKey: 'exercises.sorteer_thuis.name',    descKey: 'exercises.sorteer_thuis.desc',    icon: Check },
+      { value: 'sorteer_tafel',    labelKey: 'exercises.sorteer_tafel.name',    descKey: 'exercises.sorteer_tafel.desc',    icon: LayoutGrid },
     ],
   },
 ];
