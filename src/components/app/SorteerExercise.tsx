@@ -551,8 +551,7 @@ export function SorteerTafelExercise({ selectedTables, onCorrect, onMistake }: S
     if (placed[value] != null) return;
 
     const dropTable = parseInt(dropId.replace('drop-table-', ''), 10);
-    const correctTable = roundTables.find(t => AXIS.some(m => m * t === value)) ?? roundTables[0];
-    const isCorrect = dropTable === correctTable;
+    const isCorrect = AXIS.some(m => m * dropTable === value);
 
     setPlaced(prev => ({ ...prev, [value]: dropTable }));
     setFeedback(prev => ({ ...prev, [value]: isCorrect ? 'correct' : 'wrong' }));
