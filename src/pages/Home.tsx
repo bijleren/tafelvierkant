@@ -44,7 +44,7 @@ import { useDeeltest } from '../hooks/useDeeltest';
 import { useHoeveelVakjes } from '../hooks/useHoeveelVakjes';
 import { useStudent } from '../contexts/StudentContext';
 import { useI18n } from '../contexts/I18nContext';
-import type { ExerciseType, AnswerRange } from '../lib/types';
+import type { ExerciseType, AnswerRange, GameMode } from '../lib/types';
 import { ANSWER_RANGES } from '../lib/types';
 
 type AppPhase = 'pick' | 'configure' | 'running';
@@ -165,12 +165,63 @@ export default function Home() {
   const isSorteerTafel = game.exerciseType === 'sorteer_tafel';
   const isSorteer = isSorteerVolgorde || isSorteerThuis || isSorteerTafel;
 
-  // Deep-link: visiting /oefenen/:slug directly → jump to configure for that exercise
+  // Deep-link: visiting /oefenen/:slug directly → jump to configure for that exercise.
+  // Also parse optional query params to prefill settings:
+  //   ?tafels=2,5,7        → selected tables
+  //   ?modus=antwoorden    → selection mode (tafels | antwoorden)
+  //   ?reeks=1-20,21-50   → selected answer ranges
+  //   ?spelmodus=2         → game mode (1 | 2 | 3)
+  //   ?helft=1             → half table on
+  //   ?helftPos=bo         → half position (bo | on)
+  //   ?markeren=1          → highlight mode on
+  // Params are stripped from the URL after reading so the address bar stays clean.
   useEffect(() => {
     if (!exerciseSlug) return;
     const et = SLUG_TO_EXERCISE[exerciseSlug];
     if (!et) { navigate('/oefenen', { replace: true }); return; }
     game.setExerciseType(et);
+
+    // Parse query params for prefilling
+    const params = new URLSearchParams(window.location.search);
+    let hasParams = false;
+
+    const tafels = params.get('tafels');
+    if (tafels) {
+      const parsed = tafels.split(',').map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 10);
+      if (parsed.length > 0) { game.setSelectedTables(parsed); hasParams = true; }
+    }
+
+    const modus = params.get('modus');
+    if (modus === 'antwoorden') { game.setSelectionMode('answers'); hasParams = true; }
+    else if (modus === 'tafels') { game.setSelectionMode('tables'); hasParams = true; }
+
+    const reeks = params.get('reeks');
+    if (reeks) {
+      const ranges = reeks.split(',').filter((r): r is AnswerRange => ['1-20','21-50','51-100'].includes(r));
+      if (ranges.length > 0) { game.setSelectedAnswerRanges(ranges); hasParams = true; }
+    }
+
+    const spelmodus = params.get('spelmodus');
+    if (spelmodus) {
+      const gm = parseInt(spelmodus, 10);
+      if (gm >= 1 && gm <= 3) { game.setGameMode(gm as GameMode); hasParams = true; }
+    }
+
+    const helft = params.get('helft');
+    if (helft === '1') { game.setHalfTable(true); hasParams = true; }
+
+    const helftPos = params.get('helftPos');
+    if (helftPos === 'bo') { game.setHalfPos('top-left'); hasParams = true; }
+    else if (helftPos === 'on') { game.setHalfPos('bottom-right'); hasParams = true; }
+
+    const markeren = params.get('markeren');
+    if (markeren === '1') { game.setHighlightMode(true); hasParams = true; }
+
+    // Strip query params from URL for clean address bar
+    if (hasParams) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
     if (et === 'tafeltest') tafeltest.handleTablesChange(game.selectedTables);
     if (et === 'deeltest') deeltest.handleTablesChange(game.selectedTables);
     setAppPhase('configure');
