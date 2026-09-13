@@ -330,48 +330,47 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         </div>
       </div>
 
-      {/* Two-column layout: sentence + input left, table square right */}
-      <div className="flex flex-col lg:flex-row gap-3">
-        {/* Left: sentence + answer */}
-        <div className="lg:flex-1 min-w-0 space-y-3">
-          {/* Sentence card */}
-          <div className={`bg-white border-2 rounded-2xl shadow-sm p-6 transition-colors ${
-            feedback === 'correct' ? 'border-green-300 bg-green-50' :
-            feedback === 'wrong' ? 'border-red-300 bg-red-50' :
-            'border-line'
-          }`}>
-            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-4">
-              {t('exercise.rekentaalTranslate')}
-            </p>
-            <p className="font-fredoka font-bold text-2xl sm:text-3xl text-ink text-center leading-snug">
-              {currentQuestion?.sentence}
-            </p>
-            <p className="font-fredoka font-bold text-xl text-ink-soft text-center mt-2">
-              = ?
-            </p>
+      {/* Row 1: sentence card */}
+      <div className={`bg-white border-2 rounded-2xl shadow-sm p-6 transition-colors ${
+        feedback === 'correct' ? 'border-green-300 bg-green-50' :
+        feedback === 'wrong' ? 'border-red-300 bg-red-50' :
+        'border-line'
+      }`}>
+        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-4">
+          {t('exercise.rekentaalTranslate')}
+        </p>
+        <p className="font-fredoka font-bold text-2xl sm:text-3xl text-ink text-center leading-snug">
+          {currentQuestion?.sentence}
+        </p>
+        <p className="font-fredoka font-bold text-xl text-ink-soft text-center mt-2">
+          = ?
+        </p>
 
-            {/* Feedback indicator */}
-            {feedback === 'correct' && (
-              <div className="flex items-center justify-center gap-2 mt-4">
-                <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
-                  <Check className="w-5 h-5 text-white" />
-                </div>
-                <span className="font-fredoka font-bold text-lg text-green-600">{currentQuestion.answer}</span>
-              </div>
-            )}
-            {feedback === 'wrong' && (
-              <div className="flex items-center justify-center gap-2 mt-4">
-                <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
-                  <X className="w-5 h-5 text-white" />
-                </div>
-                <span className="font-fredoka font-bold text-lg text-red-600">
-                  {t('exercise.rekentaalCorrect')}: {revealedAnswer}
-                </span>
-              </div>
-            )}
+        {/* Feedback indicator */}
+        {feedback === 'correct' && (
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
+              <Check className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-fredoka font-bold text-lg text-green-600">{currentQuestion.answer}</span>
           </div>
+        )}
+        {feedback === 'wrong' && (
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
+              <X className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-fredoka font-bold text-lg text-red-600">
+              {t('exercise.rekentaalCorrect')}: {revealedAnswer}
+            </span>
+          </div>
+        )}
+      </div>
 
-          {/* Answer input */}
+      {/* Row 2: keypad + table square side by side */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        {/* Left: answer input + keypad */}
+        <div className="sm:flex-1 min-w-0">
           <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
             <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
               <div className="flex items-center justify-center gap-3 mb-3">
@@ -403,7 +402,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         </div>
 
         {/* Right: table square */}
-        <div className="lg:w-[440px] lg:flex-shrink-0">
+        <div className="sm:w-[440px] sm:flex-shrink-0">
           <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-semibold text-ink-soft">
