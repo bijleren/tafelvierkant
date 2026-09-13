@@ -221,6 +221,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
   const [revealedAnswer, setRevealedAnswer] = useState<number | null>(null);
+  const [submittedAnswer, setSubmittedAnswer] = useState<number | null>(null);
   const [showTable, setShowTable] = useState(true);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -243,6 +244,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
 
     if (startMs === null) setStartMs(Date.now());
 
+    setSubmittedAnswer(typed);
     if (typed === currentQuestion.answer) {
       setFeedback('correct');
       setCorrectCount(c => c + 1);
@@ -251,6 +253,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         setFeedback(null);
         setInputValue('');
         setRevealedAnswer(null);
+        setSubmittedAnswer(null);
         if (currentIndex + 1 >= questions.length) {
           setDone(true);
           setEndMs(Date.now());
@@ -267,6 +270,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         setFeedback(null);
         setInputValue('');
         setRevealedAnswer(null);
+        setSubmittedAnswer(null);
         if (currentIndex + 1 >= questions.length) {
           setDone(true);
           setEndMs(Date.now());
@@ -281,6 +285,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
     if (done || feedback !== null) return;
     if (startMs === null) setStartMs(Date.now());
 
+    setSubmittedAnswer(value);
     if (value === currentQuestion.answer) {
       setFeedback('correct');
       setCorrectCount(c => c + 1);
@@ -289,6 +294,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         setFeedback(null);
         setInputValue('');
         setRevealedAnswer(null);
+        setSubmittedAnswer(null);
         if (currentIndex + 1 >= questions.length) {
           setDone(true);
           setEndMs(Date.now());
@@ -305,6 +311,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         setFeedback(null);
         setInputValue('');
         setRevealedAnswer(null);
+        setSubmittedAnswer(null);
         if (currentIndex + 1 >= questions.length) {
           setDone(true);
           setEndMs(Date.now());
@@ -327,6 +334,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
     setStartMs(null);
     setEndMs(null);
     setRevealedAnswer(null);
+    setSubmittedAnswer(null);
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
   }
 
@@ -343,6 +351,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
     setStartMs(null);
     setEndMs(null);
     setRevealedAnswer(null);
+    setSubmittedAnswer(null);
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
   }
 
@@ -385,25 +394,28 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         <p className="font-fredoka font-bold text-2xl sm:text-3xl text-ink text-center leading-snug">
           {currentQuestion?.sentence}
         </p>
-        <p className="font-fredoka font-bold text-xl text-ink-soft text-center mt-2">
-          = ?
-        </p>
+        <div className="flex items-center justify-center gap-2 mt-2">
+          <span className="font-fredoka font-bold text-xl text-ink-soft">
+            =
+          </span>
+          <span className={`font-fredoka font-bold text-xl ${feedback === 'correct' ? 'text-green-600' : feedback === 'wrong' ? 'text-red-600' : 'text-ink-soft'}`}>
+            {submittedAnswer !== null ? submittedAnswer : '?'}
+          </span>
+          {feedback === 'correct' && (
+            <div className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center ml-1">
+              <Check className="w-4 h-4 text-white" />
+            </div>
+          )}
+          {feedback === 'wrong' && (
+            <div className="w-7 h-7 rounded-full bg-red-500 flex items-center justify-center ml-1">
+              <X className="w-4 h-4 text-white" />
+            </div>
+          )}
+        </div>
 
-        {/* Feedback indicator */}
-        {feedback === 'correct' && (
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
-              <Check className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-fredoka font-bold text-lg text-green-600">{currentQuestion.answer}</span>
-          </div>
-        )}
         {feedback === 'wrong' && (
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
-              <X className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-fredoka font-bold text-lg text-red-600">
+          <div className="flex items-center justify-center gap-2 mt-3">
+            <span className="font-fredoka font-bold text-base text-red-600">
               {t('exercise.rekentaalCorrect')}: {revealedAnswer}
             </span>
           </div>
