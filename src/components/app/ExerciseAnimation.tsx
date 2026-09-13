@@ -808,6 +808,23 @@ function LiniaalAnim() {
   );
 }
 
+// ── 21. Rekentaal: word sentence with operation ─────────────────────────────
+
+function RekentaalAnim() {
+  return (
+    <Wrapper>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: '#5c3a10', fontFamily: 'Fredoka, sans-serif' }}>
+          Zeven keer zes
+        </span>
+        <span style={{ fontSize: 10, fontWeight: 600, color: '#946B29', fontFamily: 'Fredoka, sans-serif' }}>
+          = 42
+        </span>
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -845,6 +862,7 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   sorteer_thuis:         SorteerThuisAnim,
   sorteer_tafel:         SorteerTafelAnim,
   liniaal:               LiniaalAnim,
+  rekentaal:             RekentaalAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {
