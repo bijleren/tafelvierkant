@@ -5,7 +5,12 @@ import NumPad from './NumPad';
 
 // ─── Table square with highlight ──────────────────────────────────────────────
 
-function TableSquare({ highlightRow, highlightCol }: { highlightRow: number | null; highlightCol: number | null }) {
+function TableSquare({ highlightRow, highlightCol, onCellClick, disabled }: {
+  highlightRow: number | null;
+  highlightCol: number | null;
+  onCellClick: (value: number) => void;
+  disabled: boolean;
+}) {
   const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -33,6 +38,10 @@ function TableSquare({ highlightRow, highlightCol }: { highlightRow: number | nu
     return row === col ? '#fef3dc' : '#ffffff';
   }
 
+  const clickableCls = disabled
+    ? 'cursor-default'
+    : 'cursor-pointer hover:ring-2 hover:ring-brand/40 hover:brightness-95 active:scale-95';
+
   return (
     <div ref={containerRef} className="w-full overflow-hidden">
       <div style={{ zoom: zoom as number, width: TABLE_PX }}>
@@ -42,16 +51,19 @@ function TableSquare({ highlightRow, highlightCol }: { highlightRow: number | nu
               <td className="w-[38px] h-[38px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">×</td>
               {AXIS.map(j => (
                 <td key={j} style={{ backgroundColor: headerBg(j), transition: 'background-color 0.2s' }}
-                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{j}</td>
+                  onClick={() => !disabled && onCellClick(j)}
+                  className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none transition-all ${clickableCls}`}>{j}</td>
               ))}
             </tr>
             {AXIS.map(i => (
               <tr key={i}>
                 <td style={{ backgroundColor: headerBg(i), transition: 'background-color 0.2s' }}
-                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{i}</td>
+                  onClick={() => !disabled && onCellClick(i)}
+                  className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none transition-all ${clickableCls}`}>{i}</td>
                 {AXIS.map(j => (
                   <td key={j} style={{ backgroundColor: cellBg(i, j), transition: 'background-color 0.2s' }}
-                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink">{i * j}</td>
+                    onClick={() => !disabled && onCellClick(i * j)}
+                    className={`w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink select-none transition-all ${clickableCls}`}>{i * j}</td>
                 ))}
               </tr>
             ))}
@@ -272,6 +284,44 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
     }
   }, [done, feedback, inputValue, startMs, currentQuestion, currentIndex, questions.length, onCorrect, onMistake]);
 
+  const handleTableClick = useCallback((value: number) => {
+    if (done || feedback !== null) return;
+    if (startMs === null) setStartMs(Date.now());
+
+    if (value === currentQuestion.answer) {
+      setFeedback('correct');
+      setCorrectCount(c => c + 1);
+      onCorrect?.();
+      feedbackTimer.current = setTimeout(() => {
+        setFeedback(null);
+        setInputValue('');
+        setRevealedAnswer(null);
+        if (currentIndex + 1 >= questions.length) {
+          setDone(true);
+          setEndMs(Date.now());
+        } else {
+          setCurrentIndex(i => i + 1);
+        }
+      }, 800);
+    } else {
+      setFeedback('wrong');
+      setWrongClicks(w => w + 1);
+      setRevealedAnswer(currentQuestion.answer);
+      onMistake?.();
+      feedbackTimer.current = setTimeout(() => {
+        setFeedback(null);
+        setInputValue('');
+        setRevealedAnswer(null);
+        if (currentIndex + 1 >= questions.length) {
+          setDone(true);
+          setEndMs(Date.now());
+        } else {
+          setCurrentIndex(i => i + 1);
+        }
+      }, 2000);
+    }
+  }, [done, feedback, startMs, currentQuestion, currentIndex, questions.length, onCorrect, onMistake]);
+
   function startNew() {
     const batch = generateBatch(tables, typedLang, QUESTIONS_PER_ROUND);
     setQuestions(batch);
@@ -422,6 +472,8 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
               <TableSquare
                 highlightRow={currentQuestion?.op === 'multiply' ? currentQuestion.a : currentQuestion?.answer ?? null}
                 highlightCol={currentQuestion?.op === 'multiply' ? currentQuestion.b : currentQuestion?.b ?? null}
+                onCellClick={handleTableClick}
+                disabled={feedback !== null || done}
               />
             )}
           </div>
