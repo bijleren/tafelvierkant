@@ -1,7 +1,66 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { RotateCcw, Trophy, RefreshCw, Check, X } from 'lucide-react';
+import { RotateCcw, Trophy, RefreshCw, Check, X, Eye, EyeOff } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 import NumPad from './NumPad';
+
+// ─── Table square with highlight ──────────────────────────────────────────────
+
+function TableSquare({ highlightRow, highlightCol }: { highlightRow: number | null; highlightCol: number | null }) {
+  const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  const TABLE_PX = 418;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([entry]) => {
+      setZoom(Math.min(1, entry.contentRect.width / TABLE_PX));
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  function headerBg(n: number) {
+    return n === highlightRow || n === highlightCol ? '#5c3a10' : '#946B29';
+  }
+  function cellBg(row: number, col: number) {
+    const isAnswer = highlightRow !== null && highlightCol !== null &&
+      row === highlightRow && col === highlightCol;
+    if (isAnswer) return '#fbbf24';
+    const inHighlight = row === highlightRow || col === highlightCol;
+    if (inHighlight) return '#fef3c7';
+    return row === col ? '#fef3dc' : '#ffffff';
+  }
+
+  return (
+    <div ref={containerRef} className="w-full overflow-hidden">
+      <div style={{ zoom: zoom as number, width: TABLE_PX }}>
+        <table className="border-collapse rounded-xl overflow-hidden bg-white shadow-sm" style={{ width: TABLE_PX }}>
+          <tbody>
+            <tr>
+              <td className="w-[38px] h-[38px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">×</td>
+              {AXIS.map(j => (
+                <td key={j} style={{ backgroundColor: headerBg(j), transition: 'background-color 0.2s' }}
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{j}</td>
+              ))}
+            </tr>
+            {AXIS.map(i => (
+              <tr key={i}>
+                <td style={{ backgroundColor: headerBg(i), transition: 'background-color 0.2s' }}
+                  className="w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none">{i}</td>
+                {AXIS.map(j => (
+                  <td key={j} style={{ backgroundColor: cellBg(i, j), transition: 'background-color 0.2s' }}
+                    className="w-[38px] h-[38px] border border-[#e0d4bb] text-center font-fredoka font-semibold text-sm leading-none text-ink">{i * j}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 export interface RekentaalProps {
   selectedTables: number[];
@@ -157,6 +216,7 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
   const [revealedAnswer, setRevealedAnswer] = useState<number | null>(null);
+  const [showTable, setShowTable] = useState(true);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -270,71 +330,103 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
         </div>
       </div>
 
-      {/* Sentence card */}
-      <div className={`bg-white border-2 rounded-2xl shadow-sm p-6 transition-colors ${
-        feedback === 'correct' ? 'border-green-300 bg-green-50' :
-        feedback === 'wrong' ? 'border-red-300 bg-red-50' :
-        'border-line'
-      }`}>
-        <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-4">
-          {t('exercise.rekentaalTranslate')}
-        </p>
-        <p className="font-fredoka font-bold text-2xl sm:text-3xl text-ink text-center leading-snug">
-          {currentQuestion?.sentence}
-        </p>
-        <p className="font-fredoka font-bold text-xl text-ink-soft text-center mt-2">
-          = ?
-        </p>
+      {/* Two-column layout: sentence + input left, table square right */}
+      <div className="flex flex-col lg:flex-row gap-3">
+        {/* Left: sentence + answer */}
+        <div className="lg:flex-1 min-w-0 space-y-3">
+          {/* Sentence card */}
+          <div className={`bg-white border-2 rounded-2xl shadow-sm p-6 transition-colors ${
+            feedback === 'correct' ? 'border-green-300 bg-green-50' :
+            feedback === 'wrong' ? 'border-red-300 bg-red-50' :
+            'border-line'
+          }`}>
+            <p className="text-xs font-bold text-ink-soft uppercase tracking-wide text-center mb-4">
+              {t('exercise.rekentaalTranslate')}
+            </p>
+            <p className="font-fredoka font-bold text-2xl sm:text-3xl text-ink text-center leading-snug">
+              {currentQuestion?.sentence}
+            </p>
+            <p className="font-fredoka font-bold text-xl text-ink-soft text-center mt-2">
+              = ?
+            </p>
 
-        {/* Feedback indicator */}
-        {feedback === 'correct' && (
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
-              <Check className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-fredoka font-bold text-lg text-green-600">{currentQuestion.answer}</span>
+            {/* Feedback indicator */}
+            {feedback === 'correct' && (
+              <div className="flex items-center justify-center gap-2 mt-4">
+                <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
+                  <Check className="w-5 h-5 text-white" />
+                </div>
+                <span className="font-fredoka font-bold text-lg text-green-600">{currentQuestion.answer}</span>
+              </div>
+            )}
+            {feedback === 'wrong' && (
+              <div className="flex items-center justify-center gap-2 mt-4">
+                <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
+                  <X className="w-5 h-5 text-white" />
+                </div>
+                <span className="font-fredoka font-bold text-lg text-red-600">
+                  {t('exercise.rekentaalCorrect')}: {revealedAnswer}
+                </span>
+              </div>
+            )}
           </div>
-        )}
-        {feedback === 'wrong' && (
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
-              <X className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-fredoka font-bold text-lg text-red-600">
-              {t('exercise.rekentaalCorrect')}: {revealedAnswer}
-            </span>
-          </div>
-        )}
-      </div>
 
-      {/* Answer input */}
-      <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
-        <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="none"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value.replace(/[^0-9]/g, ''))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') { e.preventDefault(); handleSubmit(); }
-              }}
-              maxLength={3}
-              placeholder="?"
-              className="w-24 h-16 text-center font-fredoka font-bold text-3xl border-2 border-brand-soft bg-brand-tint rounded-xl focus:outline-none focus:border-brand text-ink"
-              autoComplete="off"
-            />
-            <button
-              type="submit"
-              disabled={inputValue.trim() === '' || feedback !== null}
-              className="h-16 px-6 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-lg rounded-xl transition-colors"
-            >
-              OK
-            </button>
+          {/* Answer input */}
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-4">
+            <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+              <div className="flex items-center justify-center gap-3 mb-3">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  inputMode="none"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value.replace(/[^0-9]/g, ''))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); handleSubmit(); }
+                  }}
+                  maxLength={3}
+                  placeholder="?"
+                  className="w-24 h-16 text-center font-fredoka font-bold text-3xl border-2 border-brand-soft bg-brand-tint rounded-xl focus:outline-none focus:border-brand text-ink"
+                  autoComplete="off"
+                />
+                <button
+                  type="submit"
+                  disabled={inputValue.trim() === '' || feedback !== null}
+                  className="h-16 px-6 bg-brand hover:bg-brand-dark disabled:opacity-40 text-white font-fredoka font-semibold text-lg rounded-xl transition-colors"
+                >
+                  OK
+                </button>
+              </div>
+            </form>
+            <NumPad value={inputValue} onChange={setInputValue} maxLength={3} />
           </div>
-        </form>
-        <NumPad value={inputValue} onChange={setInputValue} maxLength={3} />
+        </div>
+
+        {/* Right: table square */}
+        <div className="lg:w-[440px] lg:flex-shrink-0">
+          <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold text-ink-soft">
+                {currentQuestion?.op === 'multiply'
+                  ? `${t('exercise.tableOf')} ${currentQuestion.a}`
+                  : `${currentQuestion.answer} = ${currentQuestion.b} × ?`}
+              </p>
+              <button
+                onClick={() => setShowTable(s => !s)}
+                className="flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-dark transition-colors"
+              >
+                {showTable ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showTable ? t('exercise.calcHideTable') : t('exercise.calcShowTable')}
+              </button>
+            </div>
+            {showTable && (
+              <TableSquare
+                highlightRow={currentQuestion?.op === 'multiply' ? currentQuestion.a : currentQuestion?.answer ?? null}
+                highlightCol={currentQuestion?.op === 'multiply' ? currentQuestion.b : currentQuestion?.b ?? null}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Buttons */}
