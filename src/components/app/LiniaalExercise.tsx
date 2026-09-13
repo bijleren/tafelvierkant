@@ -9,9 +9,9 @@ export interface LiniaalProps {
 }
 
 const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const CM_PX = 10;
-const RULER_PAD = 16;
-const RULER_HEIGHT = 72;
+const CM_PX = 12;
+const RULER_PAD = 20;
+const RULER_HEIGHT = 80;
 const TABLE_PX = 418;
 
 function pickRandom<T>(arr: T[]): T {
@@ -146,6 +146,7 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
   const [done, setDone] = useState(false);
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
+  const [hoverCm, setHoverCm] = useState<number | null>(null);
 
   const rulerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -153,12 +154,19 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
 
   const targetCm = nextStep < 10 ? (nextStep + 1) * table : null;
 
-  function handleRulerClick(e: React.MouseEvent<HTMLDivElement>) {
-    if (done || !rulerRef.current || targetCm === null) return;
+  function cmFromEvent(e: React.MouseEvent<HTMLDivElement>): number | null {
+    if (!rulerRef.current) return null;
     const rect = rulerRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left - RULER_PAD;
     const cm = Math.round(x / CM_PX);
-    if (cm < 0 || cm > 100) return;
+    if (cm < 0 || cm > 100) return null;
+    return cm;
+  }
+
+  function handleRulerClick(e: React.MouseEvent<HTMLDivElement>) {
+    if (done || targetCm === null) return;
+    const cm = cmFromEvent(e);
+    if (cm === null) return;
 
     if (cm === targetCm) {
       if (startMs === null) setStartMs(Date.now());
@@ -177,6 +185,12 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
       wrongTimer.current = setTimeout(() => setWrongPos(null), 600);
     }
+  }
+
+  function handleRulerMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (done) return;
+    const cm = cmFromEvent(e);
+    setHoverCm(cm);
   }
 
   useEffect(() => {
@@ -198,6 +212,7 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
     setDone(false);
     setStartMs(null);
     setEndMs(null);
+    setHoverCm(null);
     if (wrongTimer.current) clearTimeout(wrongTimer.current);
   }
 
@@ -242,64 +257,209 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
           <div
             ref={rulerRef}
             onClick={handleRulerClick}
+            onMouseMove={handleRulerMove}
+            onMouseLeave={() => setHoverCm(null)}
             className="relative cursor-pointer select-none"
             style={{ width: rulerWidth, height: RULER_HEIGHT, touchAction: 'pan-x' } as React.CSSProperties}
           >
-            {/* Ruler body */}
+            {/* Ruler body — wood-toned gradient like a real school ruler */}
             <div className="absolute inset-0 rounded-lg"
               style={{
-                background: 'linear-gradient(to bottom, #d4a849 0%, #c4962e 50%, #b8881e 100%)',
+                background: 'linear-gradient(to bottom, #e0b85e 0%, #d4a849 30%, #c4962e 60%, #b8881e 100%)',
                 border: '1.5px solid #946B29',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -2px 4px rgba(92,58,16,0.15)',
               }} />
 
-            {/* Tick marks */}
+            {/* Tick marks — every cm, with longer ticks at 5 and 10 */}
             {Array.from({ length: 101 }, (_, cm) => {
               const isMajor = cm % 10 === 0;
               const isMid = cm % 5 === 0;
               const x = RULER_PAD + cm * CM_PX;
-              const h = isMajor ? 26 : isMid ? 18 : 12;
+              const h = isMajor ? 28 : isMid ? 20 : 10;
+              const isTarget = cm === targetCm;
+              const isHover = cm === hoverCm;
+              const isCompleted = completed.includes(cm);
               return (
                 <div key={cm} className="absolute"
-                  style={{ left: x, top: 0, height: h, width: 1, backgroundColor: '#5c3a10', opacity: isMajor ? 0.9 : 0.5 }} />
+                  style={{
+                    left: x, top: 0, height: h, width: 1,
+                    backgroundColor: isTarget ? '#f59e0b' : isHover ? '#fff' : '#5c3a10',
+                    opacity: isTarget ? 1 : isMajor ? 0.85 : isMid ? 0.65 : 0.4,
+                    zIndex: 2,
+                  }} />
               );
             })}
 
-            {/* Numbers at major ticks */}
-            {Array.from({ length: 11 }, (_, i) => {
-              const cm = i * 10;
+            {/* Numbers — every cm gets a number */}
+            {Array.from({ length: 101 }, (_, cm) => {
               const x = RULER_PAD + cm * CM_PX;
+              const isMajor = cm % 10 === 0;
+              const isMid = cm % 5 === 0;
+              const isTarget = cm === targetCm;
+              const isHover = cm === hoverCm;
+              const isCompleted = completed.includes(cm);
+
+              // Font sizing: major ticks biggest, mid ticks medium, rest small
+              const fontSize = isMajor ? 10 : isMid ? 8 : 6.5;
+              const fontWeight = isMajor ? 700 : isMid ? 600 : 500;
+              const numWidth = isMajor ? 16 : isMid ? 12 : 10;
+
               return (
-                <div key={cm} className="absolute font-fredoka font-bold text-[10px] text-white"
-                  style={{ left: x - 9, top: 30, width: 18, textAlign: 'center' }}>
+                <div
+                  key={cm}
+                  className="absolute font-fredoka"
+                  style={{
+                    left: x - numWidth / 2,
+                    top: isMajor ? 32 : isMid ? 24 : 14,
+                    width: numWidth,
+                    textAlign: 'center',
+                    fontSize,
+                    fontWeight: fontWeight as number,
+                    color: isTarget
+                      ? '#fff'
+                      : isCompleted
+                        ? '#16a34a'
+                        : isHover
+                          ? '#fff'
+                          : isMajor
+                            ? '#3d2810'
+                            : isMid
+                              ? '#5c3a10'
+                              : '#7a5d2e',
+                    zIndex: 3,
+                    transition: 'color 0.15s, font-size 0.15s',
+                  }}
+                >
                   {cm}
                 </div>
               );
             })}
 
-            {/* Completed markers */}
+            {/* Hover highlight column — semi-transparent vertical bar */}
+            {hoverCm !== null && !done && hoverCm !== targetCm && (
+              <div className="absolute pointer-events-none"
+                style={{
+                  left: RULER_PAD + hoverCm * CM_PX - CM_PX / 2,
+                  top: 0, width: CM_PX, height: RULER_HEIGHT,
+                  background: 'rgba(255,255,255,0.18)',
+                  borderRadius: 2,
+                  zIndex: 1,
+                }} />
+            )}
+
+            {/* Hover tooltip bubble — shows the cm number above the ruler */}
+            {hoverCm !== null && !done && (
+              <div className="absolute pointer-events-none"
+                style={{
+                  left: RULER_PAD + hoverCm * CM_PX - 16,
+                  top: -28,
+                  width: 32, textAlign: 'center',
+                  zIndex: 10,
+                }}>
+                <div
+                  className="font-fredoka font-bold text-[11px] text-white rounded-full px-1.5 py-0.5 inline-block"
+                  style={{
+                    background: hoverCm === targetCm ? '#16a34a' : '#5c3a10',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
+                    transition: 'background 0.15s',
+                  }}
+                >
+                  {hoverCm}
+                </div>
+                <div
+                  className="w-0 h-0 mx-auto -mt-0.5"
+                  style={{
+                    borderLeft: '4px solid transparent',
+                    borderRight: '4px solid transparent',
+                    borderTop: `4px solid ${hoverCm === targetCm ? '#16a34a' : '#5c3a10'}`,
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Target highlight — glowing amber column behind the tick */}
+            {targetCm !== null && !done && (
+              <>
+                {/* Glow column */}
+                <div className="absolute pointer-events-none"
+                  style={{
+                    left: RULER_PAD + targetCm * CM_PX - CM_PX / 2,
+                    top: 0, width: CM_PX, height: RULER_HEIGHT,
+                    background: 'linear-gradient(to bottom, rgba(245,158,11,0.35), rgba(245,158,11,0.08))',
+                    borderRadius: 3,
+                    zIndex: 1,
+                    animation: 'liniaal-glow 1.4s ease-in-out infinite',
+                  }} />
+                {/* Target number badge above ruler */}
+                <div className="absolute pointer-events-none"
+                  style={{
+                    left: RULER_PAD + targetCm * CM_PX - 18,
+                    top: -30,
+                    width: 36, textAlign: 'center',
+                    zIndex: 10,
+                  }}>
+                  <div
+                    className="font-fredoka font-bold text-xs text-white rounded-full px-2 py-1 inline-block"
+                    style={{
+                      background: '#f59e0b',
+                      boxShadow: '0 2px 8px rgba(245,158,11,0.5), 0 0 0 2px rgba(255,255,255,0.9)',
+                      animation: 'liniaal-bounce 1.4s ease-in-out infinite',
+                    }}
+                  >
+                    {targetCm}
+                  </div>
+                  <div
+                    className="w-0 h-0 mx-auto -mt-0.5"
+                    style={{
+                      borderLeft: '5px solid transparent',
+                      borderRight: '5px solid transparent',
+                      borderTop: '5px solid #f59e0b',
+                    }}
+                  />
+                </div>
+                {/* Target number on ruler — enlarged in a white circle */}
+                <div className="absolute pointer-events-none"
+                  style={{
+                    left: RULER_PAD + targetCm * CM_PX - 11,
+                    top: 36,
+                    width: 22, height: 22,
+                    zIndex: 5,
+                  }}>
+                  <div
+                    className="w-[22px] h-[22px] rounded-full flex items-center justify-center font-fredoka font-bold text-[10px]"
+                    style={{
+                      background: '#f59e0b',
+                      color: '#fff',
+                      border: '2px solid #fff',
+                      boxShadow: '0 1px 4px rgba(245,158,11,0.6)',
+                      animation: 'liniaal-pulse 1.4s ease-in-out infinite',
+                    }}
+                  >
+                    {targetCm}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Completed markers — green check circles above the tick */}
             {completed.map(cm => {
               const x = RULER_PAD + cm * CM_PX;
               return (
-                <div key={cm} className="absolute" style={{ left: x - 6, top: -10 }}>
-                  <div className="w-3 h-3 rounded-full bg-green-500 border-2 border-white shadow-sm" />
+                <div key={cm} className="absolute" style={{ left: x - 7, top: -12, zIndex: 6 }}>
+                  <div className="w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-white shadow-sm flex items-center justify-center">
+                    <svg width="7" height="7" viewBox="0 0 8 8" fill="none">
+                      <path d="M1.5 4L3 5.5L6.5 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
                 </div>
               );
             })}
 
-            {/* Target indicator */}
-            {targetCm !== null && !done && (
-              <div className="absolute transition-all duration-300"
-                style={{ left: RULER_PAD + targetCm * CM_PX - 1, top: -14 }}>
-                <div className="w-0.5 h-5 bg-amber-500 mx-auto" />
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-500 mx-auto -mt-0.5 animate-pulse" />
-              </div>
-            )}
-
-            {/* Wrong click flash */}
+            {/* Wrong click flash — red ring at the wrong position */}
             {wrongPos !== null && (
-              <div className="absolute" style={{ left: RULER_PAD + wrongPos * CM_PX - 5, top: -10 }}>
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+              <div className="absolute pointer-events-none" style={{ left: RULER_PAD + wrongPos * CM_PX - 8, top: -8, zIndex: 8 }}>
+                <div className="w-4 h-4 rounded-full border-2 border-red-500 animate-ping" />
+                <div className="absolute inset-0 w-4 h-4 rounded-full bg-red-500/40" />
               </div>
             )}
           </div>
@@ -337,6 +497,22 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
           t={t}
         />
       )}
+
+      {/* Keyframe animations */}
+      <style>{`
+        @keyframes liniaal-glow {
+          0%, 100% { opacity: 0.5; }
+          50% { opacity: 1; }
+        }
+        @keyframes liniaal-bounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-4px); }
+        }
+        @keyframes liniaal-pulse {
+          0%, 100% { transform: scale(1); box-shadow: 0 1px 4px rgba(245,158,11,0.6); }
+          50% { transform: scale(1.15); box-shadow: 0 2px 10px rgba(245,158,11,0.8); }
+        }
+      `}</style>
     </div>
   );
 }
