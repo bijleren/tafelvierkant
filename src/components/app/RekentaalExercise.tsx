@@ -5,9 +5,7 @@ import NumPad from './NumPad';
 
 // ─── Table square with highlight ──────────────────────────────────────────────
 
-function TableSquare({ highlightRow, highlightCol, onCellClick, disabled }: {
-  highlightRow: number | null;
-  highlightCol: number | null;
+function TableSquare({ onCellClick, disabled }: {
   onCellClick: (value: number) => void;
   disabled: boolean;
 }) {
@@ -26,15 +24,10 @@ function TableSquare({ highlightRow, highlightCol, onCellClick, disabled }: {
     return () => obs.disconnect();
   }, []);
 
-  function headerBg(n: number) {
-    return n === highlightRow || n === highlightCol ? '#5c3a10' : '#946B29';
+  function headerBg() {
+    return '#946B29';
   }
   function cellBg(row: number, col: number) {
-    const isAnswer = highlightRow !== null && highlightCol !== null &&
-      row === highlightRow && col === highlightCol;
-    if (isAnswer) return '#fbbf24';
-    const inHighlight = row === highlightRow || col === highlightCol;
-    if (inHighlight) return '#fef3c7';
     return row === col ? '#fef3dc' : '#ffffff';
   }
 
@@ -50,14 +43,14 @@ function TableSquare({ highlightRow, highlightCol, onCellClick, disabled }: {
             <tr>
               <td className="w-[38px] h-[38px] text-center border border-[#e0d4bb] bg-brand text-white font-fredoka font-bold text-sm">×</td>
               {AXIS.map(j => (
-                <td key={j} style={{ backgroundColor: headerBg(j), transition: 'background-color 0.2s' }}
+                <td key={j} style={{ backgroundColor: headerBg(), transition: 'background-color 0.2s' }}
                   onClick={() => !disabled && onCellClick(j)}
                   className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none transition-all ${clickableCls}`}>{j}</td>
               ))}
             </tr>
             {AXIS.map(i => (
               <tr key={i}>
-                <td style={{ backgroundColor: headerBg(i), transition: 'background-color 0.2s' }}
+                <td style={{ backgroundColor: headerBg(), transition: 'background-color 0.2s' }}
                   onClick={() => !disabled && onCellClick(i)}
                   className={`w-[38px] h-[38px] text-center border border-[#e0d4bb] text-white font-fredoka font-bold text-sm select-none transition-all ${clickableCls}`}>{i}</td>
                 {AXIS.map(j => (
@@ -470,8 +463,6 @@ export default function RekentaalExercise({ selectedTables, onCorrect, onMistake
             </div>
             {showTable && (
               <TableSquare
-                highlightRow={currentQuestion?.op === 'multiply' ? currentQuestion.a : currentQuestion?.answer ?? null}
-                highlightCol={currentQuestion?.op === 'multiply' ? currentQuestion.b : currentQuestion?.b ?? null}
                 onCellClick={handleTableClick}
                 disabled={feedback !== null || done}
               />
