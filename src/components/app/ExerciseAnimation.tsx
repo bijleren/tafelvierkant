@@ -779,6 +779,35 @@ function SorteerTafelAnim() {
   );
 }
 
+// ── 20. Liniaal: ruler with tick marks and a target indicator ──────────────
+
+function LiniaalAnim() {
+  return (
+    <Wrapper>
+      <div style={{ position: 'relative', width: 120, height: 44, borderRadius: 6, overflow: 'hidden',
+        background: 'linear-gradient(to bottom, #d4a849, #b8881e)', border: '1px solid #946B29' }}>
+        {Array.from({ length: 13 }, (_, i) => {
+          const cm = i * 10;
+          const isMajor = cm % 10 === 0;
+          return (
+            <div key={cm} style={{
+              position: 'absolute', left: 8 + cm * 1.0, top: 0,
+              height: isMajor ? 14 : 8, width: 1, backgroundColor: '#5c3a10', opacity: 0.7,
+            }} />
+          );
+        })}
+        <div style={{
+          position: 'absolute', left: 8 + 42, top: -4,
+          animation: 'ex-tile-drop 2s ease 0.3s infinite',
+        }}>
+          <div style={{ width: 2, height: 6, background: '#f59e0b', margin: '0 auto' }} />
+          <div style={{ width: 5, height: 5, borderRadius: '50%', background: '#f59e0b' }} />
+        </div>
+      </div>
+    </Wrapper>
+  );
+}
+
 // ── Wrapper ──────────────────────────────────────────────────────────────────
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -815,6 +844,7 @@ const ANIMATIONS: Record<ExerciseType, React.FC> = {
   sorteer_volgorde:      SorteerVolgordeAnim,
   sorteer_thuis:         SorteerThuisAnim,
   sorteer_tafel:         SorteerTafelAnim,
+  liniaal:               LiniaalAnim,
 };
 
 export default function ExerciseAnimation({ type }: { type: ExerciseType }) {

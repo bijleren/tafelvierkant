@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock, X, UserPlus, LogIn, ClipboardList,
-  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3, Calculator, ArrowLeftRight,
+  LayoutGrid, HelpCircle, Eye, Search, Divide, ChevronDown, Check, Percent, ArrowRight, Sparkles, PenLine, ScanSearch, Grid3x3, Calculator, ArrowLeftRight, Ruler,
 } from 'lucide-react';
 import type { ExerciseType } from '../../lib/types';
 import { useAuth } from '../../contexts/AuthContext';
@@ -40,6 +40,7 @@ const GROUPS: GroupDef[] = [
       { value: 'deeltest',   labelKey: 'exercises.deeltest.name',   descKey: 'exercises.deeltest.desc',   icon: ClipboardList, locked: true },
       { value: 'herkenning', labelKey: 'exercises.herkenning.name', descKey: 'exercises.herkenning.desc', icon: Search },
       { value: 'volgorde',   labelKey: 'exercises.volgorde.name',   descKey: 'exercises.volgorde.desc',   icon: ArrowRight },
+      { value: 'liniaal',    labelKey: 'exercises.liniaal.name',    descKey: 'exercises.liniaal.desc',    icon: Ruler },
     ],
   },
   {

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, Grid3X3, Eye, ClipboardList, BarChart2, Users, BookOpen, Trophy, UserCheck,
   HeartHandshake, Search, Divide, HelpCircle, Percent, Sparkles, PenLine, ScanSearch,
-  ArrowUpDown, Filter, LayoutGrid,
+  ArrowUpDown, Filter, LayoutGrid, Ruler,
 } from 'lucide-react';
 import LegalLinks from '../components/app/LegalLinks';
 import ExerciseAnimation from '../components/app/ExerciseAnimation';
@@ -40,6 +40,7 @@ export default function Landing() {
     { type: 'sorteer_volgorde', icon: ArrowUpDown, labelKey: 'landing.modes.sorteerVolgordeLabel', descKey: 'landing.modes.sorteerVolgordeDesc', color: 'bg-amber-50 border-amber-200',        iconColor: 'text-amber-600',     groupKey: 'exercises.groups.sort' },
     { type: 'sorteer_thuis',    icon: Filter,     labelKey: 'landing.modes.sorteerThuisLabel',    descKey: 'landing.modes.sorteerThuisDesc',    color: 'bg-fuchsia-50 border-fuchsia-200',    iconColor: 'text-fuchsia-500',  groupKey: 'exercises.groups.sort' },
     { type: 'sorteer_tafel',    icon: LayoutGrid,  labelKey: 'landing.modes.sorteerTafelLabel',    descKey: 'landing.modes.sorteerTafelDesc',    color: 'bg-slate-50 border-slate-200',        iconColor: 'text-slate-600',     groupKey: 'exercises.groups.sort' },
+    { type: 'liniaal',         icon: Ruler,      labelKey: 'landing.modes.liniaalLabel',           descKey: 'landing.modes.liniaalDesc',           color: 'bg-teal-50 border-teal-200',            iconColor: 'text-teal-600',      groupKey: 'exercises.groups.recognize' },
   ];
 
   const AUDIENCE = [

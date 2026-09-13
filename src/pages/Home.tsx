@@ -34,6 +34,7 @@ import BreukenVergelijkenExercise from '../components/app/BreukenVergelijkenExer
 import CalculatorSolveExercise from '../components/app/CalculatorSolveExercise';
 import CalculatorSequenceExercise from '../components/app/CalculatorSequenceExercise';
 import { SorteerVolgordeExercise, SorteerThuisExercise, SorteerTafelExercise } from '../components/app/SorteerExercise';
+import LiniaalExercise from '../components/app/LiniaalExercise';
 
 import { useTableGame } from '../hooks/useTableGame';
 import { useTimer } from '../hooks/useTimer';
@@ -88,6 +89,7 @@ const EXERCISE_SLUGS: Record<ExerciseType, string> = {
   sorteer_volgorde: 'sorteer-volgorde',
   sorteer_thuis: 'sorteer-thuis',
   sorteer_tafel: 'sorteer-tafel',
+  liniaal: 'liniaal',
 };
 
 const SLUG_TO_EXERCISE: Record<string, ExerciseType> = Object.fromEntries(
@@ -115,6 +117,7 @@ const EXERCISE_LABELS: Record<ExerciseType, string> = {
   sorteer_volgorde: 'Sorteer: volgorde',
   sorteer_thuis: 'Sorteer: hoort bij',
   sorteer_tafel: 'Sorteer: tafel',
+  liniaal: 'Liniaal',
 };
 
 export default function Home() {
@@ -164,6 +167,7 @@ export default function Home() {
   const isSorteerThuis = game.exerciseType === 'sorteer_thuis';
   const isSorteerTafel = game.exerciseType === 'sorteer_tafel';
   const isSorteer = isSorteerVolgorde || isSorteerThuis || isSorteerTafel;
+  const isLiniaal = game.exerciseType === 'liniaal';
 
   // Deep-link: visiting /oefenen/:slug directly → jump to configure for that exercise.
   // Also parse optional query params to prefill settings:
@@ -1337,8 +1341,17 @@ export default function Home() {
               />
             )}
 
+            {/* ── Liniaal ── */}
+            {isLiniaal && (
+              <LiniaalExercise
+                selectedTables={game.selectedTables}
+                onCorrect={() => { liveStatsRef.current.correct++; }}
+                onMistake={() => { liveStatsRef.current.mistakes++; }}
+              />
+            )}
+
             {/* ── Square / Quiz / View ── */}
-            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && !isBreukOppervlakte && !isCalcSolve && !isCalcSequence && !isSorteer && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
+            {!isTafeltest && !isDeeltest && !isHoeveelVakjes && !isBreukOppervlakte && !isCalcSolve && !isCalcSequence && !isSorteer && !isLiniaal && game.exerciseType !== 'herkenning' && game.exerciseType !== 'breuken' && game.exerciseType !== 'breuken_vergelijken' && game.exerciseType !== 'tafelbreuken' && game.exerciseType !== 'volgorde' && game.exerciseType !== 'patronen' && game.exerciseType !== 'aanvullen' && game.exerciseType !== 'zoek-fout' && (
               <>
                 {isQuiz && (
                   <QuizBar

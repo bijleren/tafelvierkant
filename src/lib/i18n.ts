@@ -106,6 +106,7 @@ const nl = {
     sorteer_volgorde: { name: 'Sorteer: volgorde', desc: 'Sleep de getallen van links naar rechts in de juiste volgorde' },
     sorteer_thuis: { name: 'Sorteer: hoort bij', desc: 'Sorteer getallen: horen ze bij deze tafel of niet?' },
     sorteer_tafel: { name: 'Sorteer: tafel', desc: 'Sleep elk getal naar de juiste tafel' },
+    liniaal: { name: 'Liniaal', desc: 'Klik de veelvouden van een tafel in volgorde op de liniaal' },
     accountRequired: 'Account vereist',
     guestModal: {
       title: 'Tafeltest vereist een account',
@@ -188,7 +189,7 @@ const nl = {
     loginLink: 'log in',
     toTrackResults: 'om resultaten bij te houden',
     viewPricing: 'bekijk prijzen',
-    modesTitle: 'Achttien oefenvormen',
+    modesTitle: 'Negentien oefenvormen',
     modesSubtitle: 'Elke aanpak oefent andere doelen: van visueel inzicht tot patroonherkenning, breuken en oppervlakte.',
     forWhomTitle: 'Voor wie is dit?',
     forWhomSubtitle: 'Tafelvierkant werkt voor iedereen die tafels leert, begeleidt of onderwijst.',
@@ -219,7 +220,8 @@ const nl = {
       volgordeLabel: 'Tafel in volgorde',          volgordeDesc: 'Klik de veelvouden in de juiste volgorde aan. Traint het geordend denken over een tafel.',
       breukenLabel: 'Breuken vereenvoudigen',      breukenDesc: 'Gebruik het tafelvierkant om breuken stap voor stap te vereenvoudigen.',
       tafelbreukenLabel: 'Tafels in breuken',      tafelbreukenDesc: 'Herhaal de tafels via stambreuken en echte breuken. Rekenen en breuken in één oefening.',
-      patronenLabel: 'Patronen',                   patronenDesc: 'Typ de volledige tafel stap voor stap. Ontdek het patroon in de eenheidscijfers.',
+      liniaalLabel: 'Liniaal',                        liniaalDesc: 'Klik de veelvouden van een tafel in volgorde op de liniaal tot 100 cm.',
+    patronenLabel: 'Patronen',                   patronenDesc: 'Typ de volledige tafel stap voor stap. Ontdek het patroon in de eenheidscijfers.',
       aanvullenLabel: 'Aanvullen',                 aanvullenDesc: 'Negen van de tien veelvouden zijn gegeven — vul het ontbrekende getal in.',
       deeltestLabel: 'Tafeltest :',                deeltestDesc: 'Typ het quotiënt zo snel mogelijk. Oefent de deeltafels met timing per som.',
       breukenVergelijkenLabel: 'Breuken vergelijken', breukenVergelijkenDesc: 'Zijn twee breuken gelijk? Gebruik het tafelvierkant om tellers en noemers te vergelijken.',
@@ -444,6 +446,7 @@ const nl = {
     sorteerDragFrom: 'Sleep deze getallen',
     sorteerBelongsTo: 'Hoort bij tafel',
     sorteerNotBelongsTo: 'Hoort niet bij tafel',
+    liniaalClickAt: 'Klik op',
   },
 };
 
@@ -547,6 +550,7 @@ const en: typeof nl = {
     sorteer_volgorde: { name: 'Sorting: order', desc: 'Drag the numbers from left to right in the correct order' },
     sorteer_thuis: { name: 'Sorting: belongs', desc: 'Sort numbers: do they belong to this table or not?' },
     sorteer_tafel: { name: 'Sorting: table', desc: 'Drag each number to the correct table' },
+    liniaal: { name: 'Ruler', desc: 'Click the multiples of a table in order on the ruler' },
     accountRequired: 'Account required',
     guestModal: {
       title: 'Times Table Test requires an account',
@@ -629,7 +633,7 @@ const en: typeof nl = {
     loginLink: 'log in',
     toTrackResults: 'to track results',
     viewPricing: 'view pricing',
-    modesTitle: 'Eighteen exercise types',
+    modesTitle: 'Nineteen exercise types',
     modesSubtitle: 'Each approach trains different goals: from visual insight to pattern recognition, fractions and area.',
     forWhomTitle: 'Who is this for?',
     forWhomSubtitle: 'Multiplication Table works for everyone who learns, supports or teaches tables.',
@@ -660,7 +664,8 @@ const en: typeof nl = {
       volgordeLabel: 'Table in order',             volgordeDesc: 'Click the multiples in the correct order. Trains ordered thinking about a table.',
       breukenLabel: 'Simplify fractions',          breukenDesc: 'Use the multiplication table to simplify fractions step by step.',
       tafelbreukenLabel: 'Tables as fractions',    tafelbreukenDesc: 'Repeat the tables through unit fractions and proper fractions. Arithmetic and fractions in one exercise.',
-      patronenLabel: 'Patterns',                   patronenDesc: 'Type the complete table step by step. Discover the pattern in the unit digits.',
+      liniaalLabel: 'Ruler',                         liniaalDesc: 'Click the multiples of a table in order on the 100 cm ruler.',
+    patronenLabel: 'Patterns',                   patronenDesc: 'Type the complete table step by step. Discover the pattern in the unit digits.',
       aanvullenLabel: 'Fill in',                   aanvullenDesc: 'Nine of the ten multiples are given — fill in the missing number.',
       deeltestLabel: 'Times Table Test :',         deeltestDesc: 'Type the quotient as fast as possible. Practises division tables with timing per sum.',
       breukenVergelijkenLabel: 'Compare fractions', breukenVergelijkenDesc: 'Are two fractions equal? Use the multiplication table to compare numerators and denominators.',
@@ -885,6 +890,7 @@ const en: typeof nl = {
     sorteerDragFrom: 'Drag these numbers',
     sorteerBelongsTo: 'Belongs to table',
     sorteerNotBelongsTo: 'Does not belong to table',
+    liniaalClickAt: 'Click at',
   },
 };
 
@@ -988,6 +994,7 @@ const fr: typeof nl = {
     sorteer_volgorde: { name: 'Trier : ordre', desc: 'Glisse les nombres de gauche à droite dans le bon ordre' },
     sorteer_thuis: { name: 'Trier : appartient', desc: 'Trie les nombres : appartiennent-ils à cette table ou non ?' },
     sorteer_tafel: { name: 'Trier : table', desc: 'Glisse chaque nombre vers la bonne table' },
+    liniaal: { name: 'Règle', desc: 'Cliquez les multiples d\'une table dans l\'ordre sur la règle' },
     accountRequired: 'Compte requis',
     guestModal: {
       title: 'Le test de table nécessite un compte',
@@ -1070,7 +1077,7 @@ const fr: typeof nl = {
     loginLink: 'connectez-vous',
     toTrackResults: 'pour suivre les résultats',
     viewPricing: 'voir les tarifs',
-    modesTitle: 'Dix-huit types d\'exercices',
+    modesTitle: 'Dix-neuf types d\'exercices',
     modesSubtitle: 'Chaque approche entraîne des objectifs différents : de la compréhension visuelle à la reconnaissance de modèles, aux fractions et aux surfaces.',
     forWhomTitle: 'Pour qui est-ce ?',
     forWhomSubtitle: 'Table de Multiplication fonctionne pour tous ceux qui apprennent, accompagnent ou enseignent les tables.',
@@ -1101,7 +1108,8 @@ const fr: typeof nl = {
       volgordeLabel: 'Table en ordre',             volgordeDesc: 'Cliquez les multiples dans le bon ordre. Entraîne la pensée ordonnée sur une table.',
       breukenLabel: 'Simplifier les fractions',    breukenDesc: 'Utilisez la table de multiplication pour simplifier les fractions étape par étape.',
       tafelbreukenLabel: 'Tables en fractions',    tafelbreukenDesc: 'Répétez les tables à travers les fractions unitaires et propres. Calcul et fractions en un exercice.',
-      patronenLabel: 'Modèles',                    patronenDesc: 'Tapez la table complète étape par étape. Découvrez le modèle dans les chiffres des unités.',
+      liniaalLabel: 'Règle',                         liniaalDesc: 'Cliquez les multiples d\'une table dans l\'ordre sur la règle de 100 cm.',
+    patronenLabel: 'Modèles',                    patronenDesc: 'Tapez la table complète étape par étape. Découvrez le modèle dans les chiffres des unités.',
       aanvullenLabel: 'Compléter',                 aanvullenDesc: 'Neuf des dix multiples sont donnés — remplissez le nombre manquant.',
       deeltestLabel: 'Test de table :',            deeltestDesc: 'Tapez le quotient le plus vite possible. Pratique les tables de division avec le timing par somme.',
       breukenVergelijkenLabel: 'Comparer les fractions', breukenVergelijkenDesc: 'Deux fractions sont-elles égales ? Utilisez la table de multiplication pour comparer les numérateurs et dénominateurs.',
@@ -1326,6 +1334,7 @@ const fr: typeof nl = {
     sorteerDragFrom: 'Glisse ces nombres',
     sorteerBelongsTo: 'Appartient à la table',
     sorteerNotBelongsTo: 'N\'appartient pas à la table',
+    liniaalClickAt: 'Cliquez sur',
   },
 };
 
