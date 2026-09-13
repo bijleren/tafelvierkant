@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { RotateCcw, Trophy, RefreshCw } from 'lucide-react';
+import { RotateCcw, Trophy, RefreshCw, Lightbulb } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 
 export interface LiniaalProps {
@@ -9,9 +9,8 @@ export interface LiniaalProps {
 }
 
 const AXIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const CM_PX = 12;
-const RULER_PAD = 20;
-const RULER_HEIGHT = 80;
+const RULER_PAD_CM = 1.2;
+const RULER_HEIGHT_CM = 2.6;
 const TABLE_PX = 418;
 
 function pickRandom<T>(arr: T[]): T {
@@ -147,6 +146,7 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
   const [hoverCm, setHoverCm] = useState<number | null>(null);
+  const [showHint, setShowHint] = useState(false);
 
   const rulerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -157,8 +157,10 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
   function cmFromEvent(e: React.MouseEvent<HTMLDivElement>): number | null {
     if (!rulerRef.current) return null;
     const rect = rulerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - RULER_PAD;
-    const cm = Math.round(x / CM_PX);
+    const padPx = RULER_PAD_CM * 37.795; // 1cm ≈ 37.795px at 96dpi
+    const cmPx = 37.795; // 1cm in pixels
+    const x = e.clientX - rect.left - padPx;
+    const cm = Math.round(x / cmPx);
     if (cm < 0 || cm > 100) return null;
     return cm;
   }
@@ -195,7 +197,9 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
 
   useEffect(() => {
     if (!scrollRef.current || targetCm === null) return;
-    const targetX = targetCm * CM_PX + RULER_PAD - scrollRef.current.clientWidth / 2;
+    const cmPx = 37.795;
+    const padPx = RULER_PAD_CM * cmPx;
+    const targetX = targetCm * cmPx + padPx - scrollRef.current.clientWidth / 2;
     scrollRef.current.scrollTo({ left: Math.max(0, targetX), behavior: 'smooth' });
   }, [targetCm]);
 
@@ -217,7 +221,6 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
   }
 
   const elapsedMs = startMs ? (endMs ?? Date.now()) - startMs : 0;
-  const rulerWidth = 101 * CM_PX + RULER_PAD * 2;
 
   return (
     <div className="space-y-3">
@@ -242,13 +245,26 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
         </div>
       </div>
 
-      {/* Instruction */}
-      <div className="bg-brand-tint border border-brand-soft rounded-2xl px-4 py-3">
-        <p className="text-sm text-ink leading-snug">
-          {targetCm !== null ? (
-            <>{t('exercise.liniaalClickAt')} <strong className="font-fredoka text-brand-dark">{targetCm} cm</strong></>
-          ) : t('exercise.done')}
-        </p>
+      {/* Instruction + Hint toggle */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex-1 bg-brand-tint border border-brand-soft rounded-2xl px-4 py-3">
+          <p className="text-sm text-ink leading-snug">
+            {targetCm !== null ? (
+              <>{t('exercise.liniaalClickAt')} <strong className="font-fredoka text-brand-dark">{targetCm} cm</strong></>
+            ) : t('exercise.done')}
+          </p>
+        </div>
+        <button
+          onClick={() => setShowHint(h => !h)}
+          className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border font-fredoka font-semibold text-sm transition-all shadow-sm whitespace-nowrap ${
+            showHint
+              ? 'bg-amber-50 border-amber-300 text-amber-700'
+              : 'bg-white border-line text-ink-soft hover:bg-brand-tint'
+          }`}
+        >
+          <Lightbulb className={`w-4 h-4 ${showHint ? 'text-amber-500' : 'text-ink-soft'}`} />
+          {t('home.hint')}
+        </button>
       </div>
 
       {/* Ruler */}
@@ -260,7 +276,11 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
             onMouseMove={handleRulerMove}
             onMouseLeave={() => setHoverCm(null)}
             className="relative cursor-pointer select-none"
-            style={{ width: rulerWidth, height: RULER_HEIGHT, touchAction: 'pan-x' } as React.CSSProperties}
+            style={{
+              width: `calc(${RULER_PAD_CM * 2}cm + 100cm)`,
+              height: `${RULER_HEIGHT_CM}cm`,
+              touchAction: 'pan-x',
+            } as React.CSSProperties}
           >
             {/* Ruler body — wood-toned gradient like a real school ruler */}
             <div className="absolute inset-0 rounded-lg"
@@ -274,15 +294,15 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
             {Array.from({ length: 101 }, (_, cm) => {
               const isMajor = cm % 10 === 0;
               const isMid = cm % 5 === 0;
-              const x = RULER_PAD + cm * CM_PX;
-              const h = isMajor ? 28 : isMid ? 20 : 10;
-              const isTarget = cm === targetCm;
+              const isTarget = showHint && cm === targetCm;
               const isHover = cm === hoverCm;
-              const isCompleted = completed.includes(cm);
               return (
                 <div key={cm} className="absolute"
                   style={{
-                    left: x, top: 0, height: h, width: 1,
+                    left: `calc(${RULER_PAD_CM}cm + ${cm}cm)`,
+                    top: 0,
+                    height: isMajor ? '1.1cm' : isMid ? '0.75cm' : '0.4cm',
+                    width: 1,
                     backgroundColor: isTarget ? '#f59e0b' : isHover ? '#fff' : '#5c3a10',
                     opacity: isTarget ? 1 : isMajor ? 0.85 : isMid ? 0.65 : 0.4,
                     zIndex: 2,
@@ -290,33 +310,27 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
               );
             })}
 
-            {/* Numbers — every cm gets a number */}
+            {/* Numbers — every cm gets a number, sized to fill the 1cm space */}
             {Array.from({ length: 101 }, (_, cm) => {
-              const x = RULER_PAD + cm * CM_PX;
               const isMajor = cm % 10 === 0;
               const isMid = cm % 5 === 0;
-              const isTarget = cm === targetCm;
+              const isTarget = showHint && cm === targetCm;
               const isHover = cm === hoverCm;
               const isCompleted = completed.includes(cm);
-
-              // Font sizing: major ticks biggest, mid ticks medium, rest small
-              const fontSize = isMajor ? 10 : isMid ? 8 : 6.5;
-              const fontWeight = isMajor ? 700 : isMid ? 600 : 500;
-              const numWidth = isMajor ? 16 : isMid ? 12 : 10;
 
               return (
                 <div
                   key={cm}
                   className="absolute font-fredoka"
                   style={{
-                    left: x - numWidth / 2,
-                    top: isMajor ? 32 : isMid ? 24 : 14,
-                    width: numWidth,
+                    left: `calc(${RULER_PAD_CM}cm + ${cm}cm - 0.5cm)`,
+                    top: isMajor ? '1.15cm' : isMid ? '0.8cm' : '0.45cm',
+                    width: '1cm',
                     textAlign: 'center',
-                    fontSize,
-                    fontWeight: fontWeight as number,
+                    fontSize: isMajor ? '13px' : isMid ? '11px' : '9px',
+                    fontWeight: isMajor ? 700 : isMid ? 600 : 500,
                     color: isTarget
-                      ? '#fff'
+                      ? '#f59e0b'
                       : isCompleted
                         ? '#16a34a'
                         : isHover
@@ -327,7 +341,7 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
                               ? '#5c3a10'
                               : '#7a5d2e',
                     zIndex: 3,
-                    transition: 'color 0.15s, font-size 0.15s',
+                    transition: 'color 0.15s',
                   }}
                 >
                   {cm}
@@ -339,8 +353,8 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
             {hoverCm !== null && !done && hoverCm !== targetCm && (
               <div className="absolute pointer-events-none"
                 style={{
-                  left: RULER_PAD + hoverCm * CM_PX - CM_PX / 2,
-                  top: 0, width: CM_PX, height: RULER_HEIGHT,
+                  left: `calc(${RULER_PAD_CM}cm + ${hoverCm}cm - 0.5cm)`,
+                  top: 0, width: '1cm', height: `${RULER_HEIGHT_CM}cm`,
                   background: 'rgba(255,255,255,0.18)',
                   borderRadius: 2,
                   zIndex: 1,
@@ -351,9 +365,9 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
             {hoverCm !== null && !done && (
               <div className="absolute pointer-events-none"
                 style={{
-                  left: RULER_PAD + hoverCm * CM_PX - 16,
-                  top: -28,
-                  width: 32, textAlign: 'center',
+                  left: `calc(${RULER_PAD_CM}cm + ${hoverCm}cm - 0.6cm)`,
+                  top: '-1.1cm',
+                  width: '1.2cm', textAlign: 'center',
                   zIndex: 10,
                 }}>
                 <div
@@ -361,7 +375,6 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
                   style={{
                     background: hoverCm === targetCm ? '#16a34a' : '#5c3a10',
                     boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
-                    transition: 'background 0.15s',
                   }}
                 >
                   {hoverCm}
@@ -377,14 +390,14 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
               </div>
             )}
 
-            {/* Target highlight — glowing amber column behind the tick */}
-            {targetCm !== null && !done && (
+            {/* Hint: target highlight — only when showHint is on */}
+            {showHint && targetCm !== null && !done && (
               <>
                 {/* Glow column */}
                 <div className="absolute pointer-events-none"
                   style={{
-                    left: RULER_PAD + targetCm * CM_PX - CM_PX / 2,
-                    top: 0, width: CM_PX, height: RULER_HEIGHT,
+                    left: `calc(${RULER_PAD_CM}cm + ${targetCm}cm - 0.5cm)`,
+                    top: 0, width: '1cm', height: `${RULER_HEIGHT_CM}cm`,
                     background: 'linear-gradient(to bottom, rgba(245,158,11,0.35), rgba(245,158,11,0.08))',
                     borderRadius: 3,
                     zIndex: 1,
@@ -393,9 +406,9 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
                 {/* Target number badge above ruler */}
                 <div className="absolute pointer-events-none"
                   style={{
-                    left: RULER_PAD + targetCm * CM_PX - 18,
-                    top: -30,
-                    width: 36, textAlign: 'center',
+                    left: `calc(${RULER_PAD_CM}cm + ${targetCm}cm - 0.7cm)`,
+                    top: '-1.2cm',
+                    width: '1.4cm', textAlign: 'center',
                     zIndex: 10,
                   }}>
                   <div
@@ -420,13 +433,13 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
                 {/* Target number on ruler — enlarged in a white circle */}
                 <div className="absolute pointer-events-none"
                   style={{
-                    left: RULER_PAD + targetCm * CM_PX - 11,
-                    top: 36,
-                    width: 22, height: 22,
+                    left: `calc(${RULER_PAD_CM}cm + ${targetCm}cm - 0.4cm)`,
+                    top: '1.3cm',
+                    width: '0.8cm', height: '0.8cm',
                     zIndex: 5,
                   }}>
                   <div
-                    className="w-[22px] h-[22px] rounded-full flex items-center justify-center font-fredoka font-bold text-[10px]"
+                    className="w-full h-full rounded-full flex items-center justify-center font-fredoka font-bold text-[10px]"
                     style={{
                       background: '#f59e0b',
                       color: '#fff',
@@ -442,22 +455,19 @@ export default function LiniaalExercise({ selectedTables, onCorrect, onMistake }
             )}
 
             {/* Completed markers — green check circles above the tick */}
-            {completed.map(cm => {
-              const x = RULER_PAD + cm * CM_PX;
-              return (
-                <div key={cm} className="absolute" style={{ left: x - 7, top: -12, zIndex: 6 }}>
-                  <div className="w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-white shadow-sm flex items-center justify-center">
-                    <svg width="7" height="7" viewBox="0 0 8 8" fill="none">
-                      <path d="M1.5 4L3 5.5L6.5 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
+            {completed.map(cm => (
+              <div key={cm} className="absolute" style={{ left: `calc(${RULER_PAD_CM}cm + ${cm}cm - 0.3cm)`, top: '-0.5cm', zIndex: 6 }}>
+                <div className="w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-white shadow-sm flex items-center justify-center">
+                  <svg width="7" height="7" viewBox="0 0 8 8" fill="none">
+                    <path d="M1.5 4L3 5.5L6.5 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </div>
-              );
-            })}
+              </div>
+            ))}
 
             {/* Wrong click flash — red ring at the wrong position */}
             {wrongPos !== null && (
-              <div className="absolute pointer-events-none" style={{ left: RULER_PAD + wrongPos * CM_PX - 8, top: -8, zIndex: 8 }}>
+              <div className="absolute pointer-events-none" style={{ left: `calc(${RULER_PAD_CM}cm + ${wrongPos}cm - 0.3cm)`, top: '-0.3cm', zIndex: 8 }}>
                 <div className="w-4 h-4 rounded-full border-2 border-red-500 animate-ping" />
                 <div className="absolute inset-0 w-4 h-4 rounded-full bg-red-500/40" />
               </div>
