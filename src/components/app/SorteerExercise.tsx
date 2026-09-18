@@ -4,7 +4,7 @@ import {
   useDraggable, useDroppable,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { RotateCcw, RefreshCw, Trophy, Check, X } from 'lucide-react';
+import { RotateCcw, RefreshCw, Trophy, Check, X, Eye, EyeOff } from 'lucide-react';
 import { useI18n } from '../../contexts/I18nContext';
 
 export interface SorteerProps {
@@ -31,7 +31,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 // ─── Shared table square ─────────────────────────────────────────────────────
 
-function TableSquare({ highlightTable }: { highlightTable: number }) {
+function TableSquare({ highlightTable }: { highlightTable?: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -49,8 +49,10 @@ function TableSquare({ highlightTable }: { highlightTable: number }) {
     return n === highlightTable ? '#5c3a10' : '#946B29';
   }
   function cellBg(row: number, col: number) {
-    const inTable = row === highlightTable || col === highlightTable;
-    if (inTable) return '#fef3c7';
+    if (highlightTable !== undefined) {
+      const inTable = row === highlightTable || col === highlightTable;
+      if (inTable) return '#fef3c7';
+    }
     return row === col ? '#fef3dc' : '#ffffff';
   }
 
@@ -514,6 +516,7 @@ export function SorteerTafelExercise({ selectedTables, onCorrect, onMistake }: S
   const { t } = useI18n();
   const tables = selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9, 10];
   const [round, setRound] = useState(0);
+  const [showTable, setShowTable] = useState(false);
 
   function pickThree(arr: number[]): number[] {
     return shuffle(arr).slice(0, Math.min(3, arr.length));
@@ -648,6 +651,24 @@ export function SorteerTafelExercise({ selectedTables, onCorrect, onMistake }: S
           className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-fredoka font-bold text-sm rounded-xl shadow-sm transition-colors">
           <RefreshCw className="w-4 h-4" /> {t('exercise.new')}
         </button>
+      </div>
+
+      <div className="bg-white border border-line rounded-2xl shadow-sm p-3">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-ink-soft">
+            {t('exercise.calcShowTable')}
+          </p>
+          <button
+            onClick={() => setShowTable(s => !s)}
+            className="flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-dark transition-colors"
+          >
+            {showTable ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showTable ? t('exercise.calcHideTable') : t('exercise.calcShowTable')}
+          </button>
+        </div>
+        {showTable && (
+          <TableSquare />
+        )}
       </div>
 
       {done && (
