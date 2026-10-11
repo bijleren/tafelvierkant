@@ -1100,6 +1100,22 @@ export default function Home() {
               )}
             </div>
 
+            {/* Naslag, geen invuloefening: grijze vakjes zijn niet gekozen tafels */}
+            {isView && (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-brand-tint border border-brand-soft/60 rounded-2xl px-4 py-3">
+                <p className="flex-1 text-sm font-semibold text-ink-soft">
+                  {t('home.viewHint')}
+                </p>
+                <button
+                  onClick={() => { handleExerciseChange('square'); setAppPhase('configure'); }}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2 bg-brand hover:bg-brand/90 text-white font-fredoka font-semibold text-sm rounded-xl transition-colors flex-shrink-0"
+                >
+                  <Square className="w-4 h-4" />
+                  {t('home.viewHintButton')}
+                </button>
+              </div>
+            )}
+
             {/* ── Herkenning ── */}
             {game.exerciseType === 'herkenning' && (
               <HerkenningExercise
