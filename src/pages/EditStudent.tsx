@@ -268,7 +268,11 @@ export default function EditStudent() {
 
   const [studentCode, setStudentCode] = useState<string | null>(null);
   const [accessHash, setAccessHash] = useState<string | null>(null);
+  // PINs are stored hashed: the field only sets a NEW pin (empty = keep).
   const [pinCode, setPinCode] = useState('');
+  const [hasPin, setHasPin] = useState(false);
+  const [removePin, setRemovePin] = useState(false);
+  const [shownPin, setShownPin] = useState<string | null>(null);
   const [showPin, setShowPin] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
 
@@ -292,7 +296,7 @@ export default function EditStudent() {
     if (!studentId) return;
     supabase
       .from('students')
-      .select('id, first_name, last_name, color, profile_picture_url, symbol_url, student_code, access_hash, pin_code')
+      .select('id, first_name, last_name, color, profile_picture_url, symbol_url, student_code, access_hash, has_pin')
       .eq('id', studentId)
       .single()
       .then(({ data, error: err }) => {
@@ -304,7 +308,7 @@ export default function EditStudent() {
         setSymbolUrl(data.symbol_url ?? null);
         setStudentCode(data.student_code ?? null);
         setAccessHash(data.access_hash ?? null);
-        setPinCode(data.pin_code ?? '');
+        setHasPin(!!data.has_pin);
         setLoading(false);
       });
   }, [studentId, navigate]);
@@ -439,23 +443,23 @@ export default function EditStudent() {
     setUploadingSymbol(false);
   };
 
+  // New code + QR hash (and optionally a new PIN), generated on the server.
   const regenerateCode = async () => {
     if (!studentId) return;
-    if (!confirm('De oude code en QR-code werken dan niet meer. Doorgaan?')) return;
+    if (!confirm('De oude code en QR-code werken dan niet meer, ook niet op tablets waar dit kind onthouden was. Doorgaan?')) return;
+    const pinMode = hasPin && confirm('Ook een nieuwe pincode maken? (aanbevolen)') ? 'renew' : 'keep';
     setRegenerating(true);
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let newCode = '';
-    for (let i = 0; i < 8; i++) newCode += chars.charAt(Math.floor(Math.random() * chars.length));
-    const hashBytes = new Uint8Array(32);
-    crypto.getRandomValues(hashBytes);
-    const newHash = btoa(String.fromCharCode(...Array.from(hashBytes)));
-    const { error: err } = await supabase
-      .from('students')
-      .update({ student_code: newCode, access_hash: newHash })
-      .eq('id', studentId);
-    if (!err) {
-      setStudentCode(newCode);
-      setAccessHash(newHash);
+    const { data, error: err } = await supabase.rpc('rotate_student_credentials', {
+      p_student_ids: [studentId],
+      p_pin_mode: pinMode,
+    });
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!err && row) {
+      setStudentCode(row.student_code);
+      setAccessHash(row.access_hash);
+      if (row.new_pin) setShownPin(row.new_pin);
+    } else {
+      setError('Nieuwe code maken mislukt.');
     }
     setRegenerating(false);
   };
@@ -463,6 +467,10 @@ export default function EditStudent() {
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     if (!studentId || !firstName.trim()) return;
+    if (pinCode && !/^[0-9]{4}$/.test(pinCode)) {
+      setError('Pincode moet exact 4 cijfers zijn');
+      return;
+    }
     setSaving(true);
     setError('');
 
@@ -472,7 +480,6 @@ export default function EditStudent() {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         color,
-        pin_code: pinCode.trim() || null,
       })
       .eq('id', studentId);
 
@@ -480,6 +487,18 @@ export default function EditStudent() {
       setError('Opslaan mislukt. Probeer opnieuw.');
       setSaving(false);
       return;
+    }
+
+    if (pinCode || removePin) {
+      const { error: pinErr } = await supabase.rpc('set_student_pin', {
+        p_student_id: studentId,
+        p_pin: pinCode || null,
+      });
+      if (pinErr) {
+        setError('Pincode opslaan mislukt. Probeer opnieuw.');
+        setSaving(false);
+        return;
+      }
     }
 
     if (activeStudent?.id === studentId) {
@@ -709,14 +728,21 @@ export default function EditStudent() {
 
               <div>
                 <FieldLabel>Pincode</FieldLabel>
+                <p className="text-xs font-semibold text-ink-soft mb-1.5">
+                  {shownPin
+                    ? <>Nieuwe pincode: <span className="font-mono text-ink tracking-widest">{shownPin}</span>. Noteer hem: hij is later niet meer zichtbaar.</>
+                    : removePin
+                      ? 'Pincode wordt verwijderd bij opslaan.'
+                      : hasPin ? 'Pincode ingesteld ✓' : 'Geen pincode ingesteld.'}
+                </p>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <input
                       type={showPin ? 'text' : 'password'}
                       inputMode="numeric"
                       value={pinCode}
-                      onChange={e => setPinCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                      placeholder="Geen pincode"
+                      onChange={e => { setPinCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setRemovePin(false); }}
+                      placeholder={hasPin ? 'Nieuwe pincode' : 'Geen pincode'}
                       maxLength={4}
                       className="w-full px-3 py-2.5 rounded-xl border border-line bg-white text-ink font-semibold text-sm placeholder:text-ink-soft/40 focus:outline-none focus:ring-2 focus:ring-brand-soft pr-10 tracking-widest"
                     />
@@ -730,8 +756,17 @@ export default function EditStudent() {
                   </div>
                 </div>
                 <p className="text-xs font-semibold text-ink-soft/60 mt-1.5">
-                  Laat leeg voor geen pincode. Exacte 4 cijfers vereist bij invoer.
+                  {hasPin ? 'Laat leeg om de pincode te behouden.' : 'Laat leeg voor geen pincode.'} Exacte 4 cijfers vereist bij invoer.
                 </p>
+                {hasPin && !removePin && (
+                  <button
+                    type="button"
+                    onClick={() => { setRemovePin(true); setPinCode(''); }}
+                    className="text-xs font-semibold text-wrong-line hover:underline mt-1"
+                  >
+                    Pincode verwijderen
+                  </button>
+                )}
                 {pinCode.length > 0 && pinCode.length < 4 && (
                   <p className="text-xs font-semibold text-wrong-line mt-1">Pincode moet exact 4 cijfers zijn</p>
                 )}
